@@ -56,10 +56,19 @@ const names = {};
 for (const t of teams) names[t.team] = t.team_name;
 // portrait: only for players whose file exists (scripts/build/portraits.mjs makes them from the roster's own URLs)
 const portrait = id => (existsSync(join(repo, 'site', 'assets', 'players', id + '.webp')) ? { portrait: `assets/players/${id}.webp` } : {});
+// head coaches: the active coach of each club in the raw roster (type "E"), "C" + person code; portrait as for the players (assets/coaches/<code>.webp)
+const rawRoster = JSON.parse(gunzipSync(readFileSync(join(repo, 'data', 'raw', season, 'roster.json.gz'))));
+const coaches = {};
+for (const [club, list] of Object.entries(rawRoster.people).sort(([a], [b]) => a.localeCompare(b))) for (const x of list) {
+  if (x.type !== 'E' || !x.active || !x.person?.code || !names[club]) continue;
+  const code = String(x.person.code).trim(), raw = x.person.name, file = join(repo, 'site', 'assets', 'coaches', code + '.webp');
+  coaches['C' + code] = { name: displayName(raw, fixes), rawName: raw, ...nameParts(raw, fixes), ...(existsSync(file) ? { portrait: `assets/coaches/${code}.webp` } : {}), team: club };
+}
 put('roster.json', {
   teams: names,
   logoIds: Object.fromEntries(TEAMS.map(t => [t.feed, t.id])),   // data code -> catalogue id
   players: Object.fromEntries(dim.map(d => [d.player_id, { name: displayName(d.player, fixes), rawName: d.player, ...nameParts(d.player, fixes), ...portrait(d.player_id), team: lastTeam[d.player_id] || d.team, pos: d.position, dorsal: d.dorsal, height: d.height, active: d.active }])),
+  coaches,
 });
 
 // ---- schedule snapshot (fixtures) ----
