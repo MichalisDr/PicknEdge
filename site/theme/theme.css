@@ -851,7 +851,8 @@ body{
 --fantasy-stats-block-tile-border-width:1px;
 --fantasy-stats-block-tile-radius:16px;
 --fantasy-stats-block-tile-title-radius:8px 8px 0 0;
---fantasy-stats-block-tile-title-letter-spacing:0.04em
+--fantasy-stats-block-tile-title-letter-spacing:0.04em;
+--fantasy-stats-block-tile-divider:var(--color-border-control)
 }
 body[data-area=fantasy]{
 --color-bg:#09090b;
@@ -1704,8 +1705,9 @@ body[data-area=betting]{
   fantasy.stats-block.halo.background : [data-part="fantasy.player-card.cr-box"][data-metric]:hover,[data-part="fantasy.player-card.cr-box"][data-metric]:focus-visible,[data-part="fantasy.player-card.value-chip"][data-metric]:hover,[data-part="fantasy.player-card.value-chip"][data-metric]:focus-visible  |  .sb .m:hover::after,.sb .m:focus-visible::after
   fantasy.stats-block.tile.background : .sb-tile  |  .sb-tile-title
   fantasy.stats-block.tile.border : .sb-tile  |  .sb-hair
-  fantasy.stats-block.tile.border-width : .sb-tile  |  .sb-hair
+  fantasy.stats-block.tile.border-width : body  |  .sb-tile  |  .sb-hair  |  .sb-vr  |  .sb-hr
   fantasy.stats-block.tile.radius : .sb-tile
   fantasy.stats-block.tile.title-radius : .sb-tile-title
   fantasy.stats-block.tile.title-letter-spacing : .sb-tile-title
+  fantasy.stats-block.tile.divider : .sb-vr  |  .sb-hr
 */

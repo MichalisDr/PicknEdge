@@ -534,6 +534,7 @@ body{
 --fantasy-stats-block-sub-top:100%;
 --fantasy-stats-block-tile-gap:16px;
 --fantasy-stats-block-tile-padding:20px 20px 16px;
+--fantasy-stats-block-tile-padding-x:20px;
 --fantasy-stats-block-tile-lead-width:216px;
 --fantasy-stats-block-tile-lead-padding:16px 20px;
 --fantasy-stats-block-tile-column-gap:24px;
@@ -546,7 +547,10 @@ body{
 --fantasy-stats-block-tile-cells-columns:repeat(4,minmax(0,1fr));
 --fantasy-stats-block-tile-cells-columns-full:calc(var(--fantasy-stats-block-tile-lead-width) + var(--fantasy-stats-block-tile-gap) - var(--fantasy-stats-block-tile-column-gap)) repeat(4,minmax(0,1fr));
 --fantasy-stats-block-tile-cells-columns-narrow:repeat(2,minmax(0,1fr));
---fantasy-stats-block-tile-cells-auto-column:minmax(0,1fr)
+--fantasy-stats-block-tile-cells-auto-column:minmax(0,1fr);
+--fantasy-stats-block-tile-placed-board-columns:[s1 c1] var(--fantasy-stats-block-tile-lead-width) [e1] var(--fantasy-stats-block-tile-gap) [s2] calc(var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) [c2] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap)) [c3] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap) - var(--fantasy-stats-block-tile-gap) - (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x))) [e3] var(--fantasy-stats-block-tile-gap) [s4] calc(var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) [c4] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap)) [c5] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x))) [e5];
+--fantasy-stats-block-tile-placed-cell-columns:max-content minmax(var(--fantasy-stats-block-tile-column-gap),1fr);
+--fantasy-stats-block-tile-stack-gap:4px
 }
 body[data-area=fantasy]{
 --app-page-content-padding:clamp(16px,2vw,25px) clamp(18px,3vw,36px) clamp(18px,3vw,36px);
