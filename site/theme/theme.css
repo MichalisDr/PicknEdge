@@ -834,7 +834,7 @@ body{
 --fantasy-stat-table-header-cell-font-size:11px;
 --fantasy-stat-table-header-cell-font-weight:500;
 --fantasy-stat-table-header-first-cell-background:var(--color-violet-header);
---fantasy-stat-table-header-selected-text:var(--color-accent);
+--fantasy-stat-table-header-selected-text:var(--color-white);
 --fantasy-stat-table-header-sort-arrow-font-size:12px;
 --fantasy-stat-table-header-sorted-background:var(--color-sorthead);
 --fantasy-stat-table-header-sorted-text:var(--color-white);

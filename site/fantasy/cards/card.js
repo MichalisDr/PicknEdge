@@ -5,6 +5,7 @@ import * as Windows from '../../core/windows.js';
 import { teamLogo } from '../../core/teams.js';
 import { headerHtml, controlsHtml, CONTROL_ICONS } from './card-header.js';
 import { loadIcons } from '../../core/icons.js';
+import { VENUE_ICONS } from '../../core/venue.js';
 import { layoutGrid } from './metric-grid.js';
 import { trendBlock, fantasyTrendBlock, fantasyChartable, FANTASY_KEYS } from './card-trend.js';
 import { wireBars } from './bars-chart.js';
@@ -33,7 +34,7 @@ async function draw() {
   const root = dialog.querySelector('.fw-card'), mine = cs.token = (cs.token || 0) + 1;
   const kind = cs.entity;
   try {
-    const [view, season, teamsView, { byId }, roster] = await Promise.all([Windows.view(kind, cs), Data.view(kind, 'season'), Windows.view('teams', cs), Data.metrics(), Data.roster(), loadIcons(CONTROL_ICONS)]);
+    const [view, season, teamsView, { byId }, roster] = await Promise.all([Windows.view(kind, cs), Data.view(kind, 'season'), Windows.view('teams', cs), Data.metrics(), Data.roster(), loadIcons([...CONTROL_ICONS, ...VENUE_ICONS])]);
     const next = kind === 'players' && season.row(cs.id) ? await Data.nextGame(season.row(cs.id).team).catch(() => null) : null;
     if (mine !== cs.token || !dialog) return;
     const row = view.row(cs.id) || season.row(cs.id);

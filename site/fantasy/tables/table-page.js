@@ -3,7 +3,7 @@
 import { Data } from '../../core/data.js';
 import * as Windows from '../../core/windows.js';
 import * as TM from '../../core/table-model.js';
-import { state, resetFilters } from './table-state.js';
+import { state, resetFilters, combinedClick } from './table-state.js';
 import { wireDrawer } from './table-filters.js';
 import { loadTable } from './table-data.js';
 import { tableHtml, errorHtml, loadingHtml } from './table-view.js';
@@ -11,6 +11,7 @@ import { wirePopups } from './table-popups.js';
 import { open as openCard } from '../cards/card.js';
 import { loadIcons } from '../../core/icons.js';
 import { TOOLBAR_ICONS } from './table-toolbar.js';
+import { VENUE_ICONS } from '../../core/venue.js';
 import { fitFirstColumn } from './table-fit.js';
 import { wirePlots } from '../gallery/plot-wire.js';
 
@@ -33,7 +34,7 @@ async function draw() {
   const stale = () => mine !== drawId || !page?.isConnected;
   let M;
   try {
-    await loadIcons(TOOLBAR_ICONS);
+    await loadIcons([...TOOLBAR_ICONS, ...VENUE_ICONS]);
     M = await loadTable(state, widthsOf, stale);
     if (!M || stale()) return;
   } catch (e) {
@@ -50,13 +51,15 @@ async function draw() {
   wire();
 }
 
-/* Header: click = sort best end first (again = reverse), Shift+click or long-press = add or remove the column from the combined rank. */
+/* Header: click = sort best end first (again = reverse), Shift+click or long-press = add or remove the column from the combined rank.
+   While a combined rank is shown, a click on one of its columns reverses it (best first <-> worst first); a click on another column clears it. */
 const FX = ['cr', 'value'];   // the Player header's own sort keys
 
 function headerSort() {
   const current = () => (shown.sel.length || FX.includes(shown.cur.metric) ? null : shown.cur.metric);
-  const toggle = id => { let s = state.sel.slice(); if (!s.length && current() && current() !== id) s = [current()]; s = s.includes(id) ? s.filter(x => x !== id) : [...s, id]; state.sel = s; draw(); };
-  const plain = id => { const same = !shown.sel.length && shown.cur.metric === id; state.dir = same ? (shown.cur.dir === 'asc' ? 'desc' : 'asc') : TM.firstDirection(shown.byId[id].direction); state.sort = id; state.sel = []; draw(); };
+  const toggle = id => { let s = state.sel.slice(); if (!s.length && current() && current() !== id) s = [current()]; s = s.includes(id) ? s.filter(x => x !== id) : [...s, id]; state.sel = s; state.selDir = 'desc'; draw(); };
+  const plain = id => { const flip = shown.sel.length ? combinedClick(shown.sel, shown.selDir, id) : null; if (flip) { state.selDir = flip; draw(); return; }
+    const same = !shown.sel.length && shown.cur.metric === id; state.dir = same ? (shown.cur.dir === 'asc' ? 'desc' : 'asc') : TM.firstDirection(shown.byId[id].direction); state.sort = id; state.sel = []; draw(); };
   host.querySelectorAll('[data-sort-fx]').forEach(b => {   // Cr / Value: highest first, again = reverse
     b.onclick = () => { const id = b.dataset.sortFx, same = !shown.sel.length && shown.cur.metric === id; state.dir = same ? (shown.cur.dir === 'asc' ? 'desc' : 'asc') : 'desc'; state.sort = id; state.sel = []; draw(); };
   });

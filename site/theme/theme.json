@@ -1605,7 +1605,7 @@
      "background": "{semantic.violet-header}"
     },
     "header-selected": {
-     "text": "{semantic.accent}"
+     "text": "{semantic.white}"
     },
     "header-sort-arrow": {
      "font-size": "12px"

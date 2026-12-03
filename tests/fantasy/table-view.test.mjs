@@ -17,7 +17,7 @@ const { FILTER_DEFAULTS, filtersActive, resetFilters } = await import('../../sit
 globalThis.fetch = async u => ({ ok: true, json: async () => JSON.parse(siteFile('config/table-layouts.json')) });
 const widthsOf = names => names.map(n => n.length * 8);
 async function render(over) {
-  Object.assign(state, { entity: 'teams', view: 'profile', win: 'season', position: [], query: '', minMin: 0, minGp: 1, team: [], minCr: null, maxCr: null, minValue: 0, filters: false, showAll: false, sort: '', dir: 'desc', sel: [], mode: 'table' }, over);
+  Object.assign(state, { entity: 'teams', view: 'profile', win: 'season', position: [], query: '', minMin: 0, minGp: 1, team: [], minCr: null, maxCr: null, minValue: 0, filters: false, showAll: false, sort: '', dir: 'desc', sel: [], selDir: 'desc', mode: 'table' }, over);
   const M = await loadTable(state, widthsOf, () => false);
   return { M, html: tableHtml(state, M) };
 }
@@ -51,7 +51,7 @@ test('no GP column, no subtitle or credits slot in the first column, no sub-line
     assert.match(html, entity === 'teams' ? /<th><div class="fw-namecell"><button class="fw-name"[^>]*><span data-part="fantasy.stat-table.name-cell-team-name">[^<]+<\/span><\/button>/ : /<th><div data-part="fantasy.stat-table.players-name-cell">.*?<button class="fw-name"/s);
   }
   const { html } = await render({ entity: 'players' });
-  assert.match(html, /<small class="fw-who" title="[^"]+">[A-Z]{3}( (vs|@) [A-Z]{3})?<\/small>/, 'second line of a player: team code, then the next game when there is one (Euroleague Fantasy codes)');
+  assert.match(html, /<small class="fw-who" title="[^"]+">[A-Z]{3}( <span class="fw-venue" data-venue="(home|away)"><svg .*?<\/svg><\/span> [A-Z]{3})?<\/small>/, 'second line of a player: team code, then the next game when there is one (Euroleague Fantasy codes)');
   assert.ok(!(await render({ entity: 'teams' })).html.includes('fw-who'), 'team rows have no second line');
 });
 
@@ -142,7 +142,7 @@ test('Table / Charts: Players and Teams have charts in both views, so the pair f
   assert.match(withCharts, /data-fwmode="table" role="tab" aria-selected="true"><span[^>]*><svg[^>]*>.*?<\/svg><\/span><span>Table<\/span>/s);
 });
 
-test('Teams toolbar: the Players composition without G / F / C and Filters; "Find team"; no eyebrow, no old toolbar; each control once', async () => {
+test('Teams toolbar: the Players composition without G / F / C; the Filters funnel as a button only; "Find team"; no eyebrow, no old toolbar; each control once', async () => {
   const { html } = await render({ entity: 'teams' });
   assert.ok(!html.includes('FANTASY / TEAMS') && !html.includes('class="eyebrow"') && html.includes('>Teams</h1>'));
   assert.ok(!/class="fw-(toolbar|periods|right|switch)"|data-view-toggle|Search Fantasy|placeholder="Search…"/.test(html), 'the old Teams toolbar and window row are gone');
@@ -150,7 +150,10 @@ test('Teams toolbar: the Players composition without G / F / C and Filters; "Fin
   assert.equal(html.split('aria-label="Sample window"').length - 1, 1, 'the period buttons once');
   for (const w of ['Season', 'Last 10', 'Last 5', 'Last 3']) assert.ok(html.includes('>' + w + '</button>'), w);
   assert.equal(html.split('type="search"').length - 1, 1, 'one search field');
-  assert.ok(!html.includes('data-position') && !html.includes('data-filters') && !html.includes('players-position') && !html.includes('players-filters'), 'G/F/C and the funnel are Players only');
+  assert.ok(!html.includes('data-position') && !html.includes('players-position'), 'G/F/C are Players only');
+  assert.match(html, /<\/label><button data-part="fantasy.stat-table.players-filters-button" data-active="false" aria-label="Filters" title="Filters"><span[^>]*><svg/, 'the funnel right of the search field, as on Players');
+  assert.ok(!html.includes('data-filters') && !html.includes('aria-expanded'), 'a button only: nothing to open, no active state');
+  assert.match((await render({ entity: 'teams', filters: true, minValue: 1 })).html, /players-filters-button" data-active="false"/, 'never active on Teams');
   assert.ok(html.indexOf('data-view-set="profile"') < html.indexOf('aria-label="Sample window"') && html.indexOf('aria-label="Sample window"') < html.indexOf('type="search"'), 'view pair above; periods left; search right');
 });
 test('Teams search keeps matching teams by name; Players keep "Find player"', async () => {
@@ -263,16 +266,65 @@ test('Players name cell v2: "S. Vezenkov" format in one element; suffixes and co
   assert.match(name({ first: 'Cory', last: 'Jones' }), />C\. Jones</);
   assert.match(name({}), /<button class="fw-name"[^>]*>Player One<\/button>/, 'single name as is');
   assert.ok(name({ first: 'Sasha', last: 'Vezenkov' }).includes('title="Player One"'), 'the full name stays in the button title (search and the card use the full name)');
-  const who = next => /<small class="fw-who"[^>]*>([^<]*)<\/small>/.exec(playerNameCellHtml({ ...ROW, next }, ROSTER({ first: 'P', last: 'One' }), null))[1];
+  const who = next => /<small class="fw-who"[^>]*>(.*?)<\/small>/.exec(playerNameCellHtml({ ...ROW, next }, ROSTER({ first: 'P', last: 'One' }), null))[1]
+    .replace(/<span class="fw-venue" data-venue="(home|away)"><svg .*?<\/svg><\/span>/g, (m, v) => `[${v}]`);   // the home / away icon (core/venue.js) as [home] / [away]
   assert.equal(who(null), 'AAA', 'no known next game: team code only');
-  assert.match(who({ home: false, opp: 'AAA', oppName: 'X' }), /^AAA @ [A-Z]{3}$/, 'away');
-  assert.match(who({ home: true, opp: 'AAA', oppName: 'X' }), /^AAA vs [A-Z]{3}$/, 'home');
+  assert.match(who({ home: false, opp: 'AAA', oppName: 'X' }), /^AAA \[away\] [A-Z]{3}$/, 'away');
+  assert.match(who({ home: true, opp: 'AAA', oppName: 'X' }), /^AAA \[home\] [A-Z]{3}$/, 'home');
 });
 test('the table rows carry the next game of the team from Data.nextGame (the card\'s source) and line 2 shows it', async () => {
   const { M, html } = await render({ entity: 'players' });
   const withNext = M.shown.filter(r => r.next);
   assert.ok(withNext.length > 0 && withNext.every(r => r.next.opp && typeof r.next.home === 'boolean'));
-  assert.match(html, /<small class="fw-who"[^>]*>[A-Z]{3} (vs|@) [A-Z]{3}<\/small>/);
+  assert.match(html, /<small class="fw-who"[^>]*>[A-Z]{3} <span class="fw-venue" data-venue="(home|away)"><svg .*?<\/svg><\/span> [A-Z]{3}<\/small>/);
   const r = withNext[0], expected = await Data.nextGame(r.team);
   assert.deepEqual([r.next.opp, r.next.home], [expected.opp, expected.home]);
+});
+
+test('combined rank (2 and 3 columns), Teams and Players: every selected header keeps its own name, in white on the sorted background, with the direction arrow', async () => {
+  const theme = JSON.parse(siteFile('theme/theme.json')).component.fantasy['stat-table'];
+  assert.equal(theme['header-selected'].text, theme['header-sorted'].text, 'the selected headers were the accent on the accent-red sorted background: invisible');
+  for (const entity of ['teams', 'players']) {
+    const cols = (await render({ entity })).M.cols;
+    for (const n of [2, 3]) {
+      const sel = cols.slice(0, n).map(c => c.metric);
+      for (const [selDir, aria, words] of [['desc', 'descending', 'best first'], ['asc', 'ascending', 'worst first']]) {
+        const { html } = await render({ entity, sel, selDir });
+        for (const c of cols) {
+          const th = new RegExp(`<th class="fw-n( fw-sorted)?" aria-sort="([a-z]+)"><button data-sort="${c.metric}" (data-sel)? title="[^"]*">([^<]+)</button></th>`).exec(html);
+          assert.ok(th, `${entity} ${c.metric}: header drawn`);
+          assert.equal(th[4], c.label, `${entity} ${c.metric}: its own name`);
+          const on = sel.includes(c.metric);
+          assert.deepEqual([!!th[1], th[2], !!th[3]], on ? [true, aria, true] : [false, 'none', false], `${entity} ${c.metric} (${n} columns, ${selDir})`);
+        }
+        assert.ok(html.includes(`(mean percentile, ${words})`), words);
+      }
+    }
+  }
+});
+
+test('combined rank (2 and 3 columns): desc = best first, asc = the same teams worst first', async () => {
+  const cols = (await render({ entity: 'teams' })).M.cols;
+  for (const n of [2, 3]) {
+    const sel = cols.slice(0, n).map(c => c.metric), ids = M => M.shown.map(r => r.id);
+    const best = (await render({ entity: 'teams', sel, selDir: 'desc' })).M, worst = (await render({ entity: 'teams', sel, selDir: 'asc' })).M;
+    assert.deepEqual([best.selDir, worst.selDir], ['desc', 'asc']);
+    assert.deepEqual([...ids(best)].sort(), [...ids(worst)].sort());
+    assert.equal(ids(best)[0], ids(worst).at(-1), `${n} columns: the best team ends the worst-first order`);
+    assert.equal(ids(worst)[0], ids(best).at(-1), `${n} columns: the worst team ends the best-first order`);
+  }
+  assert.equal((await render({ entity: 'teams', sel: [], selDir: 'asc' })).M.selDir, null, 'no combined rank: no combined direction');
+});
+
+test('header clicks with a combined rank: on one of its columns the order flips each time; on another column the page clears it as before', async () => {
+  const { combinedClick } = await import('../../site/fantasy/tables/table-state.js');
+  for (const sel of [['a', 'b'], ['a', 'b', 'c']]) {
+    let dir = 'desc';
+    dir = combinedClick(sel, dir, sel[1]); assert.equal(dir, 'asc', 'first click: worst first');
+    dir = combinedClick(sel, dir, sel.at(-1)); assert.equal(dir, 'desc', 'second click: best first again');
+    assert.equal(combinedClick(sel, dir, 'z'), null, 'another column: clear (unchanged behaviour)');
+  }
+  const page = siteFile('fantasy/tables/table-page.js');
+  assert.match(page, /const flip = shown\.sel\.length \? combinedClick\(shown\.sel, shown\.selDir, id\) : null; if \(flip\) \{ state\.selDir = flip; draw\(\); return; \}/);
+  assert.match(page, /state\.sel = s; state\.selDir = 'desc'; draw\(\);/, 'adding or removing a column starts again best first');
 });

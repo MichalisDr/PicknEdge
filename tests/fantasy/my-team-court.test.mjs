@@ -5,6 +5,12 @@ import { readFileSync } from 'node:fs';
 import { courtHtml, courtCardHtml, coachCardHtml, benchHtml, portraitHtml } from '../../site/fantasy/my-team/court-view.js';
 import { courtPlayer } from '../../site/fantasy/my-team/team-page.js';
 import { FORMATIONS, benchPositions, emptyTeam, positionsOf } from '../../site/core/team-model.js';
+import { loadIcons } from '../../site/core/icons.js';
+import { VENUE_ICONS } from '../../site/core/venue.js';
+
+await loadIcons(VENUE_ICONS, async name => readFileSync(new URL(`../../site/assets/icons/${name}.svg`, import.meta.url), 'utf8'));
+/** The markup with each home / away icon (core/venue.js) written as [home] / [away]. */
+const plain = h => h.replace(/<span class="fw-venue" data-venue="(home|away)"><svg .*?<\/svg><\/span>/g, (m, v) => `[${v}]`);
 
 const player = {
   fullName: 'Sasha Vezenkov', name: 'S. Vezenkov', portrait: 'assets/players/x.webp', pos: 'F', teamCode: 'OLY',
@@ -35,10 +41,10 @@ test('court card: fade of the public team code, badge, name, next opponent, CR, 
   const html = courtCardHtml(player, '');
   assert.ok(html.includes('data-part="fantasy.player-card.header-portrait-fade"') && html.includes('--fantasy-team-colour-primary-OLY'));
   assert.ok(html.includes('name-cell-position-badge') && html.includes('title="Sasha Vezenkov">S. Vezenkov<'));
-  assert.ok(html.includes('>@ BAY<') && html.includes('name-cell-cr-box') && html.includes('>14.2<') && html.includes('name-cell-value-chip'));
+  assert.ok(plain(html).includes('>[away] BAY<') && html.includes('name-cell-cr-box') && html.includes('>14.2<') && html.includes('name-cell-value-chip'));
   assert.ok(!html.includes('name-cell-sparkline'));
   assert.ok(html.includes('>PIR</span>18.4<') && html.includes('>MIN</span>27.1<'));
-  assert.ok(courtCardHtml({ ...player, next: { home: true, code: 'ASV' } }, '').includes('>vs ASV<'));
+  assert.ok(plain(courtCardHtml({ ...player, next: { home: true, code: 'ASV' } }, '')).includes('>[home] ASV<'));
 });
 
 test('without data each figure draws "-" in its place, the opponent is empty, and the card keeps the same elements', () => {
@@ -111,7 +117,7 @@ test('the coach card: the court card\'s frame and fade with the portrait, HC and
   for (const key of ['card-frame', 'card-strip', 'card-panel', 'card-next-row', 'card-stats']) assert.ok(html.includes(`fantasy.my-team.${key}"`), key);
   assert.ok(html.includes('--fantasy-team-colour-primary-EFS') && html.includes('<img src="assets/coaches/BSS.webp"'));
   assert.ok(html.includes('title="Head coach">HC</span><span data-part="fantasy.my-team.card-name" title="Pablo Laso">Laso<'));
-  assert.ok(html.includes('>@ OLY<') && html.includes('data-stat="wl"><span data-part="fantasy.my-team.card-stat-label">W-L</span>7-3<') && html.includes('data-stat="win"><span data-part="fantasy.my-team.card-stat-label">WIN %</span>70<'));
+  assert.ok(plain(html).includes('>[away] OLY<') && html.includes('data-stat="wl"><span data-part="fantasy.my-team.card-stat-label">W-L</span>7-3<') && html.includes('data-stat="win"><span data-part="fantasy.my-team.card-stat-label">WIN %</span>70<'));
   assert.ok(!/cr-box|value-chip|data-open-player/.test(html) && html.includes('aria-label="Remove Pablo Laso from the team"'));
 });
 

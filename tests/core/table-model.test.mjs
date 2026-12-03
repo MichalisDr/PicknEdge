@@ -36,6 +36,19 @@ test('combined rank: mean percentile of the selected columns over the pool, null
   assert.equal(r.get('b'), 0.5);           // x: 0.5 only
   assert.equal(r.get('c'), (1 + 0) / 2);
 });
+test('combined rank order: desc = best first, asc = worst first (2 and 3 columns); rows without a score last both ways', () => {
+  const pool = ['a', 'b', 'c', 'd'], ids = [...pool, 'e'];
+  const x = { dir: 1, values: new Map([['a', 1], ['b', 2], ['c', 3], ['d', 4], ['e', null]]) };   // higher is better
+  const y = { dir: -1, values: new Map([['a', 40], ['b', 10], ['c', 30], ['d', 20], ['e', null]]) };   // lower is better
+  const z = { dir: 1, values: new Map([['a', 9], ['b', 1], ['c', 2], ['d', 3], ['e', null]]) };
+  // two columns: a 0+0, b 1/3+1, c 2/3+1/3, d 1+2/3 -> d 5/6, b 2/3, c 1/2, a 0
+  assert.deepEqual(M.combinedOrder(ids, [x, y], pool), ['d', 'b', 'c', 'a', 'e'], 'default = best first');
+  assert.deepEqual(M.combinedOrder(ids, [x, y], pool, 'desc'), ['d', 'b', 'c', 'a', 'e']);
+  assert.deepEqual(M.combinedOrder(ids, [x, y], pool, 'asc'), ['a', 'c', 'b', 'd', 'e'], 'reversed; e (no score) still last');
+  // three columns: z adds a 1, b 0, c 1/3, d 2/3 -> d 7/9, b 4/9, c 4/9 (tie keeps incoming order), a 1/3
+  assert.deepEqual(M.combinedOrder(ids, [x, y, z], pool, 'desc'), ['d', 'b', 'c', 'a', 'e']);
+  assert.deepEqual(M.combinedOrder(ids, [x, y, z], pool, 'asc'), ['a', 'b', 'c', 'd', 'e']);
+});
 test('first column width: widest displayed name plus padding, within [min, cap]', () => {
   const f = { min: 120, cap: 230, pad: 26 };
   assert.equal(M.firstColWidth([40, 60], f), 120);

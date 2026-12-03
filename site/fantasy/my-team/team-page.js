@@ -6,6 +6,7 @@ import { Data } from '../../core/data.js';
 import * as Elig from '../../core/eligibility.js';
 import { esc } from '../../core/html.js';
 import { loadIcons } from '../../core/icons.js';
+import { VENUE_ICONS } from '../../core/venue.js';
 import { teamCode, teamLogo } from '../../core/teams.js';
 import { emptyTeam, nextTeamName } from '../../core/team-model.js';
 import { load, save } from './team-store.js';
@@ -76,7 +77,7 @@ export async function mount(target) {
   try {
     let manifest;
     let teamGames;
-    [roster, season, manifest, teamGames] = await Promise.all([Data.roster(), Data.view('players', 'season'), Data.manifest(), Data.games('teams'), Data.metrics(), loadIcons([...new Set([...CARD_ICONS, ...GALLERY_ICONS])])]);
+    [roster, season, manifest, teamGames] = await Promise.all([Data.roster(), Data.view('players', 'season'), Data.manifest(), Data.games('teams'), Data.metrics(), loadIcons([...new Set([...CARD_ICONS, ...GALLERY_ICONS, ...VENUE_ICONS])])]);
     /* The picker lists the players over the Players table's minimum thresholds (Season window), unless its Filters switch says otherwise. */
     records = seasonRecords(teamGames);   // the coach card's W-L and WIN %
     rule = manifest.eligibility ?? null;

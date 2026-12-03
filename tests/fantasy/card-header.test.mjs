@@ -67,11 +67,11 @@ test('GP is in the controls row between the window group and the Shooting group,
   assert.match(controls(root.innerHTML), /aria-label="Sample window"[^>]*>.*?<\/div><div data-part="fantasy.player-card.controls-games-played-group"><span data-part="fantasy.player-card.controls-games-played-divider" aria-hidden="true"><\/span><b data-part="fantasy.player-card.controls-games-played"><span data-part="fantasy.player-card.controls-games-played-number">0<\/span><span data-part="fantasy.player-card.controls-games-played-label">GP<\/span><\/b><\/div><div role="group" aria-label="Card view"/);
 });
 
-test('player card: "vs FBT ↗" button with tooltip, opens the team card; hidden without an upcoming game', async () => {
+test('player card: home icon + FBT emblem button with tooltip, opens the team card; hidden without an upcoming game', async () => {
   const { root, tick } = setup(GAME);
   open('players', 'P1', {}); await tick();
   const h = header(root.innerHTML);
-  assert.match(h, /<button class="fw-vs" data-part="fantasy.player-card.next-game-button" data-next="DDD" title="Open Delta Team card · Sat 14 Nov" aria-label="Open Delta Team card · Sat 14 Nov"><span data-part="fantasy.player-card.next-game-label">vs<\/span><img data-part="fantasy.player-card.next-game-logo" src="[^"]*fenerbahce-ulker[^"]*" alt="" onerror="[^"]*"><span hidden data-part="fantasy.player-card.next-game-label">FBT<\/span><\/button>/, '"vs" and the opponent emblem; the code stands in if the emblem fails');
+  assert.match(h, /<button class="fw-vs" data-part="fantasy.player-card.next-game-button" data-next="DDD" title="Open Delta Team card · Sat 14 Nov" aria-label="Open Delta Team card · Sat 14 Nov"><span data-part="fantasy.player-card.next-game-label"><span class="fw-venue" data-venue="home"><svg [^>]*aria-label="Home"[^>]*>.*?<\/svg><\/span><\/span><img data-part="fantasy.player-card.next-game-logo" src="[^"]*fenerbahce-ulker[^"]*" alt="" onerror="[^"]*"><span hidden data-part="fantasy.player-card.next-game-label">FBT<\/span><\/button>/, 'the home icon (core/venue.js) and the opponent emblem; the code stands in if the emblem fails');
   assert.ok(!h.includes('data-back'));
   root.buttons['data-next'].fire(); await tick();
   assert.ok(!root.innerHTML.includes('TEAM / FANTASY') && root.innerHTML.includes('Delta Team'));
@@ -80,10 +80,10 @@ test('player card: "vs FBT ↗" button with tooltip, opens the team card; hidden
   assert.ok(!none.root.innerHTML.includes('data-next'));
 });
 
-test('away game shows "@ FBT"', async () => {
+test('away game shows the plane icon before the FBT emblem', async () => {
   const { root, tick } = setup({ ...GAME, home: false });
   open('players', 'P1', {}); await tick();
-  assert.match(root.innerHTML, /<span data-part="fantasy.player-card.next-game-label">@<\/span><img data-part="fantasy.player-card.next-game-logo"/);
+  assert.match(root.innerHTML, /<span data-part="fantasy.player-card.next-game-label"><span class="fw-venue" data-venue="away"><svg [^>]*aria-label="Away"[^>]*>.*?<\/svg><\/span><\/span><img data-part="fantasy.player-card.next-game-logo"/);
 });
 
 test('team card opened from a player card shows "← Player One" and goes back; opened from a table it does not', async () => {

@@ -1,9 +1,10 @@
 // The card's bars chart and the table's hover sparkline, drawn from the generated data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { useRealData } from '../helpers/site-data.mjs';
+import { useRealData, useIcons } from '../helpers/site-data.mjs';
 
 useRealData();
+await useIcons();   // the tooltips carry the home / away icon (core/venue.js)
 const { loadSeries } = await import('../../site/core/game-series.js');
 const { barsChart } = await import('../../site/fantasy/cards/bars-chart.js');
 const { sparkline } = await import('../../site/fantasy/tables/game-sparkline.js');

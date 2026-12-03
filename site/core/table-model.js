@@ -43,6 +43,11 @@ export function combined(ids, cols, pool) {
     return [id, ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null];
   }));
 }
+/** Row ids ordered by their combined rank (cols, pool: as combined()): dir 'desc' = best first (highest mean percentile), 'asc' = worst first; rows without a score last either way. */
+export function combinedOrder(ids, cols, pool, dir = 'desc') {
+  const score = combined(ids, cols, pool);
+  return order(ids, id => score.get(id), dir === 'asc' ? 'asc' : 'desc');
+}
 /** Width of the first column: the widest displayed name (measured text widths in px) plus padding, within [min, cap]. */
 export const firstColWidth = (textWidths, f) => Math.min(f.cap, Math.max(f.min, Math.ceil(Math.max(0, ...textWidths)) + f.pad));
 /** Minimum width of a table: the first column plus every numeric column at its minimum (numWidth). Wider containers share the rest equally between the numeric columns. */

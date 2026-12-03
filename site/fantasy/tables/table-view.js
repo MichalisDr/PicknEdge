@@ -13,14 +13,14 @@ import { tableToolbarHtml } from './table-toolbar.js';
 import { drawerHtml } from './table-filters.js';
 import { playerNameCellHtml } from './table-name-cell.js';
 
-export function tableHtml(state, { view, TL, T, tname, cols, model, few, roster, shown: rowsShown, firstW, sel, cur, pool, range, avg, gallery, byId }) {
+export function tableHtml(state, { view, TL, T, tname, cols, model, few, roster, shown: rowsShown, firstW, sel, selDir, cur, pool, range, avg, gallery, byId }) {
   const teams = state.entity === 'teams', title = teams ? 'Teams' : 'Players', hasCharts = chartsAvailable(state.entity, state.view);
   const totalW = TM.tableWidth(TL, tname, firstW);
   const sortedCols = new Set(sel.length ? sel : [cur.metric]);
   const cls = c => 'fw-n' + (sortedCols.has(c.metric) ? ' fw-sorted' : '');
   const header = cols.map(c => {
-    const m = byId[c.metric], on = cur.metric === c.metric && !sel.length;
-    return `<th class="${cls(c)}" aria-sort="${on ? (cur.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button data-sort="${c.metric}" ${sel.includes(c.metric) ? 'data-sel' : ''} title="${esc(m.label + ': ' + m.description)}">${esc(c.label)}</button></th>`;
+    const m = byId[c.metric], dir = sel.length ? (sel.includes(c.metric) ? selDir : null) : cur.metric === c.metric ? cur.dir : null;   // combined rank: the same arrow on each of its columns
+    return `<th class="${cls(c)}" aria-sort="${dir ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button data-sort="${c.metric}" ${sel.includes(c.metric) ? 'data-sel' : ''} title="${esc(m.label + ': ' + m.description)}">${esc(c.label)}</button></th>`;
   }).join('');
   /* Player header: "Cr" and "Value" sort the rows by the credits box / value chip below them (not columns). Same sort state, direction and arrow as the other headers. */
   const fxOn = !teams && !sel.length && (cur.metric === 'cr' || cur.metric === 'value');
@@ -58,7 +58,7 @@ export function tableHtml(state, { view, TL, T, tname, cols, model, few, roster,
   }
   const body = averageAt < 0 ? rowsHtml.join('') : [...rowsHtml.slice(0, averageAt), averageHtml, ...rowsHtml.slice(averageAt)].join('');
   const filters = !teams && state.filters ? drawerHtml(state, { range, roster }) : '';   // docked to the right edge of the table area (table-filters.js)
-  const info = sel.length ? `<div class="fw-tinfo">Combined rank: ${esc(sel.map(id => cols.find(c => c.metric === id).label).join(' + '))} (mean percentile). Click a header to clear.</div>` : '';
+  const info = sel.length ? `<div class="fw-tinfo">Combined rank: ${esc(sel.map(id => cols.find(c => c.metric === id).label).join(' + '))} (mean percentile, ${selDir === 'asc' ? 'worst' : 'best'} first). Click one of its headers to reverse the order, another header to clear.</div>` : '';
   /* The toolbar (two rows, Players and Teams): its parts, order and visibility come from config/arrangement.json (fantasy.stat-table.players-view-row, .players-toolbar); see table-toolbar.js. */
   const show = { players: !teams, teams, teamCount: Object.keys(roster.teams).length, 'charts-available': hasCharts };
   const bars = tableToolbarHtml(state, show, `<h1 data-part="fantasy.stat-table.heading-title">${title}</h1>`);
