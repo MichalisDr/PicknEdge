@@ -7,4 +7,7 @@ const same = (a, b) => (Array.isArray(a) ? Array.isArray(b) && a.length === b.le
 export const filtersActive = (s, teamCount = 0) => Object.entries(FILTER_DEFAULTS).some(([k, v]) => !(k === 'team' && teamCount > 0 && s.team.length >= teamCount) && !same(s[k], v));
 /** Reset filters: every drawer field back to its default; position, search, window and the sort stay as they are. */
 export const resetFilters = s => Object.assign(s, FILTER_DEFAULTS, { team: [] });
-export const state = { entity: 'teams', view: 'profile', win: 'season', position: [], query: '', ...FILTER_DEFAULTS, team: [], filters: false, sort: '', dir: 'desc', sel: [], mode: 'table' };
+/** A plain click on a header while a combined rank is shown (sel = its columns, selDir = its order): on one of its columns the order flips (best first <-> worst first);
+    on another column null, and the page clears the combined rank as before. */
+export const combinedClick = (sel, selDir, id) => (sel.includes(id) ? (selDir === 'asc' ? 'desc' : 'asc') : null);
+export const state = { entity: 'teams', view: 'profile', win: 'season', position: [], query: '', ...FILTER_DEFAULTS, team: [], filters: false, sort: '', dir: 'desc', sel: [], selDir: 'desc', mode: 'table' };

@@ -8,6 +8,7 @@ import { teamCode, teamLogo } from '../../core/teams.js';
 import { drawParts } from '../../core/arrangement.js';
 import { icon } from '../../core/icons.js';
 import { sparklineSvg } from '../../core/sparkline.js';
+import { venueIcon } from '../../core/venue.js';
 import { fantasyChartable } from './card-trend.js';
 import { teamEntry } from '../../core/teams.js';
 import { teamTitleLines } from '../../core/team-city.js';
@@ -15,14 +16,14 @@ import CITIES from '../../config/team-cities.json' with { type: 'json' };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dayLabel = iso => { const d = new Date(iso); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
-/** "vs" (home) or "@" (away) and the opponent's emblem, opening the opponent's team card; the opponent's code stands in when there is no emblem or it fails to load.
+/** The house (home) or plane (away) icon (core/venue.js) and the opponent's emblem, opening the opponent's team card; the opponent's code stands in when there is no emblem or it fails to load.
     Empty when the team has no upcoming game. */
 function nextBtn(next, roster) {
   if (!next) return '';
   const code = esc(teamCode(roster, next.opp)), logo = teamLogo(roster, next.opp), tip = 'Open ' + (roster.teams[next.opp] || next.oppName || next.opp) + ' card · ' + dayLabel(next.date);
   const label = text => `<span data-part="${PART}next-game-label">${text}</span>`;
   const inner = drawParts(PART + 'next-game-button', {
-    'next-game-label': () => label(next.home ? 'vs' : '@'),
+    'next-game-label': () => label(venueIcon(next.home)),
     'next-game-logo': () => (logo ? `<img data-part="${PART}next-game-logo" src="${esc(logo)}" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${label(code).replace('<span', '<span hidden')}` : label(code)),
   }, {}).map(p => p.html).join('');
   return `<button class="fw-vs" data-part="${PART}next-game-button" data-next="${esc(next.opp)}" title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</button>`;

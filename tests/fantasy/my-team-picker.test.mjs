@@ -9,8 +9,11 @@ import { FORMATIONS, benchPositions, emptyTeam, positionsOf } from '../../site/c
 import { FILTER_DEFAULTS } from '../../site/fantasy/tables/table-state.js';
 import { loadIcons } from '../../site/core/icons.js';
 import { CARD_ICONS } from '../../site/fantasy/my-team/team-card.js';
+import { VENUE_ICONS } from '../../site/core/venue.js';
 
-await loadIcons(CARD_ICONS, async name => readFileSync(new URL(`../../site/assets/icons/${name}.svg`, import.meta.url), 'utf8'));
+await loadIcons([...CARD_ICONS, ...VENUE_ICONS], async name => readFileSync(new URL(`../../site/assets/icons/${name}.svg`, import.meta.url), 'utf8'));
+/** The markup with each home / away icon (core/venue.js) written as [home] / [away]. */
+const plain = h => h.replace(/<span class="fw-venue" data-venue="(home|away)"><svg .*?<\/svg><\/span>/g, (m, v) => `[${v}]`);
 
 const player = (id, fullName, pos, cr, { team = 'ASV', listed = true, value = 1, gp = 5, min = 20 } = {}) => ({
   id, fullName, name: fullName, pos, portrait: null, info: cr === null ? null : { cr, value }, nextGame: { home: true, opp: 'OLY' },
@@ -54,7 +57,7 @@ test('rows: the Players name cell (badge, name, team and next game, CR box, Valu
   const html = listHtml(pool.slice(0, 2), roster, []);
   assert.equal(html.match(/data-pick=/g).length, 2);
   assert.ok(html.includes('data-part="fantasy.stat-table.players-name-cell"') && html.includes('name-cell-position-badge') && html.includes('name-cell-cr-box') && html.includes('name-cell-value-chip'));
-  assert.ok(html.includes('ASV vs OLY'));
+  assert.ok(plain(html).includes('ASV [home] OLY'));
   assert.ok(!/slot-portrait|<img|PIR|MIN/.test(html));
   assert.ok(listHtml([], roster, []).includes('No matching players'));
 });
@@ -111,7 +114,7 @@ test('coach rows: HC badge, initial and surname, team code and next game, nothin
   const html = listHtml(coachList(coaches), coachRoster, ['CWBC']);
   assert.equal(html.match(/title="Head coach">HC</g).length, 3);
   assert.ok(html.includes('>P. Laso<') && html.includes('>G. Bartzokas<'));
-  assert.ok(html.includes('IST vs OLY') && html.includes('OLY @ IST'));
+  assert.ok(plain(html).includes('IST [home] OLY') && plain(html).includes('OLY [away] IST'));
   assert.ok(!/cr-box|value-chip/.test(html));
   assert.ok(html.includes('data-remove-player="CWBC"'), 'the chosen coach has the FILLED chip');
   assert.equal(listHtml([], coachRoster, [], 'No matching coaches'), '<li class="fw-empty" role="status">No matching coaches</li>');

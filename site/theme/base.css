@@ -16,3 +16,5 @@ body[data-area=fantasy] .tag{display:none}}
 body[data-area=fantasy] .top nav{gap:var(--app-top-bar-nav-gap-below-550px)}
 body[data-area=fantasy] .top nav a{min-height:var(--app-top-bar-nav-link-min-height-below-550px)}
 body[data-area=fantasy] [data-part="app.top-bar.coverage"]{order:3;width:var(--app-top-bar-coverage-width-below-550px);max-width:none;margin:0}}
+/* The home / away icon (core/venue.js): 1em in the text around it, centred on its line. */
+.fw-venue svg{vertical-align:middle}

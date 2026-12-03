@@ -6,6 +6,7 @@ import { Data } from '../../core/data.js';
 import { teamCode } from '../../core/teams.js';
 import { drawParts } from '../../core/arrangement.js';
 import { sparklineSvg, validSeries } from '../../core/sparkline.js';
+import { venueOpponent } from '../../core/venue.js';
 
 const A = 'fantasy.stat-table.';
 const part = key => `data-part="${A}${key}"`;
@@ -38,7 +39,7 @@ export function playerNameCellHtml(r, roster, info) {
       'name': () => `<button class="fw-name" data-open="${esc(r.id)}" title="${esc(r.full)}">${split ? drawParts(A + 'name-cell-name', {
         'name-cell-family-name': () => `<span ${part('name-cell-family-name')}>${esc(shortName(entry, r.name))}</span>`,   // one element, one style: "S. Vezenkov"
       }, show).map(p => p.html).join('') : esc(r.name)}</button>`,
-      'team-and-position': () => (code ? `<small class="fw-who" title="${esc(roster.teams[r.team] || r.team)}${r.next ? ' ' + (r.next.home ? 'vs' : '@') + ' ' + esc(roster.teams[r.next.opp] || r.next.oppName || r.next.opp) : ''}">${esc(code)}${r.next ? ` ${r.next.home ? 'vs' : '@'} ${esc(teamCode(roster, r.next.opp))}` : ''}</small>` : ''),   // line 2: team code + next game, 'OLY @ MTA' away, 'OLY vs BAY' home (Data.nextGame, the player card's source)
+      'team-and-position': () => (code ? `<small class="fw-who" title="${esc(roster.teams[r.team] || r.team)}${r.next ? ' ' + (r.next.home ? 'vs' : '@') + ' ' + esc(roster.teams[r.next.opp] || r.next.oppName || r.next.opp) : ''}">${esc(code)}${r.next ? ` ${venueOpponent(r.next.home, esc(teamCode(roster, r.next.opp)))}` : ''}</small>` : ''),   // line 2: team code + next game, 'OLY [plane] MTA' away, 'OLY [house] BAY' home (core/venue.js); the title keeps the words (Data.nextGame, the player card's source)
     }, show).map(p => p.html).join('')}</div>`,
     'name-cell-figures': () => {
       const figures = figuresHtml(info);

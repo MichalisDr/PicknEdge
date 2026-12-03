@@ -7,6 +7,7 @@ import { teamColour } from '../../core/team-colour.js';
 import { BENCH, COACH, SIXTH_MAN, benchPositions, slotRows } from '../../core/team-model.js';
 import { ShotZones } from '../shotchart/shot-zones.js';
 import { figuresHtml } from '../tables/table-name-cell.js';
+import { venueOpponent } from '../../core/venue.js';
 
 const part = key => `data-part="fantasy.my-team.${key}"`;
 export const POSITION_NAMES = { G: 'Guard', F: 'Forward', C: 'Center' };
@@ -53,12 +54,12 @@ const unavailableCardHtml = attrs => `<div ${part('court-card')} ${attrs} data-u
  */
 export function courtCardHtml(player, attrs) {
   if (player.unavailable) return unavailableCardHtml(attrs);
-  const next = player.offRoster ? 'Off roster' : player.next ? `${player.next.home ? 'vs' : '@'} ${player.next.code}` : '';
+  const next = player.offRoster ? 'Off roster' : player.next ? venueOpponent(player.next.home, esc(player.next.code)) : '';
   return `<div ${part('court-card')} ${attrs}>
     <span ${part('card-frame')}><span data-part="fantasy.player-card.header-portrait-fade" style="${teamColour(player.teamCode)}"></span>${pictureHtml(player, 'card-logo')}</span>
     <span ${part('card-strip')}>${['G', 'F', 'C'].includes(player.pos) ? `<span data-part="fantasy.stat-table.name-cell-position-badge" title="Position">${player.pos}</span>` : ''}<span ${part('card-name')} title="${esc(player.fullName)}">${esc(player.name)}</span></span>
     <span ${part('card-panel')}>
-      <span ${part('card-next-row')}><span ${part('card-next')}>${esc(next)}</span><span ${part('card-figures')}>${figures(player.info)}</span></span>
+      <span ${part('card-next-row')}><span ${part('card-next')}>${next}</span><span ${part('card-figures')}>${figures(player.info)}</span></span>
       <span ${part('card-stats')}>${stat('PIR', player.pir)}${stat('MIN', player.min)}</span>
     </span>
     <button type="button" ${part('card-open')} data-open-player title="${esc(player.fullName)}" aria-label="Open the player card of ${esc(player.fullName)}"></button>
@@ -73,12 +74,12 @@ export function courtCardHtml(player, attrs) {
  */
 export function coachCardHtml(coach, attrs) {
   if (coach.unavailable) return unavailableCardHtml(attrs).replace('Remove the unavailable player from the team', 'Remove the unavailable coach from the team');
-  const next = coach.next ? `${coach.next.home ? 'vs' : '@'} ${coach.next.code}` : '';
+  const next = coach.next ? venueOpponent(coach.next.home, esc(coach.next.code)) : '';
   return `<div ${part('court-card')} ${attrs} data-coach>
     <span ${part('card-frame')}><span data-part="fantasy.player-card.header-portrait-fade" style="${teamColour(coach.teamCode)}"></span>${pictureHtml(coach, 'card-logo')}</span>
     <span ${part('card-strip')}><span data-part="fantasy.stat-table.name-cell-position-badge" title="Head coach">HC</span><span ${part('card-name')} title="${esc(coach.fullName)}">${esc(coach.last)}</span></span>
     <span ${part('card-panel')}>
-      <span ${part('card-next-row')}><span ${part('card-next')}>${esc(next)}</span></span>
+      <span ${part('card-next-row')}><span ${part('card-next')}>${next}</span></span>
       <span ${part('card-stats')}>${stat('W-L', coach.record?.wl, 'wl')}${stat('WIN %', coach.record?.pct, 'win')}</span>
     </span>
     ${removeHtml(`Remove ${esc(coach.fullName)} from the team`)}

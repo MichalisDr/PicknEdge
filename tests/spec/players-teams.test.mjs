@@ -31,7 +31,7 @@ test('filter row: grid minmax(max-content,1fr) auto minmax(0,215px), gap 8, padd
   assert.deepEqual([sizes['players-toolbar']['grid-template-columns'], sizes['players-toolbar'].gap, sizes['players-toolbar'].padding, sizes['players-toolbar']['margin-bottom']], ['minmax(max-content,1fr) auto minmax(0,215px)', '8px', '3px 0 9px', '0']);
   assert.deepEqual([theme['players-toolbar']['border-bottom'], theme['players-toolbar']['border-bottom-width']], ['{semantic.line}', '1px']);
   assert.deepEqual(arr['players-toolbar'].parts.filter(p => p.show === 'players').map(p => p.name), ['position-buttons'], 'G / F / C stay Players only');
-  assert.deepEqual(arr['players-search-group'].parts.filter(p => p.show === 'players').map(p => p.name), ['filters-button'], 'the funnel stays Players only');
+  assert.deepEqual(arr['players-search-group'].parts.map(p => [p.name, p.show]), [['search', 'always'], ['filters-button', 'always']], 'search then the funnel, on Players and Teams');
 });
 
 test('periods and G / F / C: sizes, outline #534568, text, hover #2C2250, selected accent with weight 600; G/F/C 500', () => {
