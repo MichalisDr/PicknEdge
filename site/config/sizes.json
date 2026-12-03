@@ -885,7 +885,10 @@
      "grid-template-columns": "repeat(6,auto)",
      "grid-template-columns-narrow": "repeat(3,auto)",
      "column-gap": "4px",
-     "row-gap": "16px"
+     "row-gap": "16px",
+     "divider-offset-from-960px": "calc(var(--fantasy-my-team-court-card-width-from-960px) + (100% - 6 * var(--fantasy-my-team-court-card-width-from-960px)) / 10)",
+     "divider-inset-from-960px": "4px",
+     "divider-width-from-960px": "1px"
     },
     "bench-slot": {
      "gap": "8px"

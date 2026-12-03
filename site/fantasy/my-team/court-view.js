@@ -97,7 +97,8 @@ export function benchHtml(team, playerOf) {
   const slots = Array.from({ length: BENCH }, (_, i) => {
     const id = team.bench[i], attrs = `data-slot="bench:${i}"`;
     const content = i === COACH ? coachHtml(attrs) : id ? courtCardHtml(playerOf(id), attrs) : benchEmptyHtml(i, attrs);
-    return `<div ${part('bench-slot')}><span ${part('bench-label')}>${benchLabel(i)}</span>${content}</div>`;
+    /* on large screens BENCH is written once, over the first bench slot; the label of the others keeps its height */
+    return `<div ${part('bench-slot')}><span${i > SIXTH_MAN + 1 && i < COACH ? ' data-repeat' : ''} ${part('bench-label')}>${benchLabel(i)}</span>${content}</div>`;
   }).join('');
   return `<div ${part('bench')}><div ${part('bench-row')}>${slots}</div></div>`;
 }

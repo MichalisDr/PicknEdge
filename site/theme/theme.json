@@ -1437,6 +1437,9 @@
     },
     "card-panel": {
      "background": "{semantic.bg}"
+    },
+    "bench-row": {
+     "divider": "{semantic.line}"
     }
    },
    "stat-table": {

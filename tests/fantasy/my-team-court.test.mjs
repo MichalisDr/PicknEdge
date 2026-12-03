@@ -81,6 +81,8 @@ test('bench: six labelled slots in order; empty ones are buttons with a plus, fi
   const html = benchHtml(team, () => player);
   assert.deepEqual([...html.matchAll(/fantasy\.my-team\.bench-label">([^<]+)</g)].map(m => m[1]), ['6TH MAN', 'BENCH', 'BENCH', 'BENCH', 'BENCH', 'COACH']);
   assert.deepEqual([...html.matchAll(/data-slot="bench:(\d)"/g)].map(m => +m[1]), [0, 1, 2, 3, 4, 5]);
+  /* BENCH is written once on large screens: the labels of bench slots 2 to 4 are repeats */
+  assert.deepEqual([...html.matchAll(/<span( data-repeat)? data-part="fantasy\.my-team\.bench-label">/g)].map(m => !!m[1]), [false, false, true, true, true, false]);
   assert.equal(html.match(/fantasy\.my-team\.court-card"/g).length, 2);
   assert.equal(html.match(/fantasy\.my-team\.bench-empty"/g).length, 3);
   assert.ok(html.includes('aria-label="Add a bench player"'));

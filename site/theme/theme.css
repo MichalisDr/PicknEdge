@@ -734,6 +734,7 @@ body{
 --fantasy-my-team-card-unknown-font-size:16px;
 --fantasy-my-team-court-card-unavailable-text:var(--color-muted);
 --fantasy-my-team-card-panel-background:var(--color-bg);
+--fantasy-my-team-bench-row-divider:var(--color-line);
 --fantasy-stat-table-buttons-focused-outline:var(--color-accent-fantasy);
 --fantasy-stat-table-buttons-focused-outline-offset:2px;
 --fantasy-stat-table-buttons-focused-outline-width:2px;
@@ -1730,6 +1731,7 @@ body[data-area=betting]{
   fantasy.my-team.card-unknown.font-size : [data-part="fantasy.my-team.card-unknown"]
   fantasy.my-team.court-card-unavailable.text : [data-part="fantasy.my-team.court-card"][data-unavailable] [data-part="fantasy.my-team.card-name"]
   fantasy.my-team.card-panel.background : [data-part="fantasy.my-team.card-panel"]
+  fantasy.my-team.bench-row.divider : [data-part="fantasy.my-team.bench-row"]::before,[data-part="fantasy.my-team.bench-row"]::after
   fantasy.stat-table.buttons-focused.outline : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-offset : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-width : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible

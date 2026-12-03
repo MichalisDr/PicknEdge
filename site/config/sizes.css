@@ -441,6 +441,9 @@ body{
 --fantasy-my-team-bench-row-grid-template-columns-narrow:repeat(3,auto);
 --fantasy-my-team-bench-row-column-gap:4px;
 --fantasy-my-team-bench-row-row-gap:16px;
+--fantasy-my-team-bench-row-divider-offset-from-960px:calc(var(--fantasy-my-team-court-card-width-from-960px) + (100% - 6 * var(--fantasy-my-team-court-card-width-from-960px)) / 10);
+--fantasy-my-team-bench-row-divider-inset-from-960px:4px;
+--fantasy-my-team-bench-row-divider-width-from-960px:1px;
 --fantasy-my-team-bench-slot-gap:8px;
 --fantasy-my-team-bench-empty-min-height:214px;
 --fantasy-my-team-card-body-gap:16px;
