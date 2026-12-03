@@ -1,6 +1,6 @@
 {
  "version": 2,
- "note": "Single source of the stats block of the Fantasy cards (class .sb). A layout has 'hero' (the large value, left column when wide), optional 'low' (the second slot of the left column), and 'sections': [{title, cells}] (uppercase header with a rule; 'full': true makes the section a full-width row below the vertical rule, its first cell in the left column, then up to 4 cells per row, more wrap). A cell is {metric, size, label?, unit?, sub?}: size is the type step of the value in px (48, 32, 24, 20 or 16: the ladder of config/sizes.json and theme.json), label (else the registry label), unit (a separate small element, shown only when there is a value; a percent metric shows % on its own), sub: [{metric, text, zeroText?}] secondary lines ('{v}' is the value; zeroText replaces text when the value is 0). Every metric id must exist in the registry with the scope of the card (tests/config/layout.test.mjs). The layout adapts to the width of the block with container queries (wide >= 780px, mid 520-779px, narrow < 520px). 'tiles': true (player cards only) renders the sections as tiles: the hero and the low slot in a lead tile on the left (wide), each section a tile with its title on the border, a 'full' section a full-width tile below; without it the flat block (team cards).",
+ "note": "Single source of the stats block of the Fantasy cards (class .sb). A layout has 'hero' (the large value, left column when wide), optional 'low' (the second slot of the left column), and 'sections': [{title, cells}] (uppercase header with a rule; 'full': true makes the section a full-width row below the vertical rule, its first cell in the left column, then up to 4 cells per row, more wrap). A cell is {metric, size, label?, unit?, sub?}: size is the type step of the value in px (48, 32, 24, 20 or 16: the ladder of config/sizes.json and theme.json), label (else the registry label), unit (a separate small element, shown only when there is a value; a percent metric shows % on its own), sub: [{metric, text, zeroText?}] secondary lines ('{v}' is the value; zeroText replaces text when the value is 0). Every metric id must exist in the registry with the scope of the card (tests/config/layout.test.mjs). The layout adapts to the width of the block with container queries (wide >= 780px, mid 520-779px, narrow < 520px). 'tiles': true renders the sections as tiles: the hero and the low slot in a lead tile on the left (wide), each section a tile with its title on the border, a 'full' section a full-width tile below; without it the flat block (team Shooting). Placed tiles (team Profile): a section with 'tile' (its name), 'row' (1, 2), 'col' (the first of the five cell columns of the player card: 1 = the lead column, 2-5 = the four columns to its right; a tile starts at 1, 2 or 4) and 'span' (columns; it ends at 1, 3 or 5) is a tile on that grid, its cells one per column from 'col'; 'stack': true puts its cells one per line (label left, value right) with a hairline between; 'title' is the tile's accessible name, shown only when 'tileTitles' is not false; the array order is the order of the stacked tiles at mid and narrow widths. No hero then.",
  "layouts": {
   "player.profile": {
    "hero": {
@@ -97,66 +97,77 @@
    "tiles": true
   },
   "team.profile": {
-   "hero": {
-    "metric": "drtg",
-    "size": 48,
-    "label": "DRtg"
-   },
-   "low": {
-    "metric": "pace",
-    "size": 20,
-    "label": "Pace"
-   },
+   "tiles": true,
+   "tileTitles": false,
    "sections": [
     {
-     "title": "Defense",
+     "tile": "scoring",
+     "title": "Scoring allowed",
+     "row": 1,
+     "col": 1,
+     "span": 3,
      "cells": [
+      {
+       "metric": "drtg",
+       "size": 48,
+       "label": "DRtg"
+      },
       {
        "metric": "o_efg",
        "size": 24,
        "label": "Opp eFG%"
       },
       {
-       "metric": "o_tov100",
-       "size": 24,
-       "label": "Opp TOV",
-       "unit": "/100"
-      }
-     ]
-    },
-    {
-     "title": "Possession",
-     "cells": [
-      {
        "metric": "o_ftr",
        "size": 24,
        "label": "Opp FTr"
-      },
-      {
-       "metric": "t_dreb_pct",
-       "size": 24,
-       "label": "DREB%"
-      },
-      {
-       "metric": "t_oreb_pct",
-       "size": 24,
-       "label": "OREB%"
-      },
-      {
-       "metric": "t_stocks100",
-       "size": 24,
-       "label": "STOCKS",
-       "unit": "/100"
       }
      ]
     },
     {
-     "title": "Opponent offense",
+     "tile": "boards",
+     "title": "Boards",
+     "row": 1,
+     "col": 4,
+     "span": 2,
      "cells": [
       {
-       "metric": "o_sc100",
-       "size": 20,
-       "label": "Opp 2nd chance",
+       "metric": "o_oreb_pct",
+       "size": 24,
+       "label": "Opp OREB%"
+      },
+      {
+       "metric": "o_dreb_pct",
+       "size": 24,
+       "label": "Opp DREB%"
+      }
+     ]
+    },
+    {
+     "tile": "tempo",
+     "title": "Tempo",
+     "row": 2,
+     "col": 1,
+     "span": 1,
+     "cells": [
+      {
+       "metric": "pace",
+       "size": 32,
+       "label": "Pace"
+      }
+     ]
+    },
+    {
+     "tile": "pressure",
+     "title": "Ball pressure",
+     "row": 2,
+     "col": 2,
+     "span": 2,
+     "cells": [
+      {
+       "metric": "o_tov100",
+       "size": 24,
+       "label": "Opp TOV",
        "unit": "/100"
       },
       {
@@ -164,20 +175,30 @@
        "size": 20,
        "label": "Opp AST",
        "unit": "/100"
-      },
-      {
-       "metric": "o_ast_pct",
-       "size": 20,
-       "label": "Opp AST%"
-      },
+      }
+     ]
+    },
+    {
+     "tile": "points",
+     "title": "Points",
+     "row": 2,
+     "col": 4,
+     "span": 2,
+     "stack": true,
+     "cells": [
       {
        "metric": "o_fb100",
-       "size": 20,
+       "size": 16,
        "label": "Opp fast break",
        "unit": "/100"
+      },
+      {
+       "metric": "o_sc100",
+       "size": 16,
+       "label": "Opp 2nd chance",
+       "unit": "/100"
       }
-     ],
-     "full": true
+     ]
     }
    ]
   },

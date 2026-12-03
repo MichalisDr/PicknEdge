@@ -1897,7 +1897,8 @@
      "border-width": "1px",
      "radius": "16px",
      "title-radius": "8px 8px 0 0",
-     "title-letter-spacing": "0.04em"
+     "title-letter-spacing": "0.04em",
+     "divider": "{semantic.border-control}"
     }
    }
   }

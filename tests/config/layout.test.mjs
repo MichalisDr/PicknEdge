@@ -11,11 +11,12 @@ const SIZES = [48, 32, 24, 20, 16];   // the type ladder of the stats block
 const cellsOf = L => [L.hero, L.low, ...L.sections.flatMap(s => s.cells)].filter(Boolean);
 const ofLayout = name => layout.layouts[name];
 
-test('the four card layouts exist, each with a hero and sections of cells on the type ladder', () => {
+const placed = L => L.sections.some(s => s.tile);
+test('the four card layouts exist, each with a hero (placed tiles: none) and sections of cells on the type ladder', () => {
   assert.deepEqual(Object.keys(layout.layouts).sort(), [...NAMES].sort());
   for (const n of NAMES) {
     const L = ofLayout(n);
-    assert.ok(L.hero && L.sections.length > 0, n);
+    assert.ok((placed(L) ? !L.hero && !L.low : L.hero) && L.sections.length > 0, n);
     for (const c of cellsOf(L)) assert.ok(SIZES.includes(c.size), `${n}: ${c.metric} size ${c.size}`);
     for (const s of L.sections) assert.ok(s.title && s.cells.length > 0, `${n}: section ${s.title}`);
   }
@@ -40,15 +41,27 @@ test('player.profile: the agreed stat set and sizes (PIR hero, nsPIR per game lo
   });
   assert.ok(!cellsOf(L).some(c => c.sub), 'single value each, no extra lines');
 });
-test('team.profile (proposal): DRtg hero, Pace low slot; DEFENSE, POSSESSION, OPPONENT OFFENSE; no Opp PTS off TO', () => {
-  const L = ofLayout('team.profile'), sec = Object.fromEntries(L.sections.map(s => [s.title, s.cells.map(c => [c.metric, c.size])]));
-  assert.deepEqual([L.hero.metric, L.hero.size, L.low.metric, L.low.size], ['drtg', 48, 'pace', 20]);
+test('team.profile: the agreed ten metrics in five placed tiles (scoring, boards, tempo, pressure, points), sizes, labels and units', () => {
+  const L = ofLayout('team.profile'), sec = Object.fromEntries(L.sections.map(s => [s.tile, s.cells.map(c => [c.metric, c.size, c.label, c.unit ?? null])]));
   assert.deepEqual(sec, {
-    Defense: [['o_efg', 24], ['o_tov100', 24]],
-    Possession: [['o_ftr', 24], ['t_dreb_pct', 24], ['t_oreb_pct', 24], ['t_stocks100', 24]],
-    'Opponent offense': [['o_sc100', 20], ['o_ast100', 20], ['o_ast_pct', 20], ['o_fb100', 20]],
+    scoring: [['drtg', 48, 'DRtg', null], ['o_efg', 24, 'Opp eFG%', null], ['o_ftr', 24, 'Opp FTr', null]],
+    boards: [['o_oreb_pct', 24, 'Opp OREB%', null], ['o_dreb_pct', 24, 'Opp DREB%', null]],
+    tempo: [['pace', 32, 'Pace', null]],
+    pressure: [['o_tov100', 24, 'Opp TOV', '/100'], ['o_ast100', 20, 'Opp AST', '/100']],
+    points: [['o_fb100', 16, 'Opp fast break', '/100'], ['o_sc100', 16, 'Opp 2nd chance', '/100']],
   });
-  assert.ok(!cellsOf(L).some(c => c.metric === 'o_pot100'));
+  for (const gone of ['t_stocks100', 'o_ast_pct', 't_dreb_pct', 't_oreb_pct', 'o_pot100']) assert.ok(!cellsOf(L).some(c => c.metric === gone), gone);
+  assert.equal(L.tileTitles, false, 'no visible tile titles on the team Profile');
+});
+test('team.profile placement: two rows on the five cell columns of the player card; tiles start at 1, 2 or 4 and end at 1, 3 or 5; one cell per column (points: stacked)', () => {
+  const L = ofLayout('team.profile'), at = Object.fromEntries(L.sections.map(s => [s.tile, [s.row, s.col, s.span, !!s.stack]]));
+  assert.deepEqual(at, { scoring: [1, 1, 3, false], boards: [1, 4, 2, false], tempo: [2, 1, 1, false], pressure: [2, 2, 2, false], points: [2, 4, 2, true] });
+  for (const row of [1, 2]) assert.deepEqual(L.sections.filter(s => s.row === row).flatMap(s => Array.from({ length: s.span }, (_, i) => s.col + i)).sort(), [1, 2, 3, 4, 5], `row ${row} covers each column once`);
+  for (const s of L.sections) {
+    assert.ok([1, 2, 4].includes(s.col) && [1, 3, 5].includes(s.col + s.span - 1), s.tile);
+    if (!s.stack) assert.equal(s.cells.length, s.span, s.tile);
+  }
+  assert.deepEqual(L.sections.map(s => s.tile), ['scoring', 'boards', 'tempo', 'pressure', 'points'], 'the stacking order at mid and narrow widths');
 });
 test('shooting layouts: eFG% hero with the kept sub lines, 2FG% / 3FG% / FT% at 24', () => {
   const L = ofLayout('player.shooting'), by = Object.fromEntries(cellsOf(L).map(c => [c.metric, c]));
@@ -87,8 +100,8 @@ test('shooting: sub lines are kept; a zero 3PA share shows "no 3PA"; team cards 
   assert.ok(/<span class="rk">#\d+<\/span>/.test(cell(team, 'drtg')) && /class="m t48 ev-(good|avg|bad|neutral)"/.test(cell(team, 'drtg')));
 });
 
-test('the last group of both Profile cards is a full-width row (first cell in the left column); Production has 4 cells to the right of PTS', () => {
-  for (const n of ['player.profile', 'team.profile']) assert.deepEqual(ofLayout(n).sections.map(s => !!s.full), [false, false, true], n);
+test('the last group of the player Profile is a full-width row (first cell in the left column); Production has 4 cells to the right of PTS', () => {
+  assert.deepEqual(ofLayout('player.profile').sections.map(s => !!s.full), [false, false, true]);
   assert.deepEqual(ofLayout('player.profile').sections.at(-1).cells.map(c => c.metric).slice(0, 2), ['pts_g', 'ast_g']);
   assert.ok(!ofLayout('player.shooting').sections.some(s => s.full) && !ofLayout('team.shooting').sections.some(s => s.full));
 });
@@ -111,8 +124,8 @@ test('wide: the hero cell gets the same top offset as the section header (so the
   assert.ok(mid.includes('.sb .cell.lead{grid-column:1/span 2;align-self:auto;padding-top:0;'), 'no offset in mid and narrow');
 });
 
-test('tiles: only the player layouts are flagged; a flagged layout renders a lead tile (hero, hairline, low slot) and one titled tile per section, the full section last', async () => {
-  assert.deepEqual(NAMES.filter(n => ofLayout(n).tiles), ['player.profile', 'player.shooting']);
+test('tiles: the player layouts and the team Profile are flagged; a player layout renders a lead tile (hero, hairline, low slot) and one titled tile per section, the full section last', async () => {
+  assert.deepEqual(NAMES.filter(n => ofLayout(n).tiles), ['player.profile', 'team.profile', 'player.shooting']);
   const byId = byIdOf(() => 1), view = { get: () => ({ value: 5 }), row: () => ({}) };
   const html = await grid('player.profile', view, byId);
   assert.ok(html.indexOf('sb-lead') < html.indexOf('sb-tile-title') && /sb-lead">.*data-metric="pir".*<i class="sb-hair".*data-metric="nspir_g"/s.test(html));
@@ -121,8 +134,38 @@ test('tiles: only the player layouts are flagged; a flagged layout renders a lea
   assert.ok(!/class="(vr|sh)|class="sb-grid"/.test(html), 'no vertical rule or inline header in tiles');
   const shoot = await grid('player.shooting', view, byId);
   assert.ok(shoot.includes('style="--rows:1"') && shoot.includes('>By shot type<') && shoot.includes('<span class="sub">FGA 5.0 /100</span>'));
-  const team = await grid('team.profile', { keys: ['A'], get: () => ({ value: 5 }), row: () => ({}) }, byIdOf(m => m.digits), null, false);
-  assert.ok(team.includes('class="sb-grid"') && team.includes('class="vr"') && !team.includes('sb-tile'), 'team cards stay flat');
+  const team = await grid('team.shooting', { keys: ['A'], get: () => ({ value: 5 }), row: () => ({}) }, byIdOf(m => m.digits), null, false);
+  assert.ok(team.includes('class="sb-grid"') && team.includes('class="vr"') && !team.includes('sb-tile'), 'team Shooting stays flat');
+});
+test('team.profile renders placed tiles: no lead tile, no titles, a named group per tile placed on the board lines; dividers between neighbours except after DRtg; Points stacked with one hairline', async () => {
+  const keys = ['A', 'B'], team = await grid('team.profile', { keys, get: (k, metric) => ({ value: k === 'A' ? 10 : 20 }), row: () => ({}) }, byIdOf(m => m.digits), 'o_efg', false);
+  assert.ok(team.includes('class="sb sb-tiles sb-placed"') && !team.includes('sb-lead') && !team.includes('sb-tile-title') && !team.includes('sb-grid'));
+  const tiles = [...team.matchAll(/<div class="sb-tile" role="group" aria-label="([^"]*)" data-tile="(\w+)" style="([^"]*)">/g)].map(m => [m[2], m[1], m[3]]);
+  assert.deepEqual(tiles, [
+    ['scoring', 'Scoring allowed', '--r:1;--c:s1 / e3'], ['boards', 'Boards', '--r:1;--c:s4 / e5'], ['tempo', 'Tempo', '--r:2;--c:s1 / e1'],
+    ['pressure', 'Ball pressure', '--r:2;--c:s2 / e3'], ['points', 'Points', '--r:2;--c:s4 / e5'],
+  ]);
+  const col = metric => team.match(new RegExp(`<div class="sb-cell[^"]*"(?: style="--c:(c\\d)")?><button class="m [^"]*" data-metric="${metric}"`))[1] ?? null;
+  assert.deepEqual(['drtg', 'o_efg', 'o_ftr', 'o_oreb_pct', 'o_dreb_pct', 'pace', 'o_tov100', 'o_ast100'].map(col), ['c1', 'c2', 'c3', 'c4', 'c5', 'c1', 'c2', 'c3']);
+  const withDivider = [...team.matchAll(/data-metric="(\w+)".*?<\/button>(<i class="sb-vr" aria-hidden="true"><\/i>)?<\/div>/g)].filter(m => m[2]).map(m => m[1]);
+  assert.deepEqual(withDivider, ['o_efg', 'o_oreb_pct', 'o_tov100'], 'between neighbours of a tile, none after DRtg');
+  assert.ok(/<div class="sb-stack" style="--c:c4 \/ e5"><div class="sb-cell sb-line">.*data-metric="o_fb100".*<\/div><i class="sb-hr" aria-hidden="true"><\/i><div class="sb-cell sb-line">.*data-metric="o_sc100"/s.test(team));
+  assert.ok(cell(team, 'o_efg').includes('aria-pressed="true"') && /<span class="rk">#\d+<\/span>/.test(cell(team, 'o_oreb_pct')) && /ev-(good|avg|bad)/.test(cell(team, 'o_oreb_pct')));
+  const none = await grid('team.profile', { keys, get: (k, metric) => ({ value: metric === 'o_dreb_pct' ? NaN : 5 }), row: () => ({}) }, byIdOf(m => m.digits), null, false);
+  assert.ok(cell(none, 'o_dreb_pct').includes('<b>–</b>') && !cell(none, 'o_dreb_pct').includes('class="rk"'));
+});
+test('placed tiles css: the board lines come from the tile tokens of the player card; no literal px; subgrid in both directions; halo not clipped', () => {
+  const sizes = JSON.parse(readFileSync(new URL('../../site/config/sizes.json', import.meta.url), 'utf8')).component.fantasy['stats-block'].tile;
+  const cols = sizes['placed-board-columns'];
+  assert.deepEqual(cols.match(/\[[^\]]*\]/g), ['[s1 c1]', '[e1]', '[s2]', '[c2]', '[c3]', '[e3]', '[s4]', '[c4]', '[c5]', '[e5]']);
+  assert.deepEqual([...new Set(cols.match(/var\(--[\w-]+\)/g))].sort(), ['lead-width', 'gap', 'border-width', 'padding-x', 'column-gap'].map(n => `var(--fantasy-stats-block-tile-${n})`).sort());
+  assert.ok(!/\d+px/.test(cols), 'no literal px in the board lines');
+  assert.equal(sizes.padding.split(' ')[1], sizes['padding-x'], 'padding-x is the x of the tile padding');
+  const css = readFileSync(new URL('../../site/theme/fantasy/stats-block.css', import.meta.url), 'utf8'), part = css.slice(css.indexOf('/* Placed tiles'));
+  assert.ok(part.includes('grid-template-columns:subgrid;grid-template-rows:subgrid;align-items:last baseline'));
+  const code = part.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@container sb \([^)]*\)/g, '');
+  assert.ok(!code.includes('#') && !/\dpx/.test(code) && !/rgba?\(/.test(code) && !/overflow/.test(code), 'tokens only; nothing clips the halo');
+  assert.ok(part.includes('var(--fantasy-stats-block-tile-divider)'));
 });
 test('tiles css: the tile surface is two tokens, the title takes the tile background, and no literal px or colour is used', () => {
   const css = readFileSync(new URL('../../site/theme/fantasy/stats-block.css', import.meta.url), 'utf8').slice(readFileSync(new URL('../../site/theme/fantasy/stats-block.css', import.meta.url), 'utf8').indexOf('/* Tiles'));

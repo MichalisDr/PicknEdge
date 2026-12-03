@@ -68,3 +68,31 @@
 @container sb (max-width:519px){
 .sb-cells,.sb-full .sb-cells{grid-auto-flow:row;grid-template-columns:var(--fantasy-stats-block-tile-cells-columns-narrow);row-gap:var(--fantasy-stats-block-tile-gap)}
 }
+
+/* Placed tiles (.sb-placed, the team Profile): no lead tile and no titles. Wide: one board grid whose lines are the player card's five cell columns (c1-c5) and tile
+   edges (s1, e1, s2, e3, s4, e5), all from the tile tokens, so the cells sit on the same x as the player card's. Each tile is a subgrid in both directions:
+   its padding takes the edge track, and cells of different tiles in one row share the board row, hence one value baseline (align-items: last baseline).
+   A cell with a right neighbour in its tile carries the vertical divider, centred between the end of its content and the next column. */
+.sb-placed .sb-board{grid-template-columns:var(--fantasy-stats-block-tile-placed-board-columns);column-gap:0;row-gap:var(--fantasy-stats-block-tile-gap)}
+.sb-placed .sb-tile{grid-column:var(--c);grid-row:var(--r);display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;align-items:last baseline;padding-inline:var(--fantasy-stats-block-tile-padding-x)}
+.sb-placed .sb-cell{grid-column:var(--c);display:grid;grid-template-columns:var(--fantasy-stats-block-tile-placed-cell-columns);align-items:last baseline}
+.sb-vr{align-self:stretch;justify-self:center;width:var(--fantasy-stats-block-tile-border-width);background:linear-gradient(to bottom,transparent,var(--fantasy-stats-block-tile-divider),transparent)}
+.sb-stack{grid-column:var(--c);align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:var(--fantasy-stats-block-tile-stack-gap)}
+.sb-stack .sb-cell{display:flex;flex-direction:column;align-items:stretch}
+.sb-line .m{flex-direction:row;justify-content:space-between;align-items:baseline}
+.sb-line .lab{margin-bottom:0}
+.sb-hr{display:block;height:var(--fantasy-stats-block-tile-border-width);background:linear-gradient(to right,transparent,var(--fantasy-stats-block-tile-divider),transparent)}
+/* Mid: every tile full width, stacked in layout order; cells on four columns, the Points lines over two. */
+@container sb (max-width:779px){
+.sb-placed .sb-board{grid-template-columns:var(--fantasy-stats-block-tile-board-columns-mid)}
+.sb-placed .sb-tile{grid-column:1;grid-row:auto;grid-template-columns:var(--fantasy-stats-block-tile-cells-columns);grid-template-rows:none}
+.sb-placed .sb-cell{grid-column:auto}
+.sb-stack{grid-column:1/span 2}
+}
+/* Narrow: two columns; the lead-column cell (DRtg, Pace) and the Points lines full width; no divider at the end of a row. */
+@container sb (max-width:519px){
+.sb-placed .sb-tile{grid-template-columns:var(--fantasy-stats-block-tile-cells-columns-narrow);row-gap:var(--fantasy-stats-block-tile-gap)}
+.sb-stack{grid-column:1/-1}
+.sb-placed .sb-c1{grid-column:1/-1}
+.sb-placed .sb-cell:nth-child(even of .sb-cell:not(.sb-c1)) .sb-vr{display:none}
+}

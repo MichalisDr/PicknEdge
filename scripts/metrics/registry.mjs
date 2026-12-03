@@ -151,6 +151,9 @@ export const METRICS = [
   // ---------- teams: rebounds ----------
   e('t_oreb_pct', 'OREB%', T, 'pct', S('oreb'), [[1, 'oreb'], [1, 'o_dreb']], FB, 1, 'Offensive rebounds taken / offensive rebounds available (own OREB + opponent DREB).'),
   e('t_dreb_pct', 'DREB%', T, 'pct', S('dreb'), [[1, 'dreb'], [1, 'o_oreb']], FB, 1, 'Defensive rebounds taken / defensive rebounds available (own DREB + opponent OREB).'),
+  // The opponent's side of the same two wholes: Opp OREB% = 100 - DREB%, Opp DREB% = 100 - OREB% (same components, so the same games and, reversed, the same order).
+  e('o_oreb_pct', 'Opp OREB%', T, 'pct', S('o_oreb'), [[1, 'dreb'], [1, 'o_oreb']], F, 1, 'Opponent offensive rebounds / rebounds available on their misses (own DREB + opponent OREB) = 100 - DREB%.'),
+  e('o_dreb_pct', 'Opp DREB%', T, 'pct', S('o_dreb'), [[1, 'oreb'], [1, 'o_dreb']], F, 1, 'Opponent defensive rebounds / rebounds available on own misses (own OREB + opponent DREB) = 100 - OREB%.'),
 
   // ---------- teams: per 100 possessions (offense stats on own possessions, defense stats on opponent possessions) ----------
   e('t_tov100', 'TOV / 100 poss', T, 'per100', S('tov'), S('poss'), B, 1, 'Own turnovers per 100 own possessions.'),

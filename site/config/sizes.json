@@ -1302,6 +1302,7 @@
     "tile": {
      "gap": "16px",
      "padding": "20px 20px 16px",
+     "padding-x": "20px",
      "lead-width": "216px",
      "lead-padding": "16px 20px",
      "column-gap": "24px",
@@ -1314,7 +1315,10 @@
      "cells-columns": "repeat(4,minmax(0,1fr))",
      "cells-columns-full": "calc(var(--fantasy-stats-block-tile-lead-width) + var(--fantasy-stats-block-tile-gap) - var(--fantasy-stats-block-tile-column-gap)) repeat(4,minmax(0,1fr))",
      "cells-columns-narrow": "repeat(2,minmax(0,1fr))",
-     "cells-auto-column": "minmax(0,1fr)"
+     "cells-auto-column": "minmax(0,1fr)",
+     "placed-board-columns": "[s1 c1] var(--fantasy-stats-block-tile-lead-width) [e1] var(--fantasy-stats-block-tile-gap) [s2] calc(var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) [c2] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap)) [c3] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap) - var(--fantasy-stats-block-tile-gap) - (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x))) [e3] var(--fantasy-stats-block-tile-gap) [s4] calc(var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) [c4] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap)) [c5] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x))) [e5]",
+     "placed-cell-columns": "max-content minmax(var(--fantasy-stats-block-tile-column-gap),1fr)",
+     "stack-gap": "4px"
     }
    }
   }
