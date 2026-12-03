@@ -22,6 +22,17 @@ function iconButton(kind, attrs, iconName, label) {
   return `<button ${part(`players-${kind}-button`)} ${attrs}>${inner}</button>`;
 }
 
+/** The search field (icon and input). label: 'Find player' | 'Find team'. */
+export const searchFieldHtml = (label, query) => `<label ${part('players-search')}>${drawParts(`${A}players-search`, {
+  'players-search-icon': () => `<span ${part('players-search-icon')} aria-hidden="true">${icon('search')}</span>`,
+  'players-search-field': () => `<input type="search" aria-label="${label}" placeholder="${label}" value="${esc(query)}">`,
+}, {}).map(p => p.html).join('')}</label>`;
+
+/** The Filters funnel. open = the drawer is open; active = open or any filter set. */
+export const filtersButtonHtml = (open, active) => `<button ${part('players-filters-button')} data-filters aria-expanded="${open}" data-active="${active}" aria-label="Filters" title="Filters">${drawParts(`${A}players-filters-button`, {
+  'players-filters-icon': () => `<span ${part('players-filters-icon')} aria-hidden="true">${icon('funnel')}</span>`,
+}, {}).map(p => p.html).join('')}</button>`;
+
 /** state, show = { players, teams, 'charts-available' }, titleHtml = the page title.
     Returns the title row (title at the left; Profile / Shooting, divider and Table / Charts at the right) and the filter row
     (periods, G / F / C for Players, and the search group: Find player / Find team and, for Players, the Filters funnel). */
@@ -38,13 +49,8 @@ export function tableToolbarHtml(state, show, titleHtml = '') {
     'window-buttons': () => `<div role="group" aria-label="Sample window" ${part('players-window-buttons')}>${Windows.buttons(state)}</div>`,
     'position-buttons': () => `<div role="group" aria-label="Player position" ${part('players-position-buttons')}>${['G', 'F', 'C'].map(v => `<button data-position="${v}" aria-pressed="${state.position.includes(v)}">${v}</button>`).join('')}</div>`,
     'players-search-group': () => `<div ${part('players-search-group')}>${drawParts(`${A}players-search-group`, draw, show).map(p => p.html).join('')}</div>`,
-    'search': () => `<label ${part('players-search')}>${drawParts(`${A}players-search`, {
-      'players-search-icon': () => `<span ${part('players-search-icon')} aria-hidden="true">${icon('search')}</span>`,
-      'players-search-field': () => `<input type="search" aria-label="${label}" placeholder="${label}" value="${esc(state.query)}">`,
-    }, {}).map(p => p.html).join('')}</label>`,
-    'filters-button': () => `<button ${part('players-filters-button')} data-filters aria-expanded="${state.filters}" data-active="${state.filters || filtersActive(state, show.teamCount)}" aria-label="Filters" title="Filters">${drawParts(`${A}players-filters-button`, {
-      'players-filters-icon': () => `<span ${part('players-filters-icon')} aria-hidden="true">${icon('funnel')}</span>`,
-    }, {}).map(p => p.html).join('')}</button>`,
+    'search': () => searchFieldHtml(label, state.query),
+    'filters-button': () => filtersButtonHtml(state.filters, state.filters || filtersActive(state, show.teamCount)),
   };
   return `<div ${part('title-row')}>${drawParts(`${A}title-row`, draw, show).map(p => p.html).join('')}</div>
     <div ${part('players-toolbar')}>${drawParts(`${A}players-toolbar`, draw, show).map(p => p.html).join('')}</div>`;

@@ -1,0 +1,214 @@
+/* My Team. Reads variables only. The page is short, so it is held at the top (main centres with margin:auto), and its title row has the height of the Players toolbar row, which puts the title where it is on Players. */
+main:has(.mt-page){margin-top:0}
+.mt-page>[data-part="fantasy.stat-table.title-row"]{display:flex;align-items:center;min-height:var(--fantasy-my-team-title-row-min-height)}
+/* Where the sidebar is a row (730 px and below), the short page must not stretch it. */
+@media(max-width:730px){.layout:has(.mt-page){align-content:start}}
+/* The count of teams, at the right of the title row (the Players toolbar's place). */
+[data-part="fantasy.my-team.team-count"]{font-size:var(--fantasy-my-team-team-count-font-size);line-height:var(--fantasy-my-team-team-count-line-height);color:var(--fantasy-my-team-team-count-text);font-variant-numeric:tabular-nums}
+/* The gallery: one slot per team; its name is a button stretched over the whole slot, the pencil and the trash stand above it. */
+[data-part="fantasy.my-team.gallery"]{display:grid;grid-template-columns:var(--fantasy-my-team-gallery-grid-template-columns);gap:var(--fantasy-my-team-gallery-gap)}
+[data-part="fantasy.my-team.team-slot"]{position:relative;display:flex;flex-direction:column;gap:var(--fantasy-my-team-team-slot-gap);min-width:0;padding:var(--fantasy-my-team-team-slot-padding);text-align:left;background:var(--fantasy-my-team-team-slot-background);color:var(--fantasy-my-team-team-slot-text);border:var(--fantasy-my-team-team-slot-border-width) solid var(--fantasy-my-team-team-slot-border);border-radius:var(--fantasy-my-team-team-slot-radius)}
+[data-part="fantasy.my-team.team-slot"]:hover{border-color:var(--fantasy-my-team-team-slot-hovered-border)}
+[data-part="fantasy.my-team.team-slot-header"]{display:flex;align-items:center;justify-content:space-between;gap:var(--fantasy-my-team-team-slot-header-gap)}
+[data-part="fantasy.my-team.team-slot-title"]{display:flex;align-items:center;gap:var(--fantasy-my-team-name-editor-gap);min-width:0}
+[data-part="fantasy.my-team.team-slot-open"]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;background:transparent;border:0;color:inherit;text-align:left;font-size:var(--fantasy-my-team-team-slot-open-font-size);line-height:var(--fantasy-my-team-team-slot-open-line-height);font-weight:var(--fantasy-my-team-team-slot-open-font-weight);cursor:pointer}
+[data-part="fantasy.my-team.team-slot-open"]::after{content:"";position:absolute;inset:0;border-radius:var(--fantasy-my-team-team-slot-radius)}
+[data-part="fantasy.my-team.team-slot-open"]:focus-visible{outline:0}
+[data-part="fantasy.my-team.team-slot-open"]:focus-visible::after{outline:var(--fantasy-my-team-card-open-focused-outline-width) solid var(--fantasy-my-team-card-open-focused-outline)}
+/* the pencil and the trash: the team card's name buttons */
+[data-part="fantasy.my-team.team-slot-icon"]{position:relative;z-index:1;display:flex;flex:none;align-items:center;justify-content:center;width:var(--fantasy-my-team-name-button-width);height:var(--fantasy-my-team-name-button-height);padding:0;background:transparent;border:0;border-radius:var(--fantasy-my-team-name-button-radius);color:var(--fantasy-my-team-name-button-text);font-size:var(--fantasy-my-team-name-button-font-size)}
+[data-part="fantasy.my-team.team-slot-icon"]:hover{background:var(--fantasy-my-team-name-button-hovered-background)}
+/* the trash asks in place: a red Delete and a Cancel */
+[data-part="fantasy.my-team.team-slot-confirm"]{position:relative;z-index:1;display:flex;flex:none;gap:var(--fantasy-my-team-team-slot-confirm-gap)}
+[data-part="fantasy.my-team.delete-button"]{height:var(--fantasy-my-team-delete-button-height);padding:var(--fantasy-my-team-delete-button-padding);background:var(--fantasy-my-team-delete-button-background);border:0;border-radius:var(--fantasy-my-team-delete-button-radius);color:var(--fantasy-my-team-delete-button-text);font-size:var(--fantasy-my-team-delete-button-font-size);font-weight:var(--fantasy-my-team-delete-button-font-weight);cursor:pointer}
+[data-part="fantasy.my-team.cancel-delete"]{height:var(--fantasy-my-team-cancel-delete-height);padding:var(--fantasy-my-team-cancel-delete-padding);background:var(--fantasy-my-team-cancel-delete-background);border:var(--fantasy-my-team-cancel-delete-border-width) solid var(--fantasy-my-team-cancel-delete-border);border-radius:var(--fantasy-my-team-cancel-delete-radius);color:var(--fantasy-my-team-cancel-delete-text);font-size:var(--fantasy-my-team-cancel-delete-font-size);font-weight:var(--fantasy-my-team-cancel-delete-font-weight);cursor:pointer}
+/* one more slot while there is room: dashed, the size of a team slot (the grid row) */
+[data-part="fantasy.my-team.create-slot"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--fantasy-my-team-create-slot-gap);padding:var(--fantasy-my-team-create-slot-padding);background:transparent;border:var(--fantasy-my-team-create-slot-border-width) dashed var(--fantasy-my-team-create-slot-border);border-radius:var(--fantasy-my-team-create-slot-radius);color:var(--fantasy-my-team-create-slot-text);font-size:var(--fantasy-my-team-create-slot-font-size);line-height:var(--fantasy-my-team-create-slot-line-height);font-weight:var(--fantasy-my-team-create-slot-font-weight);cursor:pointer}
+[data-part="fantasy.my-team.create-slot"]:hover{border-color:var(--fantasy-my-team-create-slot-hovered-border);color:var(--fantasy-my-team-create-slot-hovered-text)}
+[data-part="fantasy.my-team.create-icon"]{font-size:var(--fantasy-my-team-create-icon-font-size);line-height:var(--fantasy-my-team-create-icon-line-height)}
+[data-part="fantasy.my-team.portrait-row"]{display:flex;gap:var(--fantasy-my-team-portrait-row-gap)}
+[data-part="fantasy.my-team.slot-portrait"]{display:flex;justify-content:center;overflow:hidden;width:var(--fantasy-my-team-slot-portrait-width);height:var(--fantasy-my-team-slot-portrait-height);background:var(--fantasy-my-team-slot-portrait-background);border:var(--fantasy-my-team-slot-portrait-border-width) solid var(--fantasy-my-team-slot-portrait-border);border-radius:var(--fantasy-my-team-slot-portrait-radius)}
+[data-part="fantasy.my-team.slot-portrait"][data-filled]{background:var(--fantasy-my-team-slot-portrait-filled-background)}
+[data-part="fantasy.my-team.slot-portrait"] img{width:var(--fantasy-my-team-slot-portrait-width);height:var(--fantasy-my-team-slot-portrait-height);object-fit:cover;object-position:top}
+[data-part="fantasy.my-team.team-slot-count"]{font-size:var(--fantasy-my-team-team-slot-count-font-size);line-height:var(--fantasy-my-team-team-slot-count-line-height);color:var(--fantasy-my-team-team-slot-count-text)}
+/* The team card: header, chips and icon buttons are the player card's parts; these are only the name editor, the credits, the idle toolbar buttons and the footer. */
+[data-part="fantasy.my-team.card-identity"]{display:flex;flex-wrap:wrap;align-items:center;align-self:center;gap:var(--fantasy-my-team-card-identity-gap);min-width:0;padding:var(--fantasy-my-team-card-identity-padding)}
+[data-part="fantasy.my-team.name-editor"]{display:flex;align-items:center;gap:var(--fantasy-my-team-name-editor-gap);min-width:0}
+[data-part="fantasy.my-team.name-editor"] h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-part="fantasy.my-team.name-button"]{display:flex;flex:none;align-items:center;justify-content:center;width:var(--fantasy-my-team-name-button-width);height:var(--fantasy-my-team-name-button-height);padding:0;background:transparent;border:0;border-radius:var(--fantasy-my-team-name-button-radius);color:var(--fantasy-my-team-name-button-text);font-size:var(--fantasy-my-team-name-button-font-size)}
+[data-part="fantasy.my-team.name-button"]:hover{background:var(--fantasy-my-team-name-button-hovered-background)}
+[data-part="fantasy.my-team.name-input"]{display:block;margin:0;background:var(--fantasy-my-team-name-input-background);border:var(--fantasy-my-team-name-input-border-width) solid var(--fantasy-my-team-name-input-border);border-radius:var(--fantasy-my-team-name-input-radius);color:var(--fantasy-my-team-name-input-text);font-size:var(--fantasy-my-team-name-input-font-size);line-height:var(--fantasy-my-team-name-input-line-height)}
+[data-part="fantasy.my-team.name-input"]{min-width:0;width:var(--fantasy-my-team-name-input-width);height:var(--fantasy-my-team-name-input-height);padding:var(--fantasy-my-team-name-input-padding)}
+/* the header's credits: what is left, a slash, and the CR box whose number is the cap's field (no box of its own: it takes the box's text) */
+[data-part="fantasy.my-team.credits"]{display:flex;align-items:center;gap:var(--fantasy-my-team-credits-gap)}
+[data-part="fantasy.my-team.credits-left"]{font-size:var(--fantasy-my-team-credits-left-font-size);line-height:var(--fantasy-my-team-credits-left-line-height);font-weight:var(--fantasy-my-team-credits-left-font-weight);color:var(--fantasy-my-team-credits-left-text);font-variant-numeric:tabular-nums}
+[data-part="fantasy.my-team.credits"] [data-part="fantasy.player-card.cr-box"]{cursor:text}
+[data-part="fantasy.my-team.cap-input"]{display:block;width:var(--fantasy-my-team-cap-input-width);margin:0;padding:0;background:transparent;border:0;border-radius:0;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+/* the footer: Cancel and Save, held at the bottom of the card while it scrolls; it covers the dialog's bottom padding, so nothing shows under it */
+[data-part="fantasy.my-team.card-footer"]{position:sticky;bottom:var(--fantasy-my-team-card-footer-bottom);margin-bottom:var(--fantasy-my-team-card-footer-margin-bottom);z-index:3;display:flex;justify-content:flex-end;gap:var(--fantasy-my-team-card-footer-gap);padding:var(--fantasy-my-team-card-footer-padding);background:var(--fantasy-my-team-card-footer-background);border-top:var(--fantasy-my-team-card-footer-border-width) solid var(--fantasy-my-team-card-footer-border)}
+[data-part="fantasy.my-team.footer-button"]{min-width:var(--fantasy-my-team-footer-button-min-width);height:var(--fantasy-my-team-footer-button-height);padding:var(--fantasy-my-team-footer-button-padding);background:var(--fantasy-my-team-footer-button-background);border:var(--fantasy-my-team-footer-button-border-width) solid var(--fantasy-my-team-footer-button-border);border-radius:var(--fantasy-my-team-footer-button-radius);color:var(--fantasy-my-team-footer-button-text);font-size:var(--fantasy-my-team-footer-button-font-size);font-weight:var(--fantasy-my-team-footer-button-font-weight);cursor:pointer}
+[data-part="fantasy.my-team.footer-button"]:hover{border-color:var(--fantasy-my-team-footer-button-hovered-border)}
+[data-part="fantasy.my-team.footer-button"][data-main]{background:var(--fantasy-my-team-footer-button-main-background);border-color:var(--fantasy-my-team-footer-button-main-border);color:var(--fantasy-my-team-footer-button-main-text)}
+.fw-dialog [data-action][aria-disabled=true]{opacity:.4;cursor:default}
+@media(pointer:coarse){[data-part="fantasy.my-team.name-button"]{width:var(--fantasy-my-team-name-button-width-coarse);height:var(--fantasy-my-team-name-button-height-coarse)}}
+/* The court (court-view.js): content decides the height, never less than a true half court of this width (the court box's proportions, set by the script).
+   The lines are drawn from the top (basket). */
+[data-part="fantasy.my-team.court-area"]{width:var(--fantasy-my-team-court-width);margin:var(--fantasy-my-team-court-area-margin)}
+[data-part="fantasy.my-team.court"]{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-evenly;width:var(--fantasy-my-team-court-width);padding:var(--fantasy-my-team-court-padding);gap:var(--fantasy-my-team-court-gap);background:var(--fantasy-my-team-court-background);border:var(--fantasy-my-team-court-lines-line-width) solid var(--fantasy-my-team-court-lines-line);border-radius:var(--fantasy-my-team-court-radius)}
+[data-part="fantasy.my-team.court-lines"]{position:absolute;top:0;left:0;z-index:-1;display:flex;width:var(--fantasy-my-team-court-lines-width);height:var(--fantasy-my-team-court-lines-height);pointer-events:none}
+[data-part="fantasy.my-team.court-lines"] svg{flex:1;min-width:0;fill:none}
+@media(max-width:959px){[data-part="fantasy.my-team.court-lines"] svg{stroke:var(--fantasy-my-team-court-lines-line)}
+[data-part="fantasy.my-team.court-lines"] svg *{vector-effect:non-scaling-stroke;stroke-width:var(--fantasy-my-team-court-lines-line-width)}
+[data-court-boundary]{display:none}}
+[data-part="fantasy.my-team.court-row"]{display:flex;align-items:center;justify-content:space-evenly;gap:var(--fantasy-my-team-court-row-gap)}
+/* One width for the court card, the empty slot and the bench slot: the player card header's portrait, with the name strip's sides around it. */
+[data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-slot"]{width:var(--fantasy-my-team-court-card-width)}
+[data-part="fantasy.my-team.court-card"]{position:relative;display:flex;flex:none;flex-direction:column;overflow:hidden;background:var(--fantasy-my-team-court-card-background);border:var(--fantasy-my-team-court-card-border-width) solid var(--fantasy-my-team-court-card-border);border-radius:var(--fantasy-my-team-court-card-radius);color:var(--fantasy-my-team-court-card-text)}
+[data-part="fantasy.my-team.card-frame"]{position:relative;isolation:isolate;display:flex;justify-content:center;overflow:hidden;height:var(--fantasy-player-card-header-portrait-height);background:var(--fantasy-my-team-card-frame-background)}
+/* the portrait is the player card header's: the same width, centring and top crop (the team logo that stands in for it has its own rule) */
+[data-part="fantasy.my-team.card-frame"] img:not([data-part]){position:absolute;top:0;left:var(--fantasy-player-card-header-portrait-image-left);transform:translateX(-50%);display:block;width:var(--fantasy-player-card-header-portrait-image-width);height:auto}
+/* the header's fade, over the whole frame at every width (on the header it is shorter below 500 px) */
+[data-part="fantasy.my-team.card-frame"] [data-part="fantasy.player-card.header-portrait-fade"]{bottom:0;height:auto}
+[data-part="fantasy.my-team.card-strip"]{display:flex;align-items:center;gap:var(--fantasy-my-team-card-strip-gap);min-width:0;min-height:var(--fantasy-my-team-card-strip-min-height);padding:0 var(--fantasy-my-team-card-strip-padding-x);background:var(--fantasy-my-team-card-strip-background)}
+[data-part="fantasy.my-team.card-name"]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fantasy-my-team-card-name-font-size);line-height:var(--fantasy-my-team-card-name-line-height);font-weight:var(--fantasy-my-team-card-name-font-weight);color:var(--fantasy-my-team-card-name-text)}
+[data-part="fantasy.my-team.card-panel"]{display:flex;flex-direction:column;gap:var(--fantasy-my-team-card-panel-gap);padding:var(--fantasy-my-team-card-panel-padding-y) var(--fantasy-my-team-card-panel-padding-x)}
+[data-part="fantasy.my-team.card-next-row"]{display:flex;flex-direction:column;align-items:flex-start;gap:var(--fantasy-my-team-card-next-row-gap);min-height:var(--fantasy-my-team-card-next-row-min-height)}
+[data-part="fantasy.my-team.card-next"]{white-space:nowrap;font-size:var(--fantasy-my-team-card-next-font-size);line-height:var(--fantasy-my-team-card-next-line-height);color:var(--fantasy-my-team-card-next-text)}
+[data-part="fantasy.my-team.card-figures"]{display:flex;align-items:center;gap:var(--fantasy-my-team-card-figures-gap)}
+/* in the narrow court card the Value chip carries no sparkline, so it is as wide as its number */
+[data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]{width:auto}
+[data-part="fantasy.my-team.card-stats"]{display:flex;flex-direction:column;gap:var(--fantasy-my-team-card-stats-gap);font-variant-numeric:tabular-nums}
+[data-part="fantasy.my-team.card-stat"]{display:flex;gap:var(--fantasy-my-team-card-stat-gap);white-space:nowrap;font-size:var(--fantasy-my-team-card-stat-font-size);line-height:var(--fantasy-my-team-card-stat-line-height);font-weight:var(--fantasy-my-team-card-stat-font-weight);color:var(--fantasy-my-team-card-stat-text)}
+[data-part="fantasy.my-team.card-stat-label"]{font-weight:var(--fantasy-my-team-card-stat-label-font-weight);color:var(--fantasy-my-team-card-stat-label-text)}
+[data-part="fantasy.my-team.empty-slot"]{display:flex;flex:none;flex-direction:column;align-items:center;gap:var(--fantasy-my-team-empty-slot-gap);padding:var(--fantasy-my-team-empty-slot-padding);background:transparent;border:0;border-radius:var(--fantasy-my-team-empty-slot-radius);color:var(--fantasy-my-team-empty-slot-text)}
+[data-part="fantasy.my-team.empty-circle"]{display:flex;align-items:center;justify-content:center;width:var(--fantasy-my-team-empty-circle-width);height:var(--fantasy-my-team-empty-circle-height);background:var(--fantasy-my-team-empty-circle-background);border:var(--fantasy-my-team-empty-circle-border-width) dashed var(--fantasy-my-team-empty-circle-border);border-radius:var(--fantasy-my-team-empty-circle-radius);font-size:var(--fantasy-my-team-empty-circle-font-size)}
+[data-part="fantasy.my-team.empty-slot"]:hover [data-part="fantasy.my-team.empty-circle"]{border-color:var(--fantasy-my-team-empty-circle-hovered-border)}
+[data-part="fantasy.my-team.empty-label"]{font-size:var(--fantasy-my-team-empty-label-font-size);line-height:var(--fantasy-my-team-empty-label-line-height);font-weight:var(--fantasy-my-team-empty-label-font-weight);letter-spacing:0.04em}
+/* Narrow screens: three cards must fit side by side, so the card keeps only the lower panel's sides around the portrait. */
+@media(max-width:560px){[data-part="fantasy.my-team.court"]{padding:var(--fantasy-my-team-court-padding-below-560px)}
+[data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-slot"]{width:var(--fantasy-my-team-court-card-width-below-560px)}}
+/* The bench: one row of six, as wide as the court (the court's width token). Where the court is too narrow for six cards it breaks into rows of three. */
+[data-part="fantasy.my-team.bench"]{container-type:inline-size;width:var(--fantasy-my-team-court-width);margin:var(--fantasy-my-team-bench-margin)}
+[data-part="fantasy.my-team.bench-row"]{display:grid;grid-template-columns:var(--fantasy-my-team-bench-row-grid-template-columns);justify-content:space-between;column-gap:var(--fantasy-my-team-bench-row-column-gap);row-gap:var(--fantasy-my-team-bench-row-row-gap)}
+[data-part="fantasy.my-team.bench-slot"]{display:flex;flex-direction:column;gap:var(--fantasy-my-team-bench-slot-gap)}
+[data-part="fantasy.my-team.bench-label"]{text-align:center;white-space:nowrap;font-size:var(--fantasy-my-team-bench-label-font-size);line-height:var(--fantasy-my-team-bench-label-line-height);font-weight:var(--fantasy-my-team-bench-label-font-weight);letter-spacing:0.04em;color:var(--fantasy-my-team-bench-label-text)}
+[data-part="fantasy.my-team.bench-empty"]{display:flex;flex:1;align-items:center;justify-content:center;min-height:var(--fantasy-my-team-bench-empty-min-height);padding:0;background:var(--fantasy-my-team-bench-empty-background);border:var(--fantasy-my-team-bench-empty-border-width) dashed var(--fantasy-my-team-bench-empty-border);border-radius:var(--fantasy-my-team-bench-empty-radius);color:var(--fantasy-my-team-bench-empty-text);font-size:var(--fantasy-my-team-bench-empty-font-size)}
+[data-part="fantasy.my-team.bench-empty"]:hover{border-color:var(--fantasy-my-team-bench-empty-hovered-border)}
+/* The court is 856 px, but a scrolling dialog loses the width of its scrollbar, so the one row must not need all of it; space-between gives the gaps
+   whatever is left. */
+@container (max-width:835px){[data-part="fantasy.my-team.bench-row"]{grid-template-columns:var(--fantasy-my-team-bench-row-grid-template-columns-narrow);justify-content:space-evenly}}
+/* The picker (picker.js). By default a bottom sheet over the card; on large screens a panel over the court (below). Surface, border and corners are the
+   Filters drawer's. */
+[data-part="fantasy.my-team.card-body"]{display:flex;justify-content:center;align-items:flex-start;gap:var(--fantasy-my-team-card-body-gap)}
+[data-part="fantasy.my-team.card-main"]{flex:0 1 var(--fantasy-my-team-card-main-flex-basis);min-width:0}
+[data-part="fantasy.my-team.picker"]{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;gap:var(--fantasy-my-team-picker-gap);height:var(--fantasy-my-team-picker-sheet-height);padding:var(--fantasy-stat-table-filters-drawer-padding);background:var(--fantasy-stat-table-filters-drawer-background);border:var(--fantasy-stat-table-filters-drawer-border-width) solid var(--fantasy-stat-table-filters-drawer-border);border-radius:var(--fantasy-stat-table-filters-drawer-radius-below-650px);color:var(--fantasy-stat-table-filters-drawer-text)}
+[data-part="fantasy.my-team.picker"] .fw-fd-head{margin-bottom:0}
+/* the toolbar: the Players search field and Filters button on one row (the search group's gap), the G / F / C boxes under it (inactive) */
+[data-part="fantasy.my-team.picker-toolbar"]{flex:none;display:flex;align-items:center;gap:var(--fantasy-stat-table-players-search-group-gap)}
+[data-part="fantasy.my-team.picker-toolbar"] [data-part="fantasy.stat-table.players-search"]{flex:1;min-width:0}
+[data-part="fantasy.my-team.picker"] [data-part="fantasy.stat-table.players-position-buttons"]{flex:none}
+[data-part="fantasy.my-team.picker"] [data-part="fantasy.stat-table.players-position-buttons"] button:disabled{cursor:default}
+/* the Filters drawer covers the panel */
+[data-part="fantasy.my-team.picker"] .fw-fd{position:absolute;inset:0;z-index:1;align-self:stretch;justify-self:stretch;width:auto;height:auto;max-height:none;border-radius:inherit}
+[data-part="fantasy.my-team.picker-list"]{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--fantasy-my-team-picker-list-gap);margin:0;padding:0;list-style:none;scrollbar-width:thin;scrollbar-color:var(--fantasy-stat-table-scrollbar-thumb-background) var(--fantasy-stat-table-scrollbar-track-background)}
+/* a row: the Players name cell; the whole row picks the player */
+[data-part="fantasy.my-team.picker-row"]{display:flex;flex:none;align-items:center;gap:var(--fantasy-my-team-picker-row-gap);min-width:0;padding:var(--fantasy-my-team-picker-row-padding);background:var(--fantasy-my-team-picker-row-background);border-radius:var(--fantasy-my-team-picker-row-radius);color:var(--fantasy-my-team-picker-row-text);cursor:pointer}
+[data-part="fantasy.my-team.picker-row"]>[data-part="fantasy.stat-table.players-name-cell"]{flex:1;min-width:0}
+/* the name and the team line read the Players table's first-column rules (table.css), at the table's font size */
+[data-part="fantasy.my-team.picker-row"]{font-size:var(--fantasy-stat-table-table-font-size)}
+[data-part="fantasy.my-team.picker-row"] .fw-name{font-weight:700}
+[data-part="fantasy.my-team.picker-row"] [data-part="fantasy.stat-table.name-cell-identity"]{flex:1}
+[data-part="fantasy.my-team.picker-row"]:hover:not([data-taken]){background:var(--fantasy-my-team-picker-row-hovered-background)}
+/* a player already in this team: a lighter row, and the FILLED x chip where the CR box and the Value chip stand */
+[data-part="fantasy.my-team.picker-row"][data-taken]{cursor:default}
+[data-part="fantasy.my-team.picker-row"][data-taken]>[data-part="fantasy.stat-table.players-name-cell"]{opacity:.5}
+[data-part="fantasy.my-team.picker-filled"]{display:flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:var(--fantasy-my-team-picker-filled-width);min-height:var(--fantasy-my-team-picker-filled-min-height);padding:var(--fantasy-my-team-picker-filled-padding);gap:var(--fantasy-my-team-picker-filled-gap);background:var(--fantasy-my-team-picker-filled-background);border:0;border-radius:var(--fantasy-my-team-picker-filled-radius);color:var(--fantasy-my-team-picker-filled-text);font-size:var(--fantasy-my-team-picker-filled-font-size);font-weight:var(--fantasy-my-team-picker-filled-font-weight);cursor:pointer}
+[data-part="fantasy.my-team.picker-filled-icon"]{display:flex}
+[data-part="fantasy.my-team.picker-filled-icon"] svg{width:var(--fantasy-my-team-picker-filled-icon-width);height:var(--fantasy-my-team-picker-filled-icon-height)}
+/* Large screens (from 960 px, where the card has its full width): the court is the shot chart's half court, 856 px wide, on the card's own colour, and the
+   starters stand at fixed places: centres, forwards and guards at 20 %, 50 % and 80 % of its height, one, two or three across at fixed fractions of its width.
+   The picker is a panel over the right of the court, so the card and the court never change size. */
+@media(min-width:960px){/* a thin scrollbar (the tables' colours), so that the 856 px court fits in the 920 px card */
+.fw-dialog:has([data-part="fantasy.my-team.card-body"]){scrollbar-width:thin;scrollbar-color:var(--fantasy-stat-table-scrollbar-thumb-background) var(--fantasy-stat-table-scrollbar-track-background)}
+[data-part="fantasy.my-team.card-body"]{background:var(--fantasy-shot-chart-court-background)}
+[data-part="fantasy.my-team.court-area"]{position:relative}
+[data-part="fantasy.my-team.court"]{display:block;padding:0;background:var(--fantasy-shot-chart-court-background);border:0;border-radius:var(--fantasy-shot-chart-court-radius)}
+[data-part="fantasy.my-team.court-lines"] svg{overflow:visible;stroke:var(--fantasy-shot-chart-court-markings-line)}
+[data-part="fantasy.my-team.court-row"]{display:contents}
+[data-part="fantasy.my-team.court-row"]>*{position:absolute;translate:-50% -50%;transition:transform var(--fantasy-my-team-court-row-move-duration) var(--fantasy-my-team-court-row-move-easing)}
+[data-position-row="C"]>*{top:var(--fantasy-my-team-court-row-top-centers)}
+[data-position-row="F"]>*{top:var(--fantasy-my-team-court-row-top-forwards)}
+[data-position-row="G"]>*{top:var(--fantasy-my-team-court-row-top-guards)}
+[data-part="fantasy.my-team.court-row"]>:only-child{left:var(--fantasy-my-team-court-row-left-1-of-1)}
+[data-part="fantasy.my-team.court-row"]>:first-child:nth-last-child(2){left:var(--fantasy-my-team-court-row-left-1-of-2)}
+[data-part="fantasy.my-team.court-row"]>:last-child:nth-child(2){left:var(--fantasy-my-team-court-row-left-2-of-2)}
+[data-part="fantasy.my-team.court-row"]>:first-child:nth-last-child(3){left:var(--fantasy-my-team-court-row-left-1-of-3)}
+[data-part="fantasy.my-team.court-row"]>:nth-child(2):nth-last-child(2){left:var(--fantasy-my-team-court-row-left-2-of-3)}
+[data-part="fantasy.my-team.court-row"]>:last-child:nth-child(3){left:var(--fantasy-my-team-court-row-left-3-of-3)}
+[data-part="fantasy.my-team.picker"]{position:absolute;top:0;right:0;bottom:0;left:auto;width:var(--fantasy-my-team-picker-overlay-width);height:auto;border-radius:var(--fantasy-stat-table-filters-drawer-radius)}}
+/* the slot the picker was opened for */
+[data-part="fantasy.my-team.empty-slot"][data-active] [data-part="fantasy.my-team.empty-circle"],[data-part="fantasy.my-team.bench-empty"][data-active]{border-color:var(--fantasy-my-team-slot-active-border)}
+/* under the sheet the card does not scroll (its scrollbar would be drawn over the sheet) */
+@media(max-width:959px){.fw-dialog[data-picker]{overflow:hidden}}
+/* A filled slot: the whole card opens the player card; the remove button shows on hover and keyboard focus, and always where there is no hover. */
+[data-part="fantasy.my-team.court-card"]:hover{border-color:var(--fantasy-my-team-court-card-hovered-border)}
+[data-part="fantasy.my-team.card-open"]{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;padding:0;background:transparent;border:0}
+/* the card clips what leaves it, so the focus outline is drawn inside */
+.fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible{outline:var(--fantasy-my-team-card-open-focused-outline-width) solid var(--fantasy-my-team-card-open-focused-outline);outline-offset:var(--fantasy-my-team-card-open-focused-outline-offset)}
+[data-part="fantasy.my-team.card-remove"]{position:absolute;top:var(--fantasy-my-team-card-remove-top);right:var(--fantasy-my-team-card-remove-right);z-index:2;display:flex;align-items:center;justify-content:center;width:var(--fantasy-my-team-card-remove-width);height:var(--fantasy-my-team-card-remove-height);padding:0;background:var(--fantasy-my-team-card-remove-background);border:var(--fantasy-my-team-card-remove-border-width) solid var(--fantasy-my-team-card-remove-border);border-radius:var(--fantasy-my-team-card-remove-radius);color:var(--fantasy-my-team-card-remove-text);font-size:var(--fantasy-my-team-card-remove-font-size);line-height:1;opacity:0}
+[data-part="fantasy.my-team.court-card"]:hover [data-part="fantasy.my-team.card-remove"],[data-part="fantasy.my-team.court-card"]:focus-within [data-part="fantasy.my-team.card-remove"]{opacity:1}
+[data-part="fantasy.my-team.card-remove"]:hover{background:var(--fantasy-my-team-card-remove-hovered-background)}
+@media(hover:none),(pointer:coarse){[data-part="fantasy.my-team.card-remove"]{opacity:1}}
+@media(pointer:coarse){[data-part="fantasy.my-team.card-remove"]{width:var(--fantasy-my-team-card-remove-width-coarse);height:var(--fantasy-my-team-card-remove-height-coarse)}}
+/* Missing data: the team logo stands in for a portrait; a player who left the data keeps a card that can only be removed. */
+[data-part="fantasy.my-team.card-frame"] [data-part="fantasy.my-team.card-logo"]{align-self:center;width:var(--fantasy-my-team-card-logo-width);height:var(--fantasy-my-team-card-logo-height);object-fit:contain}
+[data-part="fantasy.my-team.slot-portrait"]{align-items:center}
+[data-part="fantasy.my-team.slot-portrait"] [data-part="fantasy.my-team.slot-logo"]{width:var(--fantasy-my-team-slot-logo-width);height:var(--fantasy-my-team-slot-logo-height);object-fit:contain}
+[data-part="fantasy.my-team.card-unknown"]{align-self:center;font-size:var(--fantasy-my-team-card-unknown-font-size);color:var(--fantasy-my-team-card-unknown-text)}
+[data-part="fantasy.my-team.court-card"][data-unavailable]{border-style:dashed}
+[data-part="fantasy.my-team.court-card"][data-unavailable] [data-part="fantasy.my-team.card-name"]{color:var(--fantasy-my-team-court-card-unavailable-text)}
+[data-part="fantasy.my-team.court-card"][data-unavailable] [data-part="fantasy.my-team.card-remove"]{opacity:1}
+/* the '-' that stands for a CR or a Value without data, and the bench plus's circle, are for large screens */
+[data-part="fantasy.my-team.card-figures"]>[data-missing]{display:none}
+[data-part="fantasy.my-team.bench-empty"] [data-part="fantasy.my-team.empty-circle"]{display:contents}
+@media(max-width:959px){[data-part="fantasy.my-team.bench-empty"] [data-part="fantasy.my-team.empty-label"]{display:none}}
+/* 360 px phones: three cards and their gaps must still fit inside the court, so the card is as wide as the portrait. */
+@media(max-width:380px){[data-part="fantasy.my-team.court-row"]{gap:var(--fantasy-my-team-court-row-gap-below-380px)}
+[data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-slot"]{width:var(--fantasy-my-team-court-card-width-below-380px)}}
+
+/* Large screens: one size for every card and empty slot, court and bench alike (120 x 172). The portrait is the player card header's on the violet frame; the
+   name strip is centred; the lower panel, on the page colour, has the CR box and the Value chip on a row of their own (the player card header's look), then
+   PIR on the left and the next opponent on the right. MIN is not shown. */
+@media(min-width:960px){[data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-slot"]{width:var(--fantasy-my-team-court-card-width-from-960px)}
+[data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"]{flex:none;height:var(--fantasy-my-team-court-card-height-from-960px);min-height:0}
+[data-part="fantasy.my-team.card-strip"]{justify-content:center}
+[data-part="fantasy.my-team.card-panel"]{display:grid;flex:1;grid-template-columns:var(--fantasy-my-team-card-panel-grid-template-columns-from-960px);align-content:space-between;column-gap:var(--fantasy-my-team-card-panel-gap);padding:var(--fantasy-my-team-card-panel-padding-from-960px);background:var(--fantasy-my-team-card-panel-background)}
+[data-part="fantasy.my-team.card-next-row"],[data-part="fantasy.my-team.card-stats"]{display:contents}
+[data-part="fantasy.my-team.card-figures"]{grid-column:1 / -1;grid-row:1;display:grid;grid-template-columns:var(--fantasy-my-team-card-figures-grid-template-columns-from-960px);gap:var(--fantasy-my-team-card-figures-gap)}
+[data-part="fantasy.my-team.card-figures"]>*,[data-part="fantasy.my-team.card-figures"]>[data-missing]{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;height:var(--fantasy-player-card-cr-box-min-height);min-height:0;padding:0;box-sizing:border-box}
+[data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]{border:var(--fantasy-player-card-cr-box-border-width) solid var(--fantasy-player-card-cr-box-border);border-radius:var(--fantasy-player-card-cr-box-radius);color:var(--fantasy-player-card-cr-box-value-text);font-size:var(--fantasy-player-card-cr-box-value-font-size);line-height:var(--fantasy-player-card-cr-box-value-line-height);font-weight:var(--fantasy-player-card-cr-box-value-font-weight)}
+[data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]{background:var(--fantasy-player-card-value-chip-background);border-radius:var(--fantasy-player-card-value-chip-radius);color:var(--fantasy-player-card-value-chip-value-text);font-size:var(--fantasy-player-card-value-chip-value-font-size);line-height:var(--fantasy-player-card-value-chip-value-line-height);font-weight:var(--fantasy-player-card-value-chip-value-font-weight)}
+[data-part="fantasy.my-team.card-stat"]{grid-row:2;grid-column:1}
+[data-part="fantasy.my-team.card-stat"][data-stat="min"]{display:none}
+[data-part="fantasy.my-team.card-stat-label"]{font-size:var(--fantasy-my-team-card-stat-label-font-size-from-960px)}
+[data-part="fantasy.my-team.card-next"]{grid-row:2;grid-column:2;text-align:right;font-size:var(--fantasy-my-team-card-stat-font-size);line-height:var(--fantasy-my-team-card-stat-line-height);font-weight:var(--fantasy-my-team-card-stat-font-weight);color:var(--fantasy-my-team-card-stat-text)}
+[data-part="fantasy.my-team.card-next"]:empty::after{content:"-"}
+/* empty slots: a dashed box of the card's size, a circle with a plus and the position name under it */
+[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"]{flex-direction:column;justify-content:center;align-items:center;gap:var(--fantasy-my-team-empty-slot-gap);padding:0;background:transparent;border:var(--fantasy-my-team-empty-slot-border-width) dashed var(--fantasy-my-team-empty-slot-border);border-radius:var(--fantasy-my-team-empty-slot-radius);color:var(--fantasy-my-team-empty-slot-text)}
+[data-part="fantasy.my-team.bench-empty"] [data-part="fantasy.my-team.empty-circle"]{display:flex}
+[data-part="fantasy.my-team.empty-circle"]{width:var(--fantasy-my-team-empty-circle-width-from-960px);height:var(--fantasy-my-team-empty-circle-height-from-960px)}
+[data-part="fantasy.my-team.empty-label"]{min-height:var(--fantasy-my-team-empty-label-line-height)}
+[data-part="fantasy.my-team.empty-slot"]:hover,[data-part="fantasy.my-team.bench-empty"]:hover{border-color:var(--fantasy-my-team-empty-circle-hovered-border)}
+/* the slot the picker was opened for */
+[data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]{outline:var(--fantasy-my-team-slot-active-outline-width) solid var(--fantasy-my-team-slot-active-border)}}
+/* Large screens, the bench: one row of six as wide as the court, BENCH written once, and two thin lines that fade at both ends, between the 6th man and the
+   bench and between the bench and the coach. They are drawn by the row itself, out of the flow, so the slots do not move. */
+@media(min-width:960px){[data-part="fantasy.my-team.bench-label"][data-repeat]{visibility:hidden}
+[data-part="fantasy.my-team.bench-row"]{position:relative}
+[data-part="fantasy.my-team.bench-row"]::before,[data-part="fantasy.my-team.bench-row"]::after{content:"";position:absolute;top:var(--fantasy-my-team-bench-row-divider-inset-from-960px);bottom:var(--fantasy-my-team-bench-row-divider-inset-from-960px);width:var(--fantasy-my-team-bench-row-divider-width-from-960px);background:linear-gradient(transparent,var(--fantasy-my-team-bench-row-divider),transparent);pointer-events:none}
+[data-part="fantasy.my-team.bench-row"]::before{left:var(--fantasy-my-team-bench-row-divider-offset-from-960px);translate:-50% 0}
+[data-part="fantasy.my-team.bench-row"]::after{right:var(--fantasy-my-team-bench-row-divider-offset-from-960px);translate:50% 0}}
+/* Large screens, the coach card: the next opponent on the first row, W-L and WIN % under it (no CR, no Value: there is no data for coaches). */
+@media(min-width:960px){[data-part="fantasy.my-team.court-card"][data-coach] [data-part="fantasy.my-team.card-next"]{grid-row:1;grid-column:1 / -1;text-align:left}
+[data-part="fantasy.my-team.court-card"][data-coach] [data-stat="wl"]{grid-row:2;grid-column:1}
+[data-part="fantasy.my-team.court-card"][data-coach] [data-stat="win"]{grid-row:2;grid-column:2;justify-content:flex-end}}
