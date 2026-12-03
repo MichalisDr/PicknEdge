@@ -1335,11 +1335,6 @@
     "bench-empty-hovered": {
      "border": "{semantic.accent-fantasy}"
     },
-    "bench-note": {
-     "font-size": "12px",
-     "line-height": "16px",
-     "text": "{semantic.muted}"
-    },
     "picker-row": {
      "background": "transparent",
      "radius": "8px",

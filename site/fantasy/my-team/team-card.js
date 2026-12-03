@@ -48,8 +48,8 @@ let dialog = null;
 
 /** Open the card on a working copy of team. renaming: start with the name in its editor. lookups: { crOf, valueOf, pirOf, format } (format: the Value's
     format); playerOf: the court card's data (court-view.js); pool: the players of the picker, roster: its teams; openPlayer(id, trigger): the existing
-    player card, on top of this one; onSave(team) keeps the copy. onClose runs after the card is closed by the person (not when the route changes under it). */
-export function open({ team: saved, renaming = false, lookups, playerOf, pool, roster, openPlayer, onSave }, onClose) {
+    player card, on top of this one; coachOf / coaches: the coach card's data and the coach picker's list; onSave(team) keeps the copy. onClose runs after the card is closed by the person (not when the route changes under it). */
+export function open({ team: saved, renaming = false, lookups, playerOf, coachOf, pool, coaches, roster, openPlayer, onSave }, onClose) {
   close();
   const previous = document.activeElement;
   dialog = document.createElement('dialog');
@@ -71,7 +71,7 @@ export function open({ team: saved, renaming = false, lookups, playerOf, pool, r
     closePicker(false);   // the slot it was opened for may be gone or have another position
     drawn = key;
     const before = slotCentres();
-    $('[data-body]').innerHTML = courtHtml(team, playerOf) + benchHtml(team, playerOf);
+    $('[data-body]').innerHTML = courtHtml(team, playerOf) + benchHtml(team, playerOf, coachOf);
     moveSlots(before);
   }
 
@@ -107,16 +107,17 @@ export function open({ team: saved, renaming = false, lookups, playerOf, pool, r
     const [area, index] = slot.split(':'), where = { area, index: Number(index) }, { team } = get();
     dialog.dataset.picker = '';   // narrow screens: the card under the sheet does not scroll
     slotElement(slot).setAttribute('data-active', '');
+    const request = slotRequest(team, where);
     const el = mountPicker($('[data-court-area]'), {   // large screens: a panel over the right of the court; narrow: a bottom sheet
-      request: slotRequest(team, where),
-      pool: pool(),
+      request,
+      pool: request.coach ? coaches() : pool(),
       roster,
       taken: idsOf(team),
       onPick: id => {
         closePicker(false);
         edit(t => setPlayer(t, where.area, where.index, id));
         const filled = slotElement(slot);   // the focus goes to the card that took the slot's place
-        filled?.querySelector('[data-open-player]')?.focus();
+        (filled?.querySelector('[data-open-player]') ?? filled?.querySelector('[data-remove]'))?.focus();   // a coach card has nothing to open
       },
       onRemove: id => {   // the FILLED chip: the player leaves this team; the slot stays empty and has the focus
         closePicker(false);

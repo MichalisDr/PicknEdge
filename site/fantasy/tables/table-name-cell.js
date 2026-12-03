@@ -33,7 +33,7 @@ export function playerNameCellHtml(r, roster, info) {
   const code = teamCode(roster, r.team);
   const show = { players: true, 'when-data': info !== null && (info.cr != null || info.value != null) };
   const draw = {
-    'name-cell-position-badge': () => (['G', 'F', 'C'].includes(r.pos) ? `<span ${part('name-cell-position-badge')} title="Position">${r.pos}</span>` : ''),
+    'name-cell-position-badge': () => (['G', 'F', 'C'].includes(r.pos) ? `<span ${part('name-cell-position-badge')} title="Position">${r.pos}</span>` : r.pos === 'HC' ? `<span ${part('name-cell-position-badge')} title="Head coach">HC</span>` : ''),   // HC: the My Team coach picker
     'name-cell-identity': () => `<div ${part('name-cell-identity')}>${drawParts(A + 'name-cell-identity', {
       'name': () => `<button class="fw-name" data-open="${esc(r.id)}" title="${esc(r.full)}">${split ? drawParts(A + 'name-cell-name', {
         'name-cell-family-name': () => `<span ${part('name-cell-family-name')}>${esc(shortName(entry, r.name))}</span>`,   // one element, one style: "S. Vezenkov"

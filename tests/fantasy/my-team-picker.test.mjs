@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pickerList, slotRequest, listHtml, pickerHtml } from '../../site/fantasy/my-team/picker.js';
+import { coachList, pickerList, slotRequest, listHtml, pickerHtml } from '../../site/fantasy/my-team/picker.js';
 import { pickerPool } from '../../site/fantasy/my-team/team-page.js';
 import { FORMATIONS, benchPositions, emptyTeam, positionsOf } from '../../site/core/team-model.js';
 import { FILTER_DEFAULTS } from '../../site/fantasy/tables/table-state.js';
@@ -91,4 +91,34 @@ test('the pool: players of the Season view who are still on a roster, with what 
   assert.deepEqual([a.id, a.filter], ['a', { team: 'X', cr: null, value: null, gp: 5, min: 20, pir: 7, listed: true }]);
   assert.deepEqual(a.nextGame, { home: false, opp: 'Y' });
   assert.equal(b.filter.listed, false, 'under the minutes threshold');
+});
+
+const coaches = [
+  { id: 'CBSS', fullName: 'Pablo Laso', last: 'Laso', team: 'IST', nextGame: { home: true, opp: 'OLY' } },
+  { id: 'CWBC', fullName: 'Željko Obradović', last: 'Obradović', team: 'PAN', nextGame: null },
+  { id: 'C001869', fullName: 'Georgios Bartzokas', last: 'Bartzokas', team: 'OLY', nextGame: { home: false, opp: 'IST' } },
+  { unavailable: true },
+];
+const coachRoster = { teams: { IST: 'Efes', PAN: 'Panathinaikos', OLY: 'Olympiacos' }, players: {}, coaches: { CBSS: { first: 'Pablo', last: 'Laso' }, CWBC: { first: 'Željko', last: 'Obradović' }, C001869: { first: 'Georgios', last: 'Bartzokas' } } };
+
+test('the coach slot asks for a coach; its list: the coaches by surname, search by name without accents', () => {
+  assert.deepEqual(slotRequest(emptyTeam('T'), { area: 'bench', index: 5 }), { title: 'Choose a coach', position: null, coach: true });
+  assert.deepEqual(coachList(coaches).map(c => c.id), ['C001869', 'CBSS', 'CWBC']);
+  assert.deepEqual(coachList(coaches, 'obrad').map(c => c.id), ['CWBC']);
+});
+
+test('coach rows: HC badge, initial and surname, team code and next game, nothing where CR and Value stand', () => {
+  const html = listHtml(coachList(coaches), coachRoster, ['CWBC']);
+  assert.equal(html.match(/title="Head coach">HC</g).length, 3);
+  assert.ok(html.includes('>P. Laso<') && html.includes('>G. Bartzokas<'));
+  assert.ok(html.includes('IST vs OLY') && html.includes('OLY @ IST'));
+  assert.ok(!/cr-box|value-chip/.test(html));
+  assert.ok(html.includes('data-remove-player="CWBC"'), 'the chosen coach has the FILLED chip');
+  assert.equal(listHtml([], coachRoster, [], 'No matching coaches'), '<li class="fw-empty" role="status">No matching coaches</li>');
+});
+
+test('the coach picker: the search field only (no Filters, no G F C)', () => {
+  const html = pickerHtml({ title: 'Choose a coach', position: null, coach: true });
+  assert.ok(html.includes('aria-label="Choose a coach"') && html.includes('Find coach'));
+  assert.ok(!html.includes('data-picker-filters') && !html.includes('players-position-buttons') && !html.includes('data-picker-drawer'));
 });

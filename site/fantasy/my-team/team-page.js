@@ -30,6 +30,33 @@ export function courtPlayer(id, { roster, season, nextOf }) {
   };
 }
 
+/** Wins and losses of every team in the games played: rows = Data.games('teams') ({ game, team, opp, pts }); a team won when it scored more than the
+    other team of that game. -> { team: { w, l } }. */
+export function seasonRecords(rows) {
+  const pts = new Map(rows.map(r => [`${r.game}|${r.team}`, Number(r.pts)])), out = {};
+  for (const r of rows) {
+    const own = Number(r.pts), other = pts.get(`${r.game}|${r.opp}`), t = (out[r.team] ??= { w: 0, l: 0 });
+    if (!Number.isFinite(own) || !Number.isFinite(other) || own === other) continue;
+    if (own > other) t.w += 1; else t.l += 1;
+  }
+  return out;
+}
+
+/** The W-L and WIN % of a record ('7-3', '70': a whole number, so both fit side by side in the card), or null without a game. */
+export const recordText = r => (r && r.w + r.l ? { wl: `${r.w}-${r.l}`, pct: String(Math.round((100 * r.w) / (r.w + r.l))) } : null);
+
+/** What the coach card and the coach picker show of a head coach (roster.coaches, "C" + person code): names, portrait or team logo, team, next game, and
+    the season record of the team. An id the roster no longer has is an unavailable coach. */
+export function courtCoach(id, { roster, nextOf, records }) {
+  const entry = roster.coaches?.[id];
+  if (!entry) return { unavailable: true };
+  const next = nextOf.get(entry.team) ?? null;
+  return {
+    id, fullName: entry.name, last: entry.last ?? entry.name, name: shortName(entry, entry.name), portrait: entry.portrait ?? null, logo: teamLogo(roster, entry.team) ?? null,
+    team: entry.team, teamCode: teamCode(roster, entry.team), next: next ? { home: next.home, code: teamCode(roster, next.opp) } : null, nextGame: next, record: recordText(records[entry.team]),
+  };
+}
+
 /** The players the picker offers: those of the Season view (they have played) who are still on a roster. filter = what the Filters drawer and the
     minimum thresholds read, as on the Players table (Season window): team, credits, value, games, minutes, PIR, and listed = over the thresholds
     (rule: manifest.eligibility; avail: the view of its availability window, or null). nextGame = the team's next game for the name cell. */
@@ -45,11 +72,13 @@ export function pickerPool({ roster, season, nextOf, rule = null, avail = null }
 export async function mount(target) {
   target.innerHTML = pageHtml(status('Loading data…'));
   const loading = target.firstElementChild;
-  let roster, season, nextOf, rule, avail;
+  let roster, season, nextOf, rule, avail, records;
   try {
     let manifest;
-    [roster, season, manifest] = await Promise.all([Data.roster(), Data.view('players', 'season'), Data.manifest(), Data.metrics(), loadIcons([...new Set([...CARD_ICONS, ...GALLERY_ICONS])])]);
+    let teamGames;
+    [roster, season, manifest, teamGames] = await Promise.all([Data.roster(), Data.view('players', 'season'), Data.manifest(), Data.games('teams'), Data.metrics(), loadIcons([...new Set([...CARD_ICONS, ...GALLERY_ICONS])])]);
     /* The picker lists the players over the Players table's minimum thresholds (Season window), unless its Filters switch says otherwise. */
+    records = seasonRecords(teamGames);   // the coach card's W-L and WIN %
     rule = manifest.eligibility ?? null;
     avail = rule?.availability ? await Data.view('players', rule.availability.window).catch(() => null) : null;
     /* Without a schedule the cards simply show no next opponent. */
@@ -82,7 +111,9 @@ export async function mount(target) {
     openCard({
       team: isNew ? emptyTeam(nextTeamName(teams)) : teams[i], renaming, lookups,
       playerOf: id => courtPlayer(id, { roster, season, nextOf }),
+      coachOf: id => courtCoach(id, { roster, nextOf, records }),
       pool: () => (players ??= pickerPool({ roster, season, nextOf, rule, avail })),
+      coaches: () => Object.keys(roster.coaches ?? {}).map(id => courtCoach(id, { roster, nextOf, records })),
       roster,
       /* The player card of the tables, as it is: it stacks over the team card and gives the focus back to the slot. Imported when needed: it needs a window. */
       openPlayer: async (id, trigger) => (await import('../cards/card.js')).open('players', id, { previous: trigger }),

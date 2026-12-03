@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { courtHtml, courtCardHtml, benchHtml, portraitHtml } from '../../site/fantasy/my-team/court-view.js';
+import { courtHtml, courtCardHtml, coachCardHtml, benchHtml, portraitHtml } from '../../site/fantasy/my-team/court-view.js';
 import { courtPlayer } from '../../site/fantasy/my-team/team-page.js';
 import { FORMATIONS, benchPositions, emptyTeam, positionsOf } from '../../site/core/team-model.js';
 
@@ -84,22 +84,42 @@ test('bench: six labelled slots in order; empty ones are buttons with a plus, fi
   /* BENCH is written once on large screens: the labels of bench slots 2 to 4 are repeats */
   assert.deepEqual([...html.matchAll(/<span( data-repeat)? data-part="fantasy\.my-team\.bench-label">/g)].map(m => !!m[1]), [false, false, true, true, true, false]);
   assert.equal(html.match(/fantasy\.my-team\.court-card"/g).length, 2);
-  assert.equal(html.match(/fantasy\.my-team\.bench-empty"/g).length, 3);
+  assert.equal(html.match(/fantasy\.my-team\.bench-empty"/g).length, 4);   // three bench slots and the coach
   assert.ok(html.includes('aria-label="Add a bench forward"'));
   assert.ok(benchHtml(emptyTeam('T'), () => null).includes('aria-label="Add a 6th man (guard)"'));
 });
 
 test('an empty bench slot names the position its formation gives it', () => {
   for (const f of FORMATIONS) {
-    const labels = [...benchHtml(emptyTeam('T', f), () => null).matchAll(/fantasy\.my-team\.empty-label">(\w+)</g)].map(m => m[1][0]);
-    assert.deepEqual(labels, benchPositions(f), f);
+    const labels = [...benchHtml(emptyTeam('T', f), () => null).matchAll(/fantasy\.my-team\.empty-label">(\w+)</g)].map(m => m[1]);
+    assert.deepEqual(labels.slice(0, 5).map(l => l[0]), benchPositions(f), f);
+    assert.equal(labels[5], 'COACH', f);
   }
 });
 
-test('the coach slot is only an empty state, even if something is stored in it', () => {
-  const html = benchHtml({ ...emptyTeam('T'), bench: [null, null, null, null, null, 'someone'] }, () => { throw new Error('no coach data is read'); });
-  assert.match(html, /<div data-part="fantasy\.my-team\.bench-coach" data-slot="bench:5"><span data-part="fantasy\.my-team\.bench-note">No data yet</);
-  assert.ok(!html.includes('court-card'));
+const coach = { id: 'CBSS', fullName: 'Pablo Laso', last: 'Laso', portrait: 'assets/coaches/BSS.webp', logo: 'assets/logos/efes.png', teamCode: 'EFS', next: { home: false, code: 'OLY' }, record: { wl: '7-3', pct: '70' } };
+
+test('an empty coach slot is like the other empty slots, with COACH under the plus', () => {
+  const html = benchHtml(emptyTeam('T'), () => null);
+  assert.match(html, /<button type="button" data-part="fantasy\.my-team\.bench-empty" data-slot="bench:5" aria-label="Add a coach"><span data-part="fantasy\.my-team\.empty-circle" aria-hidden="true">\+<\/span><span data-part="fantasy\.my-team\.empty-label">COACH<\/span><\/button>/);
+  assert.ok(!html.includes('No data yet'));
+});
+
+test('the coach card: the court card\'s frame and fade with the portrait, HC and the surname, the next opponent, W-L and WIN %; it can only be removed', () => {
+  const html = benchHtml({ ...emptyTeam('T'), bench: [null, null, null, null, null, 'CBSS'] }, () => null, id => (id === 'CBSS' ? coach : null));
+  assert.match(html, /<div data-part="fantasy\.my-team\.court-card" data-slot="bench:5" data-coach>/);
+  for (const key of ['card-frame', 'card-strip', 'card-panel', 'card-next-row', 'card-stats']) assert.ok(html.includes(`fantasy.my-team.${key}"`), key);
+  assert.ok(html.includes('--fantasy-team-colour-primary-EFS') && html.includes('<img src="assets/coaches/BSS.webp"'));
+  assert.ok(html.includes('title="Head coach">HC</span><span data-part="fantasy.my-team.card-name" title="Pablo Laso">Laso<'));
+  assert.ok(html.includes('>@ OLY<') && html.includes('data-stat="wl"><span data-part="fantasy.my-team.card-stat-label">W-L</span>7-3<') && html.includes('data-stat="win"><span data-part="fantasy.my-team.card-stat-label">WIN %</span>70<'));
+  assert.ok(!/cr-box|value-chip|data-open-player/.test(html) && html.includes('aria-label="Remove Pablo Laso from the team"'));
+});
+
+test('a coach without a portrait: the team logo; without games: "-" for W-L and WIN %', () => {
+  const html = coachCardHtml({ ...coach, portrait: null, record: null, next: null }, '');
+  assert.match(html, /fantasy\.my-team\.card-logo" src="assets\/logos\/efes\.png"/);
+  assert.ok(html.includes('W-L</span>-<') && html.includes('WIN %</span>-<'));
+  assert.ok(coachCardHtml({ unavailable: true }, '').includes('Remove the unavailable coach from the team'));
 });
 
 test('the bench is as wide as the court through one token', () => {

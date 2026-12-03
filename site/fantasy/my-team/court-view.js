@@ -1,6 +1,6 @@
 /* The court and the bench of the team card, markup only: a half court with the basket at the top and the starter slots in rows by position (centres, forwards,
    guards, from the formation). A filled slot is the court card: portrait on the team-colour fade, name strip, then the next opponent, CR and Value,
-   and the Season PIR and MIN. The same card and empty slot are for the bench too. Every element has a data-part equal to its theme / sizes key;
+   and the Season PIR and MIN. The same card and empty slot are for the bench too, and for the coach (HC badge, next opponent, W-L and WIN %). Every element has a data-part equal to its theme / sizes key;
    the court lines are the shot chart's (no zones), the fade is the player card header's, the badge and the CR / Value figures are the Players name cell's. */
 import { esc } from '../../core/html.js';
 import { teamColour } from '../../core/team-colour.js';
@@ -26,7 +26,7 @@ export function emptySlotHtml(label, attrs) {
 
 /* A figure without data draws '-' (the panel keeps its height). */
 const NONE = '-', shown = value => (value === '' || value === '—' || value == null ? NONE : value);
-const stat = (label, value) => `<span ${part('card-stat')} data-stat="${label.toLowerCase()}"><span ${part('card-stat-label')}>${label}</span>${esc(shown(value))}</span>`;
+const stat = (label, value, key = label.toLowerCase()) => `<span ${part('card-stat')} data-stat="${key}"><span ${part('card-stat-label')}>${label}</span>${esc(shown(value))}</span>`;
 
 /* The CR box and the Value chip of the Players name cell (no sparkline). Where one has no data, a '-' of the same size takes its place; it is shown on large
    screens only, where the two fill a row of their own. */
@@ -66,6 +66,25 @@ export function courtCardHtml(player, attrs) {
   </div>`;
 }
 
+/**
+ * The coach's card: the same card as a player's (its size, frame and fade, strip and lower panel). coach: { fullName, last, portrait, logo, teamCode,
+ * next: { home, code } | null, record: { wl, pct } | null } (record: the season of the coach's team, '7-3' and '70'), or { unavailable: true }.
+ * The strip has the HC badge and the surname; the panel the next opponent, then W-L and WIN %. Nothing to open: only the button that empties the slot.
+ */
+export function coachCardHtml(coach, attrs) {
+  if (coach.unavailable) return unavailableCardHtml(attrs).replace('Remove the unavailable player from the team', 'Remove the unavailable coach from the team');
+  const next = coach.next ? `${coach.next.home ? 'vs' : '@'} ${coach.next.code}` : '';
+  return `<div ${part('court-card')} ${attrs} data-coach>
+    <span ${part('card-frame')}><span data-part="fantasy.player-card.header-portrait-fade" style="${teamColour(coach.teamCode)}"></span>${pictureHtml(coach, 'card-logo')}</span>
+    <span ${part('card-strip')}><span data-part="fantasy.stat-table.name-cell-position-badge" title="Head coach">HC</span><span ${part('card-name')} title="${esc(coach.fullName)}">${esc(coach.last)}</span></span>
+    <span ${part('card-panel')}>
+      <span ${part('card-next-row')}><span ${part('card-next')}>${esc(next)}</span></span>
+      <span ${part('card-stats')}>${stat('W-L', coach.record?.wl, 'wl')}${stat('WIN %', coach.record?.pct, 'win')}</span>
+    </span>
+    ${removeHtml(`Remove ${esc(coach.fullName)} from the team`)}
+  </div>`;
+}
+
 const [bx, by, bw, bh] = ShotZones.COURT_BOX;
 /* The shot chart's half court: its box, lines and line width. The boundary is drawn where the court is exactly that box (large screens); elsewhere the
    court is taller than a half court and its border is the boundary. */
@@ -92,15 +111,15 @@ const benchEmptyHtml = (index, position, attrs) => {
   return `<button type="button" ${part('bench-empty')} ${attrs} aria-label="Add a ${benchName(index, name.toLowerCase())}"><span ${part('empty-circle')} aria-hidden="true">+</span><span ${part('empty-label')}>${name.toUpperCase()}</span></button>`;
 };
 
-/** The coach slot. There is no coach data yet, so it is only an empty state and not a button; a coach's portrait or team logo will be drawn here. */
-const coachHtml = attrs => `<div ${part('bench-coach')} ${attrs}><span ${part('bench-note')}>No data yet</span></div>`;
+/** The empty coach slot: as the other empty bench slots, with COACH under the plus. */
+const coachEmptyHtml = attrs => `<button type="button" ${part('bench-empty')} ${attrs} aria-label="Add a coach"><span ${part('empty-circle')} aria-hidden="true">+</span><span ${part('empty-label')}>COACH</span></button>`;
 
-/** The bench of a team: six equal slots, as wide as the court. A filled slot is the court card. */
-export function benchHtml(team, playerOf) {
+/** The bench of a team: six equal slots, as wide as the court. A filled slot is the court card; coachOf(id) -> the coach of coachCardHtml. */
+export function benchHtml(team, playerOf, coachOf = () => ({ unavailable: true })) {
   const positions = benchPositions(team.formation);
   const slots = Array.from({ length: BENCH }, (_, i) => {
     const id = team.bench[i], attrs = `data-slot="bench:${i}"`;
-    const content = i === COACH ? coachHtml(attrs) : id ? courtCardHtml(playerOf(id), attrs) : benchEmptyHtml(i, positions[i], attrs);
+    const content = i === COACH ? (id ? coachCardHtml(coachOf(id), attrs) : coachEmptyHtml(attrs)) : id ? courtCardHtml(playerOf(id), attrs) : benchEmptyHtml(i, positions[i], attrs);
     /* on large screens BENCH is written once, over the first bench slot; the label of the others keeps its height */
     return `<div ${part('bench-slot')}><span${i > SIXTH_MAN + 1 && i < COACH ? ' data-repeat' : ''} ${part('bench-label')}>${benchLabel(i)}</span>${content}</div>`;
   }).join('');

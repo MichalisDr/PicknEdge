@@ -677,9 +677,6 @@ body{
 --fantasy-my-team-bench-empty-text:var(--color-muted);
 --fantasy-my-team-bench-empty-font-size:16px;
 --fantasy-my-team-bench-empty-hovered-border:var(--color-accent-fantasy);
---fantasy-my-team-bench-note-font-size:12px;
---fantasy-my-team-bench-note-line-height:16px;
---fantasy-my-team-bench-note-text:var(--color-muted);
 --fantasy-my-team-picker-row-background:transparent;
 --fantasy-my-team-picker-row-radius:8px;
 --fantasy-my-team-picker-row-text:var(--color-text);
@@ -1662,10 +1659,10 @@ body[data-area=betting]{
   fantasy.my-team.card-stat-label.font-weight : [data-part="fantasy.my-team.card-stat-label"]
   fantasy.my-team.card-stat-label.text : [data-part="fantasy.my-team.card-stat-label"]
   fantasy.my-team.card-stat-label.font-size-from-960px : [data-part="fantasy.my-team.card-stat-label"]
-  fantasy.my-team.empty-slot.text : [data-part="fantasy.my-team.empty-slot"]  |  [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.empty-slot.radius : [data-part="fantasy.my-team.empty-slot"]  |  [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.empty-slot.border : [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.empty-slot.border-width : [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
+  fantasy.my-team.empty-slot.text : [data-part="fantasy.my-team.empty-slot"]  |  [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.empty-slot.radius : [data-part="fantasy.my-team.empty-slot"]  |  [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.empty-slot.border : [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.empty-slot.border-width : [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"]
   fantasy.my-team.empty-circle.background : [data-part="fantasy.my-team.empty-circle"]
   fantasy.my-team.empty-circle.border : [data-part="fantasy.my-team.empty-circle"]
   fantasy.my-team.empty-circle.border-width : [data-part="fantasy.my-team.empty-circle"]
@@ -1679,16 +1676,13 @@ body[data-area=betting]{
   fantasy.my-team.bench-label.line-height : [data-part="fantasy.my-team.bench-label"]
   fantasy.my-team.bench-label.font-weight : [data-part="fantasy.my-team.bench-label"]
   fantasy.my-team.bench-label.text : [data-part="fantasy.my-team.bench-label"]
-  fantasy.my-team.bench-empty.background : [data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.bench-empty.border : [data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.bench-empty.border-width : [data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.bench-empty.radius : [data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.bench-empty.text : [data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
-  fantasy.my-team.bench-empty.font-size : [data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
+  fantasy.my-team.bench-empty.background : [data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.bench-empty.border : [data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.bench-empty.border-width : [data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.bench-empty.radius : [data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.bench-empty.text : [data-part="fantasy.my-team.bench-empty"]
+  fantasy.my-team.bench-empty.font-size : [data-part="fantasy.my-team.bench-empty"]
   fantasy.my-team.bench-empty-hovered.border : [data-part="fantasy.my-team.bench-empty"]:hover
-  fantasy.my-team.bench-note.font-size : [data-part="fantasy.my-team.bench-note"]
-  fantasy.my-team.bench-note.line-height : [data-part="fantasy.my-team.bench-note"]
-  fantasy.my-team.bench-note.text : [data-part="fantasy.my-team.bench-note"]
   fantasy.my-team.picker-row.background : [data-part="fantasy.my-team.picker-row"]
   fantasy.my-team.picker-row.radius : [data-part="fantasy.my-team.picker-row"]
   fantasy.my-team.picker-row.text : [data-part="fantasy.my-team.picker-row"]
