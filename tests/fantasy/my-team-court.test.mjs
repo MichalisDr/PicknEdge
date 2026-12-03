@@ -41,9 +41,13 @@ test('court card: fade of the public team code, badge, name, next opponent, CR, 
   assert.ok(courtCardHtml({ ...player, next: { home: true, code: 'ASV' } }, '').includes('>vs ASV<'));
 });
 
-test('without data the figures and the opponent are empty, and the card keeps the same elements', () => {
+test('without data each figure draws "-" in its place, the opponent is empty, and the card keeps the same elements', () => {
   const html = courtCardHtml({ ...player, next: null, info: null, portrait: null, pir: '—', min: '—' }, '');
-  assert.ok(!html.includes('cr-box') && !html.includes('value-chip') && !html.includes('<img') && !/>(vs|@) /.test(html));
+  assert.ok(!html.includes('<img') && !/>(vs|@) /.test(html) && !html.includes('—'));
+  assert.equal(html.match(/data-missing>(<span>)?-</g).length, 2);   // the CR box and the Value chip
+  assert.match(html, /data-stat="pir"><span data-part="fantasy\.my-team\.card-stat-label">PIR<\/span>-<\/span>/);
+  assert.ok(!html.includes('name-cell-sparkline'));
+  assert.ok(!courtCardHtml(player, '').includes('data-missing'));   // with data there is no stand-in
   for (const key of ['card-frame', 'card-strip', 'card-panel', 'card-next-row', 'card-figures', 'card-stats']) assert.ok(html.includes(`fantasy.my-team.${key}"`), key);
 });
 

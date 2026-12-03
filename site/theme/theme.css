@@ -667,8 +667,11 @@ body{
 --fantasy-my-team-card-stat-text:var(--color-text);
 --fantasy-my-team-card-stat-label-font-weight:500;
 --fantasy-my-team-card-stat-label-text:var(--color-muted);
+--fantasy-my-team-card-stat-label-font-size-from-960px:11px;
 --fantasy-my-team-empty-slot-text:var(--color-muted);
 --fantasy-my-team-empty-slot-radius:8px;
+--fantasy-my-team-empty-slot-border:var(--color-border-control);
+--fantasy-my-team-empty-slot-border-width:1px;
 --fantasy-my-team-empty-circle-background:var(--color-field);
 --fantasy-my-team-empty-circle-border:var(--color-border-control);
 --fantasy-my-team-empty-circle-border-width:1px;
@@ -715,6 +718,7 @@ body{
 --fantasy-my-team-picker-stat-label-font-weight:500;
 --fantasy-my-team-picker-stat-label-text:var(--color-muted);
 --fantasy-my-team-slot-active-border:var(--color-accent-fantasy);
+--fantasy-my-team-slot-active-outline-width:2px;
 --fantasy-my-team-court-card-hovered-border:var(--color-accent-fantasy);
 --fantasy-my-team-card-open-focused-outline:var(--color-accent-fantasy);
 --fantasy-my-team-card-open-focused-outline-width:2px;
@@ -729,6 +733,7 @@ body{
 --fantasy-my-team-card-unknown-text:var(--color-muted);
 --fantasy-my-team-card-unknown-font-size:16px;
 --fantasy-my-team-court-card-unavailable-text:var(--color-muted);
+--fantasy-my-team-card-panel-background:var(--color-bg);
 --fantasy-stat-table-buttons-focused-outline:var(--color-accent-fantasy);
 --fantasy-stat-table-buttons-focused-outline-offset:2px;
 --fantasy-stat-table-buttons-focused-outline-width:2px;
@@ -1346,16 +1351,16 @@ body[data-area=betting]{
   fantasy.player-card.controls-games-played-number.font-weight : [data-part="fantasy.player-card.controls-games-played-number"]
   fantasy.player-card.controls-games-played-number.text : [data-part="fantasy.player-card.controls-games-played-number"]
   fantasy.player-card.controls-games-played-number.line-height : [data-part="fantasy.player-card.controls-games-played-number"]
-  fantasy.player-card.cr-box.border : [data-part="fantasy.player-card.cr-box"]
-  fantasy.player-card.cr-box.border-width : [data-part="fantasy.player-card.cr-box"]
-  fantasy.player-card.cr-box.radius : [data-part="fantasy.player-card.cr-box"]
+  fantasy.player-card.cr-box.border : [data-part="fantasy.player-card.cr-box"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]
+  fantasy.player-card.cr-box.border-width : [data-part="fantasy.player-card.cr-box"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]
+  fantasy.player-card.cr-box.radius : [data-part="fantasy.player-card.cr-box"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]
   fantasy.player-card.cr-box-label.font-size : [data-part="fantasy.player-card.cr-box-label"]
   fantasy.player-card.cr-box-label.text : [data-part="fantasy.player-card.cr-box-label"]
   fantasy.player-card.cr-box-label.line-height : [data-part="fantasy.player-card.cr-box-label"]
-  fantasy.player-card.cr-box-value.font-size : [data-part="fantasy.player-card.cr-box-value"]
-  fantasy.player-card.cr-box-value.font-weight : [data-part="fantasy.player-card.cr-box-value"]
-  fantasy.player-card.cr-box-value.text : [data-part="fantasy.player-card.cr-box-value"]
-  fantasy.player-card.cr-box-value.line-height : [data-part="fantasy.player-card.cr-box"]  |  [data-part="fantasy.player-card.cr-box-value"]
+  fantasy.player-card.cr-box-value.font-size : [data-part="fantasy.player-card.cr-box-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]
+  fantasy.player-card.cr-box-value.font-weight : [data-part="fantasy.player-card.cr-box-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]
+  fantasy.player-card.cr-box-value.text : [data-part="fantasy.player-card.cr-box-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]
+  fantasy.player-card.cr-box-value.line-height : [data-part="fantasy.player-card.cr-box"]  |  [data-part="fantasy.player-card.cr-box-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]
   fantasy.player-card.header.background : [data-part="fantasy.player-card.header"]
   fantasy.player-card.header.border-bottom : [data-part="fantasy.player-card.header"]
   fantasy.player-card.header.border-bottom-width : [data-part="fantasy.player-card.header"]
@@ -1464,15 +1469,15 @@ body[data-area=betting]{
   fantasy.player-card.trend-season.line : .fw-avg-season
   fantasy.player-card.trend-season.opacity : .fw-avg-season
   fantasy.player-card.trend-window.line : .fw-avg
-  fantasy.player-card.value-chip.background : [data-part="fantasy.player-card.value-chip"]
-  fantasy.player-card.value-chip.radius : [data-part="fantasy.player-card.value-chip"]
+  fantasy.player-card.value-chip.background : [data-part="fantasy.player-card.value-chip"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
+  fantasy.player-card.value-chip.radius : [data-part="fantasy.player-card.value-chip"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
   fantasy.player-card.value-chip-label.font-size : [data-part="fantasy.player-card.value-chip-label"]
   fantasy.player-card.value-chip-label.text : [data-part="fantasy.player-card.value-chip-label"]
   fantasy.player-card.value-chip-label.line-height : [data-part="fantasy.player-card.value-chip-label"]
-  fantasy.player-card.value-chip-value.font-size : [data-part="fantasy.player-card.value-chip-value"]
-  fantasy.player-card.value-chip-value.font-weight : [data-part="fantasy.player-card.value-chip-value"]
-  fantasy.player-card.value-chip-value.text : [data-part="fantasy.player-card.value-chip-value"]
-  fantasy.player-card.value-chip-value.line-height : [data-part="fantasy.player-card.value-chip"]  |  [data-part="fantasy.player-card.value-chip-value"]
+  fantasy.player-card.value-chip-value.font-size : [data-part="fantasy.player-card.value-chip-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
+  fantasy.player-card.value-chip-value.font-weight : [data-part="fantasy.player-card.value-chip-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
+  fantasy.player-card.value-chip-value.text : [data-part="fantasy.player-card.value-chip-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
+  fantasy.player-card.value-chip-value.line-height : [data-part="fantasy.player-card.value-chip"]  |  [data-part="fantasy.player-card.value-chip-value"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
   fantasy.player-card.value-sparkline.line : [data-part="fantasy.player-card.value-sparkline"]
   fantasy.player-card.value-sparkline.line-width : [data-part="fantasy.player-card.value-sparkline"] polyline
   fantasy.player-card.value-sparkline.opacity : [data-part="fantasy.player-card.value-sparkline"]
@@ -1652,20 +1657,23 @@ body[data-area=betting]{
   fantasy.my-team.card-next.font-size : [data-part="fantasy.my-team.card-next"]
   fantasy.my-team.card-next.line-height : [data-part="fantasy.my-team.card-next"]
   fantasy.my-team.card-next.text : [data-part="fantasy.my-team.card-next"]
-  fantasy.my-team.card-stat.font-size : [data-part="fantasy.my-team.card-stat"]
-  fantasy.my-team.card-stat.line-height : [data-part="fantasy.my-team.card-stat"]
-  fantasy.my-team.card-stat.font-weight : [data-part="fantasy.my-team.card-stat"]
-  fantasy.my-team.card-stat.text : [data-part="fantasy.my-team.card-stat"]
+  fantasy.my-team.card-stat.font-size : [data-part="fantasy.my-team.card-stat"]  |  [data-part="fantasy.my-team.card-next"]
+  fantasy.my-team.card-stat.line-height : [data-part="fantasy.my-team.card-stat"]  |  [data-part="fantasy.my-team.card-next"]
+  fantasy.my-team.card-stat.font-weight : [data-part="fantasy.my-team.card-stat"]  |  [data-part="fantasy.my-team.card-next"]
+  fantasy.my-team.card-stat.text : [data-part="fantasy.my-team.card-stat"]  |  [data-part="fantasy.my-team.card-next"]
   fantasy.my-team.card-stat-label.font-weight : [data-part="fantasy.my-team.card-stat-label"]
   fantasy.my-team.card-stat-label.text : [data-part="fantasy.my-team.card-stat-label"]
-  fantasy.my-team.empty-slot.text : [data-part="fantasy.my-team.empty-slot"]
-  fantasy.my-team.empty-slot.radius : [data-part="fantasy.my-team.empty-slot"]
+  fantasy.my-team.card-stat-label.font-size-from-960px : [data-part="fantasy.my-team.card-stat-label"]
+  fantasy.my-team.empty-slot.text : [data-part="fantasy.my-team.empty-slot"]  |  [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
+  fantasy.my-team.empty-slot.radius : [data-part="fantasy.my-team.empty-slot"]  |  [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
+  fantasy.my-team.empty-slot.border : [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
+  fantasy.my-team.empty-slot.border-width : [data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]
   fantasy.my-team.empty-circle.background : [data-part="fantasy.my-team.empty-circle"]
   fantasy.my-team.empty-circle.border : [data-part="fantasy.my-team.empty-circle"]
   fantasy.my-team.empty-circle.border-width : [data-part="fantasy.my-team.empty-circle"]
   fantasy.my-team.empty-circle.radius : [data-part="fantasy.my-team.empty-circle"]
   fantasy.my-team.empty-circle.font-size : [data-part="fantasy.my-team.empty-circle"]
-  fantasy.my-team.empty-circle-hovered.border : [data-part="fantasy.my-team.empty-slot"]:hover [data-part="fantasy.my-team.empty-circle"]
+  fantasy.my-team.empty-circle-hovered.border : [data-part="fantasy.my-team.empty-slot"]:hover [data-part="fantasy.my-team.empty-circle"]  |  [data-part="fantasy.my-team.empty-slot"]:hover,[data-part="fantasy.my-team.bench-empty"]:hover
   fantasy.my-team.empty-label.font-size : [data-part="fantasy.my-team.empty-label"]
   fantasy.my-team.empty-label.line-height : [data-part="fantasy.my-team.empty-label"]
   fantasy.my-team.empty-label.font-weight : [data-part="fantasy.my-team.empty-label"]
@@ -1705,7 +1713,8 @@ body[data-area=betting]{
   fantasy.my-team.picker-stat.font-weight : [data-part="fantasy.my-team.picker-stat"]
   fantasy.my-team.picker-stat-label.font-weight : [data-part="fantasy.my-team.picker-stat-label"]
   fantasy.my-team.picker-stat-label.text : [data-part="fantasy.my-team.picker-stat-label"]
-  fantasy.my-team.slot-active.border : [data-part="fantasy.my-team.empty-slot"][data-active] [data-part="fantasy.my-team.empty-circle"],[data-part="fantasy.my-team.bench-empty"][data-active]
+  fantasy.my-team.slot-active.border : [data-part="fantasy.my-team.empty-slot"][data-active] [data-part="fantasy.my-team.empty-circle"],[data-part="fantasy.my-team.bench-empty"][data-active]  |  [data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]
+  fantasy.my-team.slot-active.outline-width : [data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]
   fantasy.my-team.court-card-hovered.border : [data-part="fantasy.my-team.court-card"]:hover
   fantasy.my-team.card-open-focused.outline : .fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible
   fantasy.my-team.card-open-focused.outline-width : .fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible
@@ -1720,6 +1729,7 @@ body[data-area=betting]{
   fantasy.my-team.card-unknown.text : [data-part="fantasy.my-team.card-unknown"]
   fantasy.my-team.card-unknown.font-size : [data-part="fantasy.my-team.card-unknown"]
   fantasy.my-team.court-card-unavailable.text : [data-part="fantasy.my-team.court-card"][data-unavailable] [data-part="fantasy.my-team.card-name"]
+  fantasy.my-team.card-panel.background : [data-part="fantasy.my-team.card-panel"]
   fantasy.stat-table.buttons-focused.outline : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-offset : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-width : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible

@@ -150,6 +150,35 @@ main:has(.mt-page){margin-top:0}
 [data-part="fantasy.my-team.court-card"][data-unavailable]{border-style:dashed}
 [data-part="fantasy.my-team.court-card"][data-unavailable] [data-part="fantasy.my-team.card-name"]{color:var(--fantasy-my-team-court-card-unavailable-text)}
 [data-part="fantasy.my-team.court-card"][data-unavailable] [data-part="fantasy.my-team.card-remove"]{opacity:1}
+/* the '-' that stands for a CR or a Value without data, and the bench plus's circle, are for large screens */
+[data-part="fantasy.my-team.card-figures"]>[data-missing]{display:none}
+[data-part="fantasy.my-team.bench-empty"] [data-part="fantasy.my-team.empty-circle"]{display:contents}
 /* 360 px phones: three cards and their gaps must still fit inside the court, so the card is as wide as the portrait. */
 @media(max-width:380px){[data-part="fantasy.my-team.court-row"]{gap:var(--fantasy-my-team-court-row-gap-below-380px)}
 [data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-slot"]{width:var(--fantasy-my-team-court-card-width-below-380px)}}
+
+/* Large screens: one size for every card and empty slot, court and bench alike (120 x 172). The portrait is the player card header's on the violet frame; the
+   name strip is centred; the lower panel, on the page colour, has the CR box and the Value chip on a row of their own (the player card header's look), then
+   PIR on the left and the next opponent on the right. MIN is not shown. */
+@media(min-width:960px){[data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-slot"]{width:var(--fantasy-my-team-court-card-width-from-960px)}
+[data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]{flex:none;height:var(--fantasy-my-team-court-card-height-from-960px);min-height:0}
+[data-part="fantasy.my-team.card-strip"]{justify-content:center}
+[data-part="fantasy.my-team.card-panel"]{display:grid;flex:1;grid-template-columns:var(--fantasy-my-team-card-panel-grid-template-columns-from-960px);align-content:space-between;column-gap:var(--fantasy-my-team-card-panel-gap);padding:var(--fantasy-my-team-card-panel-padding-from-960px);background:var(--fantasy-my-team-card-panel-background)}
+[data-part="fantasy.my-team.card-next-row"],[data-part="fantasy.my-team.card-stats"]{display:contents}
+[data-part="fantasy.my-team.card-figures"]{grid-column:1 / -1;grid-row:1;display:grid;grid-template-columns:var(--fantasy-my-team-card-figures-grid-template-columns-from-960px);gap:var(--fantasy-my-team-card-figures-gap)}
+[data-part="fantasy.my-team.card-figures"]>*,[data-part="fantasy.my-team.card-figures"]>[data-missing]{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;height:var(--fantasy-player-card-cr-box-min-height);min-height:0;padding:0;box-sizing:border-box}
+[data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-cr-box"]{border:var(--fantasy-player-card-cr-box-border-width) solid var(--fantasy-player-card-cr-box-border);border-radius:var(--fantasy-player-card-cr-box-radius);color:var(--fantasy-player-card-cr-box-value-text);font-size:var(--fantasy-player-card-cr-box-value-font-size);line-height:var(--fantasy-player-card-cr-box-value-line-height);font-weight:var(--fantasy-player-card-cr-box-value-font-weight)}
+[data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]{background:var(--fantasy-player-card-value-chip-background);border-radius:var(--fantasy-player-card-value-chip-radius);color:var(--fantasy-player-card-value-chip-value-text);font-size:var(--fantasy-player-card-value-chip-value-font-size);line-height:var(--fantasy-player-card-value-chip-value-line-height);font-weight:var(--fantasy-player-card-value-chip-value-font-weight)}
+[data-part="fantasy.my-team.card-stat"]{grid-row:2;grid-column:1}
+[data-part="fantasy.my-team.card-stat"][data-stat="min"]{display:none}
+[data-part="fantasy.my-team.card-stat-label"]{font-size:var(--fantasy-my-team-card-stat-label-font-size-from-960px)}
+[data-part="fantasy.my-team.card-next"]{grid-row:2;grid-column:2;text-align:right;font-size:var(--fantasy-my-team-card-stat-font-size);line-height:var(--fantasy-my-team-card-stat-line-height);font-weight:var(--fantasy-my-team-card-stat-font-weight);color:var(--fantasy-my-team-card-stat-text)}
+[data-part="fantasy.my-team.card-next"]:empty::after{content:"-"}
+/* empty slots: a dashed box of the card's size, a circle with a plus and the position name under it */
+[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-empty"],[data-part="fantasy.my-team.bench-coach"]{flex-direction:column;justify-content:center;align-items:center;gap:var(--fantasy-my-team-empty-slot-gap);padding:0;background:transparent;border:var(--fantasy-my-team-empty-slot-border-width) dashed var(--fantasy-my-team-empty-slot-border);border-radius:var(--fantasy-my-team-empty-slot-radius);color:var(--fantasy-my-team-empty-slot-text)}
+[data-part="fantasy.my-team.bench-empty"] [data-part="fantasy.my-team.empty-circle"]{display:flex}
+[data-part="fantasy.my-team.empty-circle"]{width:var(--fantasy-my-team-empty-circle-width-from-960px);height:var(--fantasy-my-team-empty-circle-height-from-960px)}
+[data-part="fantasy.my-team.empty-label"]{min-height:var(--fantasy-my-team-empty-label-line-height)}
+[data-part="fantasy.my-team.empty-slot"]:hover,[data-part="fantasy.my-team.bench-empty"]:hover{border-color:var(--fantasy-my-team-empty-circle-hovered-border)}
+/* the slot the picker was opened for */
+[data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]{outline:var(--fantasy-my-team-slot-active-outline-width) solid var(--fantasy-my-team-slot-active-border)}}

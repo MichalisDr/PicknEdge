@@ -24,15 +24,24 @@ export function emptySlotHtml(label, attrs) {
   return `<button type="button" ${part('empty-slot')} ${attrs} aria-label="Add a ${esc(label.toLowerCase())}"><span ${part('empty-circle')} aria-hidden="true">+</span><span ${part('empty-label')}>${esc(label.toUpperCase())}</span></button>`;
 }
 
-const stat = (label, value) => `<span ${part('card-stat')}><span ${part('card-stat-label')}>${label}</span>${esc(value)}</span>`;
+/* A figure without data draws '-' (the panel keeps its height). */
+const NONE = '-', shown = value => (value === '' || value === '—' || value == null ? NONE : value);
+const stat = (label, value) => `<span ${part('card-stat')} data-stat="${label.toLowerCase()}"><span ${part('card-stat-label')}>${label}</span>${esc(shown(value))}</span>`;
+
+/* The CR box and the Value chip of the Players name cell (no sparkline). Where one has no data, a '-' of the same size takes its place; it is shown on large
+   screens only, where the two fill a row of their own. */
+const missing = key => (key === 'cr'
+  ? `<span class="fw-cr-box" data-part="fantasy.stat-table.name-cell-cr-box" data-missing>${NONE}</span>`
+  : `<span class="fw-value-chip" data-part="fantasy.stat-table.name-cell-value-chip" data-missing><span>${NONE}</span></span>`);
+const figures = info => (info?.cr != null ? figuresHtml({ ...info, value: null, valueSeries: null }) : missing('cr')) + (info?.value != null ? figuresHtml({ ...info, cr: null, valueSeries: null }) : missing('value'));
 const removeHtml = label => `<button type="button" ${part('card-remove')} data-remove title="Remove from the team" aria-label="${label}"><span aria-hidden="true">×</span></button>`;
 
 const unavailableCardHtml = attrs => `<div ${part('court-card')} ${attrs} data-unavailable>
     <span ${part('card-frame')}><span ${part('card-unknown')} aria-hidden="true">?</span></span>
     <span ${part('card-strip')}><span ${part('card-name')}>Unavailable</span></span>
     <span ${part('card-panel')}>
-      <span ${part('card-next-row')}><span ${part('card-next')}>No data</span><span ${part('card-figures')}></span></span>
-      <span ${part('card-stats')}>${stat('PIR', '—')}${stat('MIN', '—')}</span>
+      <span ${part('card-next-row')}><span ${part('card-next')}>No data</span><span ${part('card-figures')}>${figures(null)}</span></span>
+      <span ${part('card-stats')}>${stat('PIR', '')}${stat('MIN', '')}</span>
     </span>
     ${removeHtml('Remove the unavailable player from the team')}
   </div>`;
@@ -49,7 +58,7 @@ export function courtCardHtml(player, attrs) {
     <span ${part('card-frame')}><span data-part="fantasy.player-card.header-portrait-fade" style="${teamColour(player.teamCode)}"></span>${pictureHtml(player, 'card-logo')}</span>
     <span ${part('card-strip')}>${['G', 'F', 'C'].includes(player.pos) ? `<span data-part="fantasy.stat-table.name-cell-position-badge" title="Position">${player.pos}</span>` : ''}<span ${part('card-name')} title="${esc(player.fullName)}">${esc(player.name)}</span></span>
     <span ${part('card-panel')}>
-      <span ${part('card-next-row')}><span ${part('card-next')}>${esc(next)}</span><span ${part('card-figures')}>${figuresHtml(player.info && { ...player.info, valueSeries: null })}</span></span>
+      <span ${part('card-next-row')}><span ${part('card-next')}>${esc(next)}</span><span ${part('card-figures')}>${figures(player.info)}</span></span>
       <span ${part('card-stats')}>${stat('PIR', player.pir)}${stat('MIN', player.min)}</span>
     </span>
     <button type="button" ${part('card-open')} data-open-player title="${esc(player.fullName)}" aria-label="Open the player card of ${esc(player.fullName)}"></button>
@@ -76,8 +85,9 @@ export function courtHtml(team, playerOf) {
 export const benchLabel = index => (index === SIXTH_MAN ? '6TH MAN' : index === COACH ? 'COACH' : 'BENCH');
 const benchName = index => (index === SIXTH_MAN ? '6th man' : 'bench player');
 
-/** An empty bench slot: a dashed box of the card's size with a plus. */
-const benchEmptyHtml = (index, attrs) => `<button type="button" ${part('bench-empty')} ${attrs} aria-label="Add a ${benchName(index)}"><span aria-hidden="true">+</span></button>`;
+/** An empty bench slot: a dashed box of the card's size with a plus; on large screens the plus is in the empty slot's circle, with a line for the position
+    name under it (the bench positions come with the roster rules). */
+const benchEmptyHtml = (index, attrs) => `<button type="button" ${part('bench-empty')} ${attrs} aria-label="Add a ${benchName(index)}"><span ${part('empty-circle')} aria-hidden="true">+</span><span ${part('empty-label')}></span></button>`;
 
 /** The coach slot. There is no coach data yet, so it is only an empty state and not a button; a coach's portrait or team logo will be drawn here. */
 const coachHtml = attrs => `<div ${part('bench-coach')} ${attrs}><span ${part('bench-note')}>No data yet</span></div>`;

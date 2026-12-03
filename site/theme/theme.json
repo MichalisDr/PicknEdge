@@ -1323,11 +1323,14 @@
     },
     "card-stat-label": {
      "font-weight": "500",
-     "text": "{semantic.muted}"
+     "text": "{semantic.muted}",
+     "font-size-from-960px": "11px"
     },
     "empty-slot": {
      "text": "{semantic.muted}",
-     "radius": "8px"
+     "radius": "8px",
+     "border": "{semantic.border-control}",
+     "border-width": "1px"
     },
     "empty-circle": {
      "background": "{semantic.field}",
@@ -1403,7 +1406,8 @@
      "text": "{semantic.muted}"
     },
     "slot-active": {
-     "border": "{semantic.accent-fantasy}"
+     "border": "{semantic.accent-fantasy}",
+     "outline-width": "2px"
     },
     "court-card-hovered": {
      "border": "{semantic.accent-fantasy}"
@@ -1430,6 +1434,9 @@
     },
     "court-card-unavailable": {
      "text": "{semantic.muted}"
+    },
+    "card-panel": {
+     "background": "{semantic.bg}"
     }
    },
    "stat-table": {

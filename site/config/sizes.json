@@ -838,7 +838,9 @@
     "court-card": {
      "width": "calc(var(--fantasy-player-card-header-portrait-width) + 2 * var(--fantasy-my-team-card-strip-padding-x) + 2 * var(--fantasy-my-team-court-card-border-width))",
      "width-below-560px": "calc(var(--fantasy-player-card-header-portrait-width) + 2 * var(--fantasy-my-team-card-panel-padding-x) + 2 * var(--fantasy-my-team-court-card-border-width))",
-     "width-below-380px": "calc(var(--fantasy-player-card-header-portrait-width) + 2 * var(--fantasy-my-team-court-card-border-width))"
+     "width-below-380px": "calc(var(--fantasy-player-card-header-portrait-width) + 2 * var(--fantasy-my-team-court-card-border-width))",
+     "width-from-960px": "120px",
+     "height-from-960px": "172px"
     },
     "card-strip": {
      "gap": "4px",
@@ -848,14 +850,17 @@
     "card-panel": {
      "gap": "4px",
      "padding-y": "8px",
-     "padding-x": "4px"
+     "padding-x": "4px",
+     "padding-from-960px": "8px",
+     "grid-template-columns-from-960px": "1fr auto"
     },
     "card-next-row": {
      "gap": "4px",
      "min-height": "48px"
     },
     "card-figures": {
-     "gap": "4px"
+     "gap": "4px",
+     "grid-template-columns-from-960px": "1fr 1fr"
     },
     "card-stats": {
      "gap": "4px"
@@ -869,7 +874,9 @@
     },
     "empty-circle": {
      "width": "64px",
-     "height": "64px"
+     "height": "64px",
+     "width-from-960px": "40px",
+     "height-from-960px": "40px"
     },
     "bench": {
      "margin": "16px auto 0"
