@@ -773,12 +773,6 @@
      "width": "48px",
      "height": "48px"
     },
-    "credits-meter": {
-     "gap": "4px"
-    },
-    "credits-bar": {
-     "height": "8px"
-    },
     "card-identity": {
      "gap": "8px 16px",
      "padding": "16px 0"
@@ -797,17 +791,8 @@
      "height": "32px",
      "padding": "0 8px"
     },
-    "cap-meter": {
-     "gap": "8px 16px",
-     "bar-min-width": "160px"
-    },
-    "cap-figures": {
-     "gap": "8px"
-    },
     "cap-input": {
-     "width": "72px",
-     "height": "32px",
-     "padding": "0 8px"
+     "width": "5ch"
     },
     "court-area": {
      "margin": "16px auto 0"
@@ -939,6 +924,35 @@
     "picker-filled-icon": {
      "width": "10px",
      "height": "10px"
+    },
+    "credits": {
+     "gap": "4px"
+    },
+    "team-slot-confirm": {
+     "gap": "8px"
+    },
+    "delete-button": {
+     "height": "32px",
+     "padding": "0 12px"
+    },
+    "cancel-delete": {
+     "height": "32px",
+     "padding": "0 12px"
+    },
+    "create-slot": {
+     "gap": "4px",
+     "padding": "16px"
+    },
+    "card-footer": {
+     "gap": "8px",
+     "padding": "12px 0 var(--fantasy-player-card-window-padding)",
+     "bottom": "calc(-1 * var(--fantasy-player-card-window-padding))",
+     "margin-bottom": "calc(-1 * var(--fantasy-player-card-window-padding))"
+    },
+    "footer-button": {
+     "min-width": "96px",
+     "height": "36px",
+     "padding": "0 16px"
     }
    },
    "stat-table": {

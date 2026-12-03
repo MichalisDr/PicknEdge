@@ -1208,15 +1208,10 @@
     "team-slot-hovered": {
      "border": "{semantic.accent-fantasy}"
     },
-    "team-slot-name": {
+    "team-slot-open": {
      "font-size": "16px",
      "line-height": "24px",
      "font-weight": "600"
-    },
-    "team-slot-formation": {
-     "font-size": "12px",
-     "line-height": "16px",
-     "text": "{semantic.muted}"
     },
     "slot-portrait": {
      "background": "{semantic.field}",
@@ -1227,24 +1222,11 @@
     "slot-portrait-filled": {
      "background": "{semantic.chip}"
     },
-    "credits-text": {
+    "credits-left": {
      "font-size": "14px",
-     "line-height": "20px",
+     "line-height": "16px",
      "font-weight": "600",
      "text": "{semantic.text}"
-    },
-    "credits-text-over": {
-     "text": "{semantic.eval-bad-text}"
-    },
-    "credits-bar": {
-     "background": "{semantic.chip}",
-     "radius": "4px"
-    },
-    "credits-fill": {
-     "background": "{semantic.positive}"
-    },
-    "credits-fill-over": {
-     "background": "{semantic.eval-bad-text}"
     },
     "team-slot-count": {
      "font-size": "12px",
@@ -1267,17 +1249,6 @@
      "text": "{semantic.text}",
      "font-size": "14px",
      "line-height": "20px"
-    },
-    "cap-label": {
-     "font-size": "12px",
-     "line-height": "16px",
-     "font-weight": "600",
-     "text": "{semantic.muted}"
-    },
-    "cap-status": {
-     "font-size": "12px",
-     "line-height": "16px",
-     "text": "{semantic.muted}"
     },
     "court": {
      "background": "{semantic.bg}",
@@ -1419,6 +1390,66 @@
      "radius": "4px",
      "font-size": "10px",
      "font-weight": "700"
+    },
+    "team-count": {
+     "font-size": "14px",
+     "line-height": "20px",
+     "text": "{semantic.muted}"
+    },
+    "delete-button": {
+     "background": "{semantic.eval-bad-text}",
+     "text": "{semantic.white}",
+     "radius": "8px",
+     "font-size": "14px",
+     "font-weight": "600"
+    },
+    "cancel-delete": {
+     "background": "transparent",
+     "border": "{semantic.border-control}",
+     "border-width": "1px",
+     "text": "{semantic.text}",
+     "radius": "8px",
+     "font-size": "14px",
+     "font-weight": "600"
+    },
+    "create-slot": {
+     "border": "{semantic.border-control}",
+     "border-width": "1px",
+     "radius": "8px",
+     "text": "{semantic.muted}",
+     "font-size": "14px",
+     "line-height": "20px",
+     "font-weight": "600"
+    },
+    "create-slot-hovered": {
+     "border": "{semantic.accent-fantasy}",
+     "text": "{semantic.text}"
+    },
+    "create-icon": {
+     "font-size": "24px",
+     "line-height": "24px"
+    },
+    "card-footer": {
+     "background": "{semantic.surface-dialog}",
+     "border": "{semantic.line}",
+     "border-width": "1px"
+    },
+    "footer-button": {
+     "background": "transparent",
+     "border": "{semantic.border-control}",
+     "border-width": "1px",
+     "radius": "8px",
+     "text": "{semantic.text}",
+     "font-size": "14px",
+     "font-weight": "600"
+    },
+    "footer-button-main": {
+     "background": "{semantic.accent-fantasy}",
+     "border": "{semantic.accent-fantasy}",
+     "text": "{semantic.white}"
+    },
+    "footer-button-hovered": {
+     "border": "{semantic.accent-fantasy}"
     }
    },
    "stat-table": {

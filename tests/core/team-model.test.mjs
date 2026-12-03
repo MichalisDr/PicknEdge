@@ -147,10 +147,37 @@ test('clearing the players keeps the name, formation and cap, and undo brings th
   assert.equal(M.clearPlayers(cleared.team), cleared.team, 'nothing to clear is not a change');
 });
 
-test('cleaning keeps exactly two teams', () => {
-  assert.deepEqual(M.cleanTeams([{ name: 'A' }]).map(t => t.name), ['A', 'Team 2']);
+test('cleaning keeps the teams that were saved, at most two (a deleted team stays deleted)', () => {
+  assert.deepEqual(M.cleanTeams([{ name: 'A' }]).map(t => t.name), ['A']);
+  assert.deepEqual(M.cleanTeams([]), []);
   assert.deepEqual(M.cleanTeams([{ name: 'A' }, { name: 'B' }, { name: 'C' }]).map(t => t.name), ['A', 'B']);
+  assert.deepEqual(M.cleanTeams([null, { name: 'B' }]).map(t => t.name), ['Team 1', 'B'], 'a broken team takes the default in its place');
   assert.deepEqual(M.cleanTeams('nonsense'), M.defaultTeams());
+});
+
+test('a new team is "Team N", the lowest number no team has', () => {
+  assert.equal(M.nextTeamName([]), 'Team 1');
+  assert.equal(M.nextTeamName([{ name: 'Team 1' }]), 'Team 2');
+  assert.equal(M.nextTeamName([{ name: 'Team 2' }]), 'Team 1');
+  assert.equal(M.nextTeamName([{ name: 'Team 1' }, { name: 'Mine' }]), 'Team 2');
+});
+
+test('remaining credits: the cap minus what is used, below 0 when over; the coach is not counted', () => {
+  const team = { ...M.emptyTeam('T', '2-2-1', '20'), starters: ['a', 'b', null, null, null], bench: [null, null, null, null, null, 'coach'] };
+  const crOf = id => ({ a: 12.4, b: 5.3, coach: 40 })[id] ?? null;
+  assert.equal(M.remainingCredits(team, crOf), 2.3);
+  assert.equal(M.remainingCredits({ ...team, capText: '15' }, crOf), -2.7);
+  assert.equal(M.remainingCredits(M.emptyTeam('E', '2-2-1', '20'), crOf), 20);
+});
+
+test('team value: sum of PIR over sum of credits of the players that have a value; the others and the coach are left out', () => {
+  const team = { ...M.emptyTeam('T'), starters: ['a', 'b', 'c', null, null], bench: ['d', null, null, null, null, 'coach'] };
+  const data = { a: { v: 1.2, pir: 18, cr: 15 }, b: { v: 0.8, pir: 6, cr: 7.5 }, c: { v: null, pir: 30, cr: 2 }, d: { v: 1, pir: 0, cr: 1.5 }, coach: { v: 9, pir: 99, cr: 1 } };
+  const lookups = { valueOf: id => data[id]?.v ?? null, pirOf: id => data[id]?.pir ?? null, crOf: id => data[id]?.cr ?? null };
+  assert.equal(M.teamValue(team, lookups), (18 + 6 + 0) / (15 + 7.5 + 1.5));
+  assert.equal(M.teamValue({ ...team, starters: [null, null, 'c', null, null], bench: Array(6).fill(null) }, lookups), null);
+  assert.equal(M.teamValue(M.emptyTeam('E'), lookups), null);
+  assert.equal(M.playerCount(team), 4);
 });
 
 test('take a player out of the team wherever they are (the picker\'s FILLED chip)', () => {

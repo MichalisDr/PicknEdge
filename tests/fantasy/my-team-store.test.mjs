@@ -31,7 +31,15 @@ test('corrupt JSON, another version or the wrong shape fall back to the defaults
 
 test('a partly broken save keeps what is valid', () => {
   const loaded = load(memory({ [KEY]: JSON.stringify({ version: VERSION, teams: [{ name: 'A', formation: 'bad' }] }) }));
-  assert.deepEqual(loaded.map(t => [t.name, t.formation]), [['A', '2-1-2'], ['Team 2', '2-2-1']]);
+  assert.deepEqual(loaded.map(t => [t.name, t.formation]), [['A', '2-1-2']]);
+});
+
+test('a deleted team stays deleted: one team, or none, is loaded as it was saved', () => {
+  const storage = memory(), [a] = defaultTeams();
+  save([a], storage);
+  assert.deepEqual(load(storage), [a]);
+  save([], storage);
+  assert.deepEqual(load(storage), []);
 });
 
 test('storage that throws, or is missing, does not break anything', () => {

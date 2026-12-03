@@ -131,6 +131,34 @@ export function credits(team, crOf) {
   return { used, cap, left: cap === null ? null : Math.max(0, diff), over: Math.max(0, -diff), isOver: diff < 0, missing: values.length - known.length };
 }
 
+/** What is left of the cap: the cap minus the credits used (below 0 when the team is over it), or null without a cap. */
+export function remainingCredits(team, crOf) {
+  const c = credits(team, crOf);
+  return c.cap === null ? null : round2(c.cap - c.used);
+}
+
+/**
+ * The team's Value: the sum of PIR over the sum of credits of the players that have a value (the others are left out of both sums; the coach is not
+ * counted). valueOf(id), pirOf(id), crOf(id) -> number | null. null when no player has one.
+ */
+export function teamValue(team, { valueOf, pirOf, crOf }) {
+  const ids = [...team.starters, ...team.bench.slice(0, COACH)].filter(Boolean)
+    .filter(id => Number.isFinite(valueOf(id)) && Number.isFinite(pirOf(id)) && Number.isFinite(crOf(id)));
+  const pir = ids.reduce((a, id) => a + pirOf(id), 0), cr = ids.reduce((a, id) => a + crOf(id), 0);
+  return ids.length && cr > 0 ? pir / cr : null;
+}
+
+/** The players of a team: starters, 6th man and bench (not the coach). */
+export const playerCount = team => [...team.starters, ...team.bench.slice(0, COACH)].filter(Boolean).length;
+
+/** The name of a new team: "Team N", the lowest N no other team has. */
+export function nextTeamName(teams) {
+  const names = new Set(teams.map(t => t.name));
+  let n = 1;
+  while (names.has(`Team ${n}`)) n += 1;
+  return `Team ${n}`;
+}
+
 /* Undo: an entry is { team, history }, the history holding the teams before the last UNDO_LIMIT changes, oldest first. */
 export const startHistory = team => ({ team, history: [] });
 export const change = (entry, team) => (team === entry.team ? entry : { team, history: [...entry.history, entry.team].slice(-UNDO_LIMIT) });
@@ -154,5 +182,8 @@ export function cleanTeam(raw, fallback) {
   };
 }
 
-/** Always MAX_TEAMS valid teams: extra ones are dropped, missing ones come from the defaults. */
-export const cleanTeams = raw => defaultTeams().map((fallback, i) => cleanTeam(Array.isArray(raw) ? raw[i] : null, fallback));
+/** The teams that were read, each made valid, at most MAX_TEAMS (a team can be deleted, so there may be fewer, or none). What is not a list gives the
+    default teams. */
+export const cleanTeams = raw => (Array.isArray(raw)
+  ? raw.slice(0, MAX_TEAMS).map((team, i) => cleanTeam(team, defaultTeams()[i] ?? emptyTeam(`Team ${i + 1}`)))
+  : defaultTeams());

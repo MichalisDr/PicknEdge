@@ -1,11 +1,13 @@
 /* The team card of My Team, as a dialog: the same dialog, header, chips and icon buttons as the player and team cards (their classes and data-parts),
-   plus the name editor and the credits meter. It is drawn once and then updated in place, so a click that follows an edit of the name or the cap is
-   never lost to a redraw. The state is the page's: get() returns the undo entry { team, history } of this team, set(entry) keeps and saves it. */
+   plus the name editor. The header reads: the name and its pencil, what is left of the credits, a slash and the CR cap (the player card's CR box, whose
+   number is the cap's field), the team's Value chip (the player card's), and Close. The card edits a working copy of the team, with its own Undo: Save
+   hands it to the page, which keeps it; Cancel, Close, Esc and a click outside leave the saved team as it was. It is drawn once and then updated in
+   place, so a click that follows an edit of the name or the cap is never lost to a redraw. */
 import { esc } from '../../core/html.js';
 import { icon } from '../../core/icons.js';
 import { courtHtml, benchHtml } from './court-view.js';
 import { mountPicker, slotRequest } from './picker.js';
-import { FORMATIONS, change, undo, clearPlayers, credits, idsOf, removePlayer, setCap, setFormation, setName, setPlayer } from '../../core/team-model.js';
+import { FORMATIONS, change, undo, clearPlayers, idsOf, remainingCredits, removePlayer, setCap, setFormation, setName, setPlayer, startHistory, teamValue } from '../../core/team-model.js';
 
 /** Icons to load (core/icons.js loadIcons) before the card is opened. */
 export const CARD_ICONS = ['pencil', 'check', 'undo', 'reset', 'search', 'funnel'];   // search and funnel: the picker's toolbar (the Players toolbar's)
@@ -22,7 +24,8 @@ export function cardHtml() {
     <div ${part('card-identity')}>
       <div ${part('name-editor')} data-name-view><h2></h2>${nameButton('type="button" data-rename', 'pencil', 'Rename the team')}</div>
       <form ${part('name-editor')} data-name-form hidden><input ${part('name-input')} data-name-input aria-label="Team name" autocomplete="off">${nameButton('type="submit"', 'check', 'Save the name')}</form>
-      <span data-part="${CARD}cr-box"><span data-part="${CARD}cr-box-label">CR</span><span data-part="${CARD}cr-box-value" data-used></span></span>
+      <span ${part('credits')}><span ${part('credits-left')} data-left></span><span ${part('credits-left')} aria-hidden="true">/</span><label class="fw-cr-box" data-part="${CARD}cr-box"><span data-part="${CARD}cr-box-label">CR</span><span data-part="${CARD}cr-box-value"><input ${part('cap-input')} data-cap inputmode="decimal" aria-label="Credit cap" autocomplete="off"></span></label></span>
+      <span class="fw-value-chip" data-part="${CARD}value-chip"><span data-part="${CARD}value-chip-label">Value</span><span data-part="${CARD}value-chip-value" data-value></span></span>
     </div>
     <div data-part="${CARD}header-actions"><span data-close-slot></span></div>
   </header>
@@ -30,31 +33,23 @@ export function cardHtml() {
     <div role="group" aria-label="Formation" data-part="${CARD}window-buttons">${FORMATIONS.map(f => `<button type="button" data-formation="${f}">${f}</button>`).join('')}</div>
     <div role="group" aria-label="Team actions" data-part="${CARD}view-buttons">${toolButton('undo', 'undo', 'Undo')}${toolButton('reset', 'reset', 'Reset')}</div>
   </div>
-  <div ${part('cap-meter')} data-meter>
-    <span ${part('cap-label')}>CREDITS</span>
-    <span ${part('cap-figures')}><span data-used></span><span aria-hidden="true">/</span><input ${part('cap-input')} data-cap inputmode="decimal" aria-label="Credit cap" autocomplete="off"></span>
-    <span ${part('credits-bar')} aria-hidden="true"><span ${part('credits-fill')} data-fill></span></span>
-    <span ${part('cap-status')} data-status role="status"></span>
-  </div>
-  <div ${part('card-body')} data-card-body><div ${part('card-main')} data-body></div></div>`;
+  <div ${part('card-body')} data-card-body><div ${part('card-main')} data-body></div></div>
+  <footer ${part('card-footer')}><button type="button" ${part('footer-button')} data-cancel>Cancel</button><button type="button" ${part('footer-button')} data-main data-save>Save</button></footer>`;
 }
 
-/** The values the card shows for a team: credits used, the bar and what is left or over. */
-export function meterValues(team, crOf) {
-  const c = credits(team, crOf);
-  return {
-    used: c.used.toFixed(1),
-    over: c.isOver,
-    percent: c.cap === null ? 0 : Math.min(100, (c.used / c.cap) * 100),
-    status: (c.isOver ? `${c.over.toFixed(1)} over the cap` : `${(c.left ?? 0).toFixed(1)} left`) + (c.missing ? ` · ${c.missing} without CR` : ''),   // they count as 0
-  };
+/** The figures of the header: what is left of the cap (one decimal, below 0 when over it) and the team's Value (formatted by format(v)), '-' without
+    them. lookups: { crOf, valueOf, pirOf }. */
+export function headerValues(team, lookups, format = v => v.toFixed(2)) {
+  const left = remainingCredits(team, lookups.crOf), value = teamValue(team, lookups);
+  return { left: left === null ? '-' : left.toFixed(1), value: value === null ? '-' : format(value) };
 }
 
 let dialog = null;
 
-/** Open the card. state: { get, set, crOf, playerOf, pool, roster } (playerOf: the court card's data, court-view.js; pool: the players of the picker, roster: its teams;
-    openPlayer(id, trigger): the existing player card, on top of this one); onClose runs after the person closes it (not when the route changes under it). */
-export function open({ get, set, crOf, playerOf, pool, roster, openPlayer }, onClose) {
+/** Open the card on a working copy of team. renaming: start with the name in its editor. lookups: { crOf, valueOf, pirOf, format } (format: the Value's
+    format); playerOf: the court card's data (court-view.js); pool: the players of the picker, roster: its teams; openPlayer(id, trigger): the existing
+    player card, on top of this one; onSave(team) keeps the copy. onClose runs after the card is closed by the person (not when the route changes under it). */
+export function open({ team: saved, renaming = false, lookups, playerOf, pool, roster, openPlayer, onSave }, onClose) {
   close();
   const previous = document.activeElement;
   dialog = document.createElement('dialog');
@@ -65,6 +60,8 @@ export function open({ get, set, crOf, playerOf, pool, roster, openPlayer }, onC
   root.querySelector('[data-close-slot]').replaceWith(closeButton);
   const $ = s => root.querySelector(s);
   const view = $('[data-name-view]'), form = $('[data-name-form]'), nameInput = $('[data-name-input]'), capInput = $('[data-cap]');
+  let entry = startHistory(saved);   // the working copy and its Undo
+  const get = () => entry, set = next => { entry = next; };
 
   const posOf = id => playerOf(id)?.pos;   // a player's position, for the formation change
   let drawn = '';   // what the court and the bench show now
@@ -132,19 +129,17 @@ export function open({ get, set, crOf, playerOf, pool, roster, openPlayer }, onC
   }
 
   function update() {
-    const { team, history } = get(), m = meterValues(team, crOf);
+    const { team, history } = get(), figures = headerValues(team, lookups, lookups.format);
     dialog.setAttribute('aria-label', team.name);
     const title = view.querySelector('h2');
     title.textContent = title.title = team.name;
-    root.querySelectorAll('[data-used]').forEach(el => { el.textContent = m.used; });
+    $('[data-left]').textContent = figures.left;
+    $('[data-value]').textContent = figures.value;
     root.querySelectorAll('[data-formation]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.formation === team.formation)));
     /* aria-disabled, not disabled: the button keeps the keyboard focus when there is nothing left to do. */
     $('[data-action="undo"]').setAttribute('aria-disabled', String(!history.length));
     $('[data-action="reset"]').setAttribute('aria-disabled', String(!idsOf(team).length));
     capInput.value = team.capText;
-    $('[data-meter]').dataset.over = m.over;
-    $('[data-fill]').style.width = m.percent + '%';
-    $('[data-status]').textContent = m.status;
     drawBody(team);
   }
   const apply = next => { if (next !== get()) set(next); update(); };
@@ -176,7 +171,9 @@ export function open({ get, set, crOf, playerOf, pool, roster, openPlayer }, onC
     } else openPlayer(get().team[area][Number(index)], button);
   };
 
-  const done = () => { close(); previous?.focus?.(); onClose?.(); };
+  const done = () => { close(); previous?.focus?.(); onClose?.(); };   // the working copy is dropped
+  $('[data-cancel]').onclick = done;
+  $('[data-save]').onclick = () => { onSave(get().team); done(); };
   /* Esc closes the picker first, then the card. Handled on the key, so the dialog never gets its cancel while the picker is open. */
   dialog.onkeydown = e => { if (e.key === 'Escape' && picker) { e.preventDefault(); closePicker(true); } };
   closeButton.onclick = done;
@@ -185,7 +182,8 @@ export function open({ get, set, crOf, playerOf, pool, roster, openPlayer }, onC
   update();
   document.body.append(dialog);
   dialog.showModal();
-  closeButton.focus();   // as on the player card, where Close is the first control; otherwise the dialog would start on the pencil
+  if (renaming) $('[data-rename]').click();   // the gallery's pencil: the name is already in its editor
+  else closeButton.focus();   // as on the player card, where Close is the first control; otherwise the dialog would start on the pencil
 }
 
 export function close() { if (dialog) { dialog.close(); dialog.remove(); dialog = null; } }

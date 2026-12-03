@@ -600,26 +600,18 @@ body{
 --fantasy-my-team-team-slot-border-width:1px;
 --fantasy-my-team-team-slot-radius:8px;
 --fantasy-my-team-team-slot-hovered-border:var(--color-accent-fantasy);
---fantasy-my-team-team-slot-name-font-size:16px;
---fantasy-my-team-team-slot-name-line-height:24px;
---fantasy-my-team-team-slot-name-font-weight:600;
---fantasy-my-team-team-slot-formation-font-size:12px;
---fantasy-my-team-team-slot-formation-line-height:16px;
---fantasy-my-team-team-slot-formation-text:var(--color-muted);
+--fantasy-my-team-team-slot-open-font-size:16px;
+--fantasy-my-team-team-slot-open-line-height:24px;
+--fantasy-my-team-team-slot-open-font-weight:600;
 --fantasy-my-team-slot-portrait-background:var(--color-field);
 --fantasy-my-team-slot-portrait-border:var(--color-border-control);
 --fantasy-my-team-slot-portrait-border-width:1px;
 --fantasy-my-team-slot-portrait-radius:50%;
 --fantasy-my-team-slot-portrait-filled-background:var(--color-chip);
---fantasy-my-team-credits-text-font-size:14px;
---fantasy-my-team-credits-text-line-height:20px;
---fantasy-my-team-credits-text-font-weight:600;
---fantasy-my-team-credits-text-text:var(--color-text);
---fantasy-my-team-credits-text-over-text:var(--color-eval-bad-text);
---fantasy-my-team-credits-bar-background:var(--color-chip);
---fantasy-my-team-credits-bar-radius:4px;
---fantasy-my-team-credits-fill-background:var(--color-positive);
---fantasy-my-team-credits-fill-over-background:var(--color-eval-bad-text);
+--fantasy-my-team-credits-left-font-size:14px;
+--fantasy-my-team-credits-left-line-height:16px;
+--fantasy-my-team-credits-left-font-weight:600;
+--fantasy-my-team-credits-left-text:var(--color-text);
 --fantasy-my-team-team-slot-count-font-size:12px;
 --fantasy-my-team-team-slot-count-line-height:16px;
 --fantasy-my-team-team-slot-count-text:var(--color-muted);
@@ -634,13 +626,6 @@ body{
 --fantasy-my-team-name-input-text:var(--color-text);
 --fantasy-my-team-name-input-font-size:14px;
 --fantasy-my-team-name-input-line-height:20px;
---fantasy-my-team-cap-label-font-size:12px;
---fantasy-my-team-cap-label-line-height:16px;
---fantasy-my-team-cap-label-font-weight:600;
---fantasy-my-team-cap-label-text:var(--color-muted);
---fantasy-my-team-cap-status-font-size:12px;
---fantasy-my-team-cap-status-line-height:16px;
---fantasy-my-team-cap-status-text:var(--color-muted);
 --fantasy-my-team-court-background:var(--color-bg);
 --fantasy-my-team-court-radius:8px;
 --fantasy-my-team-court-lines-line:var(--color-border-control);
@@ -722,6 +707,46 @@ body{
 --fantasy-my-team-picker-filled-radius:4px;
 --fantasy-my-team-picker-filled-font-size:10px;
 --fantasy-my-team-picker-filled-font-weight:700;
+--fantasy-my-team-team-count-font-size:14px;
+--fantasy-my-team-team-count-line-height:20px;
+--fantasy-my-team-team-count-text:var(--color-muted);
+--fantasy-my-team-delete-button-background:var(--color-eval-bad-text);
+--fantasy-my-team-delete-button-text:var(--color-white);
+--fantasy-my-team-delete-button-radius:8px;
+--fantasy-my-team-delete-button-font-size:14px;
+--fantasy-my-team-delete-button-font-weight:600;
+--fantasy-my-team-cancel-delete-background:transparent;
+--fantasy-my-team-cancel-delete-border:var(--color-border-control);
+--fantasy-my-team-cancel-delete-border-width:1px;
+--fantasy-my-team-cancel-delete-text:var(--color-text);
+--fantasy-my-team-cancel-delete-radius:8px;
+--fantasy-my-team-cancel-delete-font-size:14px;
+--fantasy-my-team-cancel-delete-font-weight:600;
+--fantasy-my-team-create-slot-border:var(--color-border-control);
+--fantasy-my-team-create-slot-border-width:1px;
+--fantasy-my-team-create-slot-radius:8px;
+--fantasy-my-team-create-slot-text:var(--color-muted);
+--fantasy-my-team-create-slot-font-size:14px;
+--fantasy-my-team-create-slot-line-height:20px;
+--fantasy-my-team-create-slot-font-weight:600;
+--fantasy-my-team-create-slot-hovered-border:var(--color-accent-fantasy);
+--fantasy-my-team-create-slot-hovered-text:var(--color-text);
+--fantasy-my-team-create-icon-font-size:24px;
+--fantasy-my-team-create-icon-line-height:24px;
+--fantasy-my-team-card-footer-background:var(--color-surface-dialog);
+--fantasy-my-team-card-footer-border:var(--color-line);
+--fantasy-my-team-card-footer-border-width:1px;
+--fantasy-my-team-footer-button-background:transparent;
+--fantasy-my-team-footer-button-border:var(--color-border-control);
+--fantasy-my-team-footer-button-border-width:1px;
+--fantasy-my-team-footer-button-radius:8px;
+--fantasy-my-team-footer-button-text:var(--color-text);
+--fantasy-my-team-footer-button-font-size:14px;
+--fantasy-my-team-footer-button-font-weight:600;
+--fantasy-my-team-footer-button-main-background:var(--color-accent-fantasy);
+--fantasy-my-team-footer-button-main-border:var(--color-accent-fantasy);
+--fantasy-my-team-footer-button-main-text:var(--color-white);
+--fantasy-my-team-footer-button-hovered-border:var(--color-accent-fantasy);
 --fantasy-stat-table-buttons-focused-outline:var(--color-accent-fantasy);
 --fantasy-stat-table-buttons-focused-outline-offset:2px;
 --fantasy-stat-table-buttons-focused-outline-width:2px;
@@ -1582,49 +1607,34 @@ body[data-area=betting]{
   fantasy.my-team.team-slot.text : [data-part="fantasy.my-team.team-slot"]
   fantasy.my-team.team-slot.border : [data-part="fantasy.my-team.team-slot"]
   fantasy.my-team.team-slot.border-width : [data-part="fantasy.my-team.team-slot"]
-  fantasy.my-team.team-slot.radius : [data-part="fantasy.my-team.team-slot"]
+  fantasy.my-team.team-slot.radius : [data-part="fantasy.my-team.team-slot"]  |  [data-part="fantasy.my-team.team-slot-open"]::after
   fantasy.my-team.team-slot-hovered.border : [data-part="fantasy.my-team.team-slot"]:hover
-  fantasy.my-team.team-slot-name.font-size : [data-part="fantasy.my-team.team-slot-name"]
-  fantasy.my-team.team-slot-name.line-height : [data-part="fantasy.my-team.team-slot-name"]
-  fantasy.my-team.team-slot-name.font-weight : [data-part="fantasy.my-team.team-slot-name"]
-  fantasy.my-team.team-slot-formation.font-size : [data-part="fantasy.my-team.team-slot-formation"]
-  fantasy.my-team.team-slot-formation.line-height : [data-part="fantasy.my-team.team-slot-formation"]
-  fantasy.my-team.team-slot-formation.text : [data-part="fantasy.my-team.team-slot-formation"]
+  fantasy.my-team.team-slot-open.font-size : [data-part="fantasy.my-team.team-slot-open"]
+  fantasy.my-team.team-slot-open.line-height : [data-part="fantasy.my-team.team-slot-open"]
+  fantasy.my-team.team-slot-open.font-weight : [data-part="fantasy.my-team.team-slot-open"]
   fantasy.my-team.slot-portrait.background : [data-part="fantasy.my-team.slot-portrait"]
   fantasy.my-team.slot-portrait.border : [data-part="fantasy.my-team.slot-portrait"]
   fantasy.my-team.slot-portrait.border-width : [data-part="fantasy.my-team.slot-portrait"]
   fantasy.my-team.slot-portrait.radius : [data-part="fantasy.my-team.slot-portrait"]
   fantasy.my-team.slot-portrait-filled.background : [data-part="fantasy.my-team.slot-portrait"][data-filled]
-  fantasy.my-team.credits-text.font-size : [data-part="fantasy.my-team.credits-text"]  |  [data-part="fantasy.my-team.cap-figures"]
-  fantasy.my-team.credits-text.line-height : [data-part="fantasy.my-team.credits-text"]
-  fantasy.my-team.credits-text.font-weight : [data-part="fantasy.my-team.credits-text"]  |  [data-part="fantasy.my-team.cap-figures"]
-  fantasy.my-team.credits-text.text : [data-part="fantasy.my-team.credits-text"]
-  fantasy.my-team.credits-text-over.text : [data-part="fantasy.my-team.credits-meter"][data-over=true] [data-part="fantasy.my-team.credits-text"]  |  [data-part="fantasy.my-team.cap-meter"][data-over=true] :is([data-part="fantasy.my-team.cap-status"],[data-part="fantasy.my-team.cap-figures"])
-  fantasy.my-team.credits-bar.background : [data-part="fantasy.my-team.credits-bar"]
-  fantasy.my-team.credits-bar.radius : [data-part="fantasy.my-team.credits-bar"]
-  fantasy.my-team.credits-fill.background : [data-part="fantasy.my-team.credits-fill"]
-  fantasy.my-team.credits-fill-over.background : [data-part="fantasy.my-team.credits-meter"][data-over=true] [data-part="fantasy.my-team.credits-fill"]  |  [data-part="fantasy.my-team.cap-meter"][data-over=true] [data-part="fantasy.my-team.credits-fill"]
+  fantasy.my-team.credits-left.font-size : [data-part="fantasy.my-team.credits-left"]
+  fantasy.my-team.credits-left.line-height : [data-part="fantasy.my-team.credits-left"]
+  fantasy.my-team.credits-left.font-weight : [data-part="fantasy.my-team.credits-left"]
+  fantasy.my-team.credits-left.text : [data-part="fantasy.my-team.credits-left"]
   fantasy.my-team.team-slot-count.font-size : [data-part="fantasy.my-team.team-slot-count"]
   fantasy.my-team.team-slot-count.line-height : [data-part="fantasy.my-team.team-slot-count"]
   fantasy.my-team.team-slot-count.text : [data-part="fantasy.my-team.team-slot-count"]
-  fantasy.my-team.name-button.text : [data-part="fantasy.my-team.name-button"]
-  fantasy.my-team.name-button.radius : [data-part="fantasy.my-team.name-button"]
-  fantasy.my-team.name-button.font-size : [data-part="fantasy.my-team.name-button"]
-  fantasy.my-team.name-button-hovered.background : [data-part="fantasy.my-team.name-button"]:hover
-  fantasy.my-team.name-input.background : [data-part="fantasy.my-team.name-input"],[data-part="fantasy.my-team.cap-input"]
-  fantasy.my-team.name-input.border : [data-part="fantasy.my-team.name-input"],[data-part="fantasy.my-team.cap-input"]
-  fantasy.my-team.name-input.border-width : [data-part="fantasy.my-team.name-input"],[data-part="fantasy.my-team.cap-input"]
-  fantasy.my-team.name-input.radius : [data-part="fantasy.my-team.name-input"],[data-part="fantasy.my-team.cap-input"]
-  fantasy.my-team.name-input.text : [data-part="fantasy.my-team.name-input"],[data-part="fantasy.my-team.cap-input"]
-  fantasy.my-team.name-input.font-size : [data-part="fantasy.my-team.name-input"],[data-part="fantasy.my-team.cap-input"]
-  fantasy.my-team.name-input.line-height : [data-part="fantasy.my-team.name-input"],[data-part="fantasy.my-team.cap-input"]
-  fantasy.my-team.cap-label.font-size : [data-part="fantasy.my-team.cap-label"]
-  fantasy.my-team.cap-label.line-height : [data-part="fantasy.my-team.cap-label"]
-  fantasy.my-team.cap-label.font-weight : [data-part="fantasy.my-team.cap-label"]
-  fantasy.my-team.cap-label.text : [data-part="fantasy.my-team.cap-label"]
-  fantasy.my-team.cap-status.font-size : [data-part="fantasy.my-team.cap-status"]
-  fantasy.my-team.cap-status.line-height : [data-part="fantasy.my-team.cap-status"]
-  fantasy.my-team.cap-status.text : [data-part="fantasy.my-team.cap-status"]
+  fantasy.my-team.name-button.text : [data-part="fantasy.my-team.team-slot-icon"]  |  [data-part="fantasy.my-team.name-button"]
+  fantasy.my-team.name-button.radius : [data-part="fantasy.my-team.team-slot-icon"]  |  [data-part="fantasy.my-team.name-button"]
+  fantasy.my-team.name-button.font-size : [data-part="fantasy.my-team.team-slot-icon"]  |  [data-part="fantasy.my-team.name-button"]
+  fantasy.my-team.name-button-hovered.background : [data-part="fantasy.my-team.team-slot-icon"]:hover  |  [data-part="fantasy.my-team.name-button"]:hover
+  fantasy.my-team.name-input.background : [data-part="fantasy.my-team.name-input"]
+  fantasy.my-team.name-input.border : [data-part="fantasy.my-team.name-input"]
+  fantasy.my-team.name-input.border-width : [data-part="fantasy.my-team.name-input"]
+  fantasy.my-team.name-input.radius : [data-part="fantasy.my-team.name-input"]
+  fantasy.my-team.name-input.text : [data-part="fantasy.my-team.name-input"]
+  fantasy.my-team.name-input.font-size : [data-part="fantasy.my-team.name-input"]
+  fantasy.my-team.name-input.line-height : [data-part="fantasy.my-team.name-input"]
   fantasy.my-team.court.background : [data-part="fantasy.my-team.court"]
   fantasy.my-team.court.radius : [data-part="fantasy.my-team.court"]
   fantasy.my-team.court-lines.line : [data-part="fantasy.my-team.court"]  |  [data-part="fantasy.my-team.court-lines"] svg
@@ -1686,8 +1696,8 @@ body[data-area=betting]{
   fantasy.my-team.slot-active.border : [data-part="fantasy.my-team.empty-slot"][data-active] [data-part="fantasy.my-team.empty-circle"],[data-part="fantasy.my-team.bench-empty"][data-active]  |  [data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]
   fantasy.my-team.slot-active.outline-width : [data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]
   fantasy.my-team.court-card-hovered.border : [data-part="fantasy.my-team.court-card"]:hover
-  fantasy.my-team.card-open-focused.outline : .fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible
-  fantasy.my-team.card-open-focused.outline-width : .fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible
+  fantasy.my-team.card-open-focused.outline : [data-part="fantasy.my-team.team-slot-open"]:focus-visible::after  |  .fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible
+  fantasy.my-team.card-open-focused.outline-width : [data-part="fantasy.my-team.team-slot-open"]:focus-visible::after  |  .fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible
   fantasy.my-team.card-open-focused.outline-offset : .fw-dialog [data-part="fantasy.my-team.card-open"]:focus-visible
   fantasy.my-team.card-remove.background : [data-part="fantasy.my-team.card-remove"]
   fantasy.my-team.card-remove.border : [data-part="fantasy.my-team.card-remove"]
@@ -1706,6 +1716,46 @@ body[data-area=betting]{
   fantasy.my-team.picker-filled.radius : [data-part="fantasy.my-team.picker-filled"]
   fantasy.my-team.picker-filled.font-size : [data-part="fantasy.my-team.picker-filled"]
   fantasy.my-team.picker-filled.font-weight : [data-part="fantasy.my-team.picker-filled"]
+  fantasy.my-team.team-count.font-size : [data-part="fantasy.my-team.team-count"]
+  fantasy.my-team.team-count.line-height : [data-part="fantasy.my-team.team-count"]
+  fantasy.my-team.team-count.text : [data-part="fantasy.my-team.team-count"]
+  fantasy.my-team.delete-button.background : [data-part="fantasy.my-team.delete-button"]
+  fantasy.my-team.delete-button.text : [data-part="fantasy.my-team.delete-button"]
+  fantasy.my-team.delete-button.radius : [data-part="fantasy.my-team.delete-button"]
+  fantasy.my-team.delete-button.font-size : [data-part="fantasy.my-team.delete-button"]
+  fantasy.my-team.delete-button.font-weight : [data-part="fantasy.my-team.delete-button"]
+  fantasy.my-team.cancel-delete.background : [data-part="fantasy.my-team.cancel-delete"]
+  fantasy.my-team.cancel-delete.border : [data-part="fantasy.my-team.cancel-delete"]
+  fantasy.my-team.cancel-delete.border-width : [data-part="fantasy.my-team.cancel-delete"]
+  fantasy.my-team.cancel-delete.text : [data-part="fantasy.my-team.cancel-delete"]
+  fantasy.my-team.cancel-delete.radius : [data-part="fantasy.my-team.cancel-delete"]
+  fantasy.my-team.cancel-delete.font-size : [data-part="fantasy.my-team.cancel-delete"]
+  fantasy.my-team.cancel-delete.font-weight : [data-part="fantasy.my-team.cancel-delete"]
+  fantasy.my-team.create-slot.border : [data-part="fantasy.my-team.create-slot"]
+  fantasy.my-team.create-slot.border-width : [data-part="fantasy.my-team.create-slot"]
+  fantasy.my-team.create-slot.radius : [data-part="fantasy.my-team.create-slot"]
+  fantasy.my-team.create-slot.text : [data-part="fantasy.my-team.create-slot"]
+  fantasy.my-team.create-slot.font-size : [data-part="fantasy.my-team.create-slot"]
+  fantasy.my-team.create-slot.line-height : [data-part="fantasy.my-team.create-slot"]
+  fantasy.my-team.create-slot.font-weight : [data-part="fantasy.my-team.create-slot"]
+  fantasy.my-team.create-slot-hovered.border : [data-part="fantasy.my-team.create-slot"]:hover
+  fantasy.my-team.create-slot-hovered.text : [data-part="fantasy.my-team.create-slot"]:hover
+  fantasy.my-team.create-icon.font-size : [data-part="fantasy.my-team.create-icon"]
+  fantasy.my-team.create-icon.line-height : [data-part="fantasy.my-team.create-icon"]
+  fantasy.my-team.card-footer.background : [data-part="fantasy.my-team.card-footer"]
+  fantasy.my-team.card-footer.border : [data-part="fantasy.my-team.card-footer"]
+  fantasy.my-team.card-footer.border-width : [data-part="fantasy.my-team.card-footer"]
+  fantasy.my-team.footer-button.background : [data-part="fantasy.my-team.footer-button"]
+  fantasy.my-team.footer-button.border : [data-part="fantasy.my-team.footer-button"]
+  fantasy.my-team.footer-button.border-width : [data-part="fantasy.my-team.footer-button"]
+  fantasy.my-team.footer-button.radius : [data-part="fantasy.my-team.footer-button"]
+  fantasy.my-team.footer-button.text : [data-part="fantasy.my-team.footer-button"]
+  fantasy.my-team.footer-button.font-size : [data-part="fantasy.my-team.footer-button"]
+  fantasy.my-team.footer-button.font-weight : [data-part="fantasy.my-team.footer-button"]
+  fantasy.my-team.footer-button-main.background : [data-part="fantasy.my-team.footer-button"][data-main]
+  fantasy.my-team.footer-button-main.border : [data-part="fantasy.my-team.footer-button"][data-main]
+  fantasy.my-team.footer-button-main.text : [data-part="fantasy.my-team.footer-button"][data-main]
+  fantasy.my-team.footer-button-hovered.border : [data-part="fantasy.my-team.footer-button"]:hover
   fantasy.stat-table.buttons-focused.outline : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-offset : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-width : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
