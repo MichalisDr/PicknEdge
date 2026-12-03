@@ -809,9 +809,11 @@
      "height": "32px",
      "padding": "0 8px"
     },
+    "court-area": {
+     "margin": "16px auto 0"
+    },
     "court": {
      "width": "min(856px,100%)",
-     "margin": "16px auto 0",
      "padding": "16px 8px",
      "gap": "16px",
      "padding-below-560px": "8px 0"
@@ -822,7 +824,16 @@
     },
     "court-row": {
      "gap": "8px",
-     "gap-below-380px": "4px"
+     "gap-below-380px": "4px",
+     "top-centers": "20%",
+     "top-forwards": "50%",
+     "top-guards": "80%",
+     "left-1-of-1": "50%",
+     "left-1-of-2": "31%",
+     "left-2-of-2": "69%",
+     "left-1-of-3": "21.5%",
+     "left-2-of-3": "50%",
+     "left-3-of-3": "78.5%"
     },
     "court-card": {
      "width": "calc(var(--fantasy-player-card-header-portrait-width) + 2 * var(--fantasy-my-team-card-strip-padding-x) + 2 * var(--fantasy-my-team-court-card-border-width))",
@@ -875,9 +886,6 @@
     "bench-empty": {
      "min-height": "214px"
     },
-    "picker-dialog": {
-     "width": "min(1256px,98vw)"
-    },
     "card-body": {
      "gap": "16px"
     },
@@ -886,9 +894,8 @@
     },
     "picker": {
      "gap": "8px",
-     "margin": "16px 0 0",
-     "height": "calc(92vh - 48px)",
-     "sheet-height": "70vh"
+     "sheet-height": "70vh",
+     "overlay-width": "336px"
     },
     "picker-search": {
      "height": "32px",

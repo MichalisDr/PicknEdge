@@ -645,6 +645,8 @@ body{
 --fantasy-my-team-court-radius:8px;
 --fantasy-my-team-court-lines-line:var(--color-border-control);
 --fantasy-my-team-court-lines-line-width:1px;
+--fantasy-my-team-court-row-move-duration:0.3s;
+--fantasy-my-team-court-row-move-easing:ease;
 --fantasy-my-team-court-card-background:var(--color-panel);
 --fantasy-my-team-court-card-border:var(--color-border-control);
 --fantasy-my-team-court-card-border-width:1px;
@@ -1506,9 +1508,9 @@ body[data-area=betting]{
   fantasy.shot-chart.assist-button-selected.text : .sz-au button[aria-pressed=true]
   fantasy.shot-chart.buttons-divider.background : .sz-sep
   fantasy.shot-chart.controls-title.font-size : .sz-head h3
-  fantasy.shot-chart.court.background : .sz-court.pc-court
-  fantasy.shot-chart.court.radius : .sz-court.pc-court
-  fantasy.shot-chart.court-markings.line : (set by a script)
+  fantasy.shot-chart.court.background : [data-part="fantasy.my-team.card-body"]  |  [data-part="fantasy.my-team.court"]  |  .sz-court.pc-court
+  fantasy.shot-chart.court.radius : [data-part="fantasy.my-team.court"]  |  .sz-court.pc-court
+  fantasy.shot-chart.court-markings.line : [data-part="fantasy.my-team.court-lines"] svg
   fantasy.shot-chart.court-outline.line : (set by a script)
   fantasy.shot-chart.explanation.font-size : .sz-mode
   fantasy.shot-chart.explanation.text : .sz-mode
@@ -1631,9 +1633,11 @@ body[data-area=betting]{
   fantasy.my-team.cap-status.line-height : [data-part="fantasy.my-team.cap-status"]
   fantasy.my-team.cap-status.text : [data-part="fantasy.my-team.cap-status"]
   fantasy.my-team.court.background : [data-part="fantasy.my-team.court"]
-  fantasy.my-team.court.radius : [data-part="fantasy.my-team.court"]  |  [data-part="fantasy.my-team.picker"]
+  fantasy.my-team.court.radius : [data-part="fantasy.my-team.court"]
   fantasy.my-team.court-lines.line : [data-part="fantasy.my-team.court"]  |  [data-part="fantasy.my-team.court-lines"] svg
   fantasy.my-team.court-lines.line-width : [data-part="fantasy.my-team.court"]  |  [data-part="fantasy.my-team.court-lines"] svg *
+  fantasy.my-team.court-row.move-duration : [data-part="fantasy.my-team.court-row"]>*
+  fantasy.my-team.court-row.move-easing : [data-part="fantasy.my-team.court-row"]>*
   fantasy.my-team.court-card.background : [data-part="fantasy.my-team.court-card"]
   fantasy.my-team.court-card.border : [data-part="fantasy.my-team.court-card"]
   fantasy.my-team.court-card.border-width : body  |  [data-part="fantasy.my-team.court-card"]
@@ -1749,7 +1753,7 @@ body[data-area=betting]{
   fantasy.stat-table.filters-drawer.background : [data-part="fantasy.my-team.picker"]  |  .fw-fd
   fantasy.stat-table.filters-drawer.border : [data-part="fantasy.my-team.picker"]  |  .fw-fd
   fantasy.stat-table.filters-drawer.border-width : [data-part="fantasy.my-team.picker"]  |  .fw-fd
-  fantasy.stat-table.filters-drawer.radius : .fw-fd
+  fantasy.stat-table.filters-drawer.radius : [data-part="fantasy.my-team.picker"]  |  .fw-fd
   fantasy.stat-table.filters-drawer.radius-below-650px : [data-part="fantasy.my-team.picker"]  |  .fw-fd
   fantasy.stat-table.filters-drawer.text : [data-part="fantasy.my-team.picker"]  |  .fw-fd
   fantasy.stat-table.filters-field.background : .fw-fd input[type=number]
@@ -1909,10 +1913,10 @@ body[data-area=betting]{
   fantasy.stat-table.rank-chip.radius : .fw-t .fw-rk
   fantasy.stat-table.rank-chip.text : .fw-t .fw-rk
   fantasy.stat-table.row-hovered.background : .fw-t tbody tr:hover>*
-  fantasy.stat-table.scrollbar-thumb.background : [data-part="fantasy.my-team.picker-list"]  |  .fw-table-wrap  |  .fw-table-wrap::-webkit-scrollbar-thumb  |  .fw-fd-body
+  fantasy.stat-table.scrollbar-thumb.background : [data-part="fantasy.my-team.picker-list"]  |  .fw-dialog:has([data-part="fantasy.my-team.card-body"])  |  .fw-table-wrap  |  .fw-table-wrap::-webkit-scrollbar-thumb  |  .fw-fd-body
   fantasy.stat-table.scrollbar-thumb.radius : .fw-table-wrap::-webkit-scrollbar-thumb
   fantasy.stat-table.scrollbar-thumb-hovered.background : .fw-table-wrap::-webkit-scrollbar-thumb:hover
-  fantasy.stat-table.scrollbar-track.background : [data-part="fantasy.my-team.picker-list"]  |  .fw-table-wrap  |  .fw-table-wrap::-webkit-scrollbar-track  |  .fw-fd-body
+  fantasy.stat-table.scrollbar-track.background : [data-part="fantasy.my-team.picker-list"]  |  .fw-dialog:has([data-part="fantasy.my-team.card-body"])  |  .fw-table-wrap  |  .fw-table-wrap::-webkit-scrollbar-track  |  .fw-fd-body
   fantasy.stat-table.sorted-column.background : .fw-t td.fw-sorted
   fantasy.stat-table.sorted-column.font-weight : .fw-t td.fw-sorted
   fantasy.stat-table.status-and-footer.font-size : .fw-foot

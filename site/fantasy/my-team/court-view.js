@@ -58,7 +58,9 @@ export function courtCardHtml(player, attrs) {
 }
 
 const [bx, by, bw, bh] = ShotZones.COURT_BOX;
-const linesHtml = () => `<span ${part('court-lines')} aria-hidden="true"><svg viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="xMidYMin meet" focusable="false">${ShotZones.courtLines()}</svg></span>`;
+/* The shot chart's half court: its box, lines and line width. The boundary is drawn where the court is exactly that box (large screens); elsewhere the
+   court is taller than a half court and its border is the boundary. */
+const linesHtml = () => `<span ${part('court-lines')} aria-hidden="true"><svg viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="xMidYMin meet" stroke-width="${ShotZones.LINE_WIDTH}" focusable="false"><rect data-court-boundary x="${bx}" y="${by}" width="${bw}" height="${bh}"/>${ShotZones.courtLines()}</svg></span>`;
 
 /** The court with the starters of a team. playerOf(id) -> the player of courtCardHtml. */
 export function courtHtml(team, playerOf) {
@@ -66,7 +68,8 @@ export function courtHtml(team, playerOf) {
     const id = team.starters[i], attrs = `data-slot="starters:${i}"`;
     return id ? courtCardHtml(playerOf(id), attrs) : emptySlotHtml(POSITION_NAMES[position], attrs);
   }).join('')}</div>`).join('');
-  return `<div ${part('court')}>${linesHtml()}${rows}</div>`;
+  /* the court box's proportions (on narrow screens the least height: the cards may need more) */
+  return `<div ${part('court-area')} data-court-area><div ${part('court')} style="aspect-ratio:${bw} / ${bh}">${linesHtml()}${rows}</div></div>`;
 }
 
 /** The label above a bench slot, by its index: the 6th man, four bench players, the coach. */

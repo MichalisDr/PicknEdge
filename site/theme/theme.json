@@ -1287,6 +1287,10 @@
      "line": "{semantic.border-control}",
      "line-width": "1px"
     },
+    "court-row": {
+     "move-duration": "0.3s",
+     "move-easing": "ease"
+    },
     "court-card": {
      "background": "{semantic.panel}",
      "border": "{semantic.border-control}",

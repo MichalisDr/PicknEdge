@@ -109,6 +109,8 @@ function courtMarks(){
 }
 /* The lines inside the boundary and the hoop as SVG without paint (the style sheet of the screen sets stroke and fill), and the box of the half court, basket at
    the top. The boundary (the first subpath, closed with Z) is left out: the screen draws it as the border of its box, which may be taller than a half court. */
+/* Width of the painted lines, in the units of the court box. */
+const LINE_WIDTH=1;
 const courtLines=()=>`<path d="${courtMarks().split('Z').slice(1).join('Z').trim()}"/><circle cx="${X(0)}" cy="${Y(0)}" r="${R(22.5)}"/>`;
 const COURT_BOX=[X(-SIDE),Y(BASELINE),SC*2*SIDE,SC*(HALF-BASELINE)];
 function court(){
@@ -117,6 +119,6 @@ function court(){
  for(const sx of [-1,1]){const dir=d=>sx<0?180-d:d;
   const seg=(d,r0,r1)=>{const [a,b]=polar(dir(d),r0),[c,e]=polar(dir(d),r1);return `M${P(a,b)}L${P(c,e)}`;};
   rays.push(seg(DIAG_DEG,paintExit(DIAG_DEG),edge(DIAG_DEG)),seg(B_DEG,paintExit(B_DEG),ARC),`M${P(sx*CORNER_X,CORNER_Y)}H${X(sx*SIDE)}`);}
- return `<g class="sz-borders" fill="none" stroke="var(--fantasy-shot-chart-court-outline-line)" stroke-width=".8" stroke-dasharray="3 3"><path d="${rays.join('')}"/></g><g class="sz-lines" fill="none" stroke="var(--fantasy-shot-chart-court-markings-line)" stroke-width="1"><path d="${marks}"/><circle cx="${X(0)}" cy="${Y(0)}" r="${R(22.5)}"/></g>`;
+ return `<g class="sz-borders" fill="none" stroke="var(--fantasy-shot-chart-court-outline-line)" stroke-width=".8" stroke-dasharray="3 3"><path d="${rays.join('')}"/></g><g class="sz-lines" fill="none" stroke="var(--fantasy-shot-chart-court-markings-line)" stroke-width="${LINE_WIDTH}"><path d="${marks}"/><circle cx="${X(0)}" cy="${Y(0)}" r="${R(22.5)}"/></g>`;
 }
-export const ShotZones={BASELINE,LANE,FT,RIM_R,RIM_STRIP_Y,ARC,CORNER_X,CORNER_Y,DIAG_DEG,B_DEG,ZONES,SUBS,MAINS,COUNT,CELL,MAX_R,DOT_R,GAP_CUTS,LEVEL_NAMES,LABELS,model,grade,teamRanks,levelClass,levelName,VIEW,SC,classify,rollup,cellOf,cellCenter,hexPts,bin,court,courtLines,COURT_BOX,X,Y};
+export const ShotZones={BASELINE,LANE,FT,RIM_R,RIM_STRIP_Y,ARC,CORNER_X,CORNER_Y,DIAG_DEG,B_DEG,ZONES,SUBS,MAINS,COUNT,CELL,MAX_R,DOT_R,GAP_CUTS,LEVEL_NAMES,LABELS,model,grade,teamRanks,levelClass,levelName,VIEW,SC,classify,rollup,cellOf,cellCenter,hexPts,bin,court,courtLines,COURT_BOX,LINE_WIDTH,X,Y};

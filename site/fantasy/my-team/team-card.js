@@ -72,7 +72,23 @@ export function open({ get, set, crOf, playerOf, pool, openPlayer }, onClose) {
     if (key === drawn) return;
     closePicker(false);   // the slot it was opened for may be gone or have another position
     drawn = key;
+    const before = slotCentres();
     $('[data-body]').innerHTML = courtHtml(team, playerOf) + benchHtml(team, playerOf);
+    moveSlots(before);
+  }
+
+  /* Large screens: a starter slot stands at a fixed place on the court; when the formation moves it, it glides from where it was (court-row.move-*). */
+  const starterSlots = () => [...root.querySelectorAll('[data-position-row] > [data-slot]')];
+  const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const slotCentres = () => new Map(starterSlots().map(el => [el.dataset.slot, centre(el)]));
+  function moveSlots(before) {
+    if (!before.size || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    for (const el of starterSlots()) {
+      const from = before.get(el.dataset.slot), style = getComputedStyle(el);
+      if (!from || style.position !== 'absolute') continue;   // narrow screens: the slots are in rows
+      const to = centre(el), dx = from.x - to.x, dy = from.y - to.y;
+      if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: parseFloat(style.transitionDuration) * 1000, easing: style.transitionTimingFunction });
+    }
   }
 
   /* The picker, for one empty slot at a time. Picking is an edit like any other, so Undo takes it back. */
@@ -91,9 +107,9 @@ export function open({ get, set, crOf, playerOf, pool, openPlayer }, onClose) {
   function openPicker(slot) {
     closePicker(false);
     const [area, index] = slot.split(':'), where = { area, index: Number(index) }, { team } = get();
-    dialog.dataset.picker = '';   // wide screens: the card grows and the panel stands beside the court
+    dialog.dataset.picker = '';   // narrow screens: the card under the sheet does not scroll
     slotElement(slot).setAttribute('data-active', '');
-    const el = mountPicker($('[data-card-body]'), {
+    const el = mountPicker($('[data-court-area]'), {   // large screens: a panel over the right of the court; narrow: a bottom sheet
       request: slotRequest(team, where),
       pool: pool(),
       taken: idsOf(team),
