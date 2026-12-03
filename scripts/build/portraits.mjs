@@ -1,7 +1,10 @@
-// Player portraits: the roster's player-level images.headshot -> site/assets/players/<playerId>.webp (300x400, alpha kept).
-// Manual tool (npm run portraits), not part of the automatic data update. Usage: node scripts/build/portraits.mjs [--season E2026] [--concurrency 2]
-// Every URL comes from the raw roster (data/raw/<season>/roster.json.gz), never built by hand. data/portraits.json records player id -> source URL, so a rerun
-// downloads only the players that are new or whose URL changed (and any whose file is missing). The originals are not kept. `sharp` is a pipeline-only devDependency.
+// Portraits: the roster's player-level images.headshot -> site/assets/players/<playerId>.webp, and the head coaches' photos -> site/assets/coaches/<person
+// code>.webp (300x400, alpha kept). Manual tool (npm run portraits), not part of the automatic data update. Usage: node scripts/build/portraits.mjs [--season E2026] [--concurrency 2]
+// Every URL comes from a response, never built by hand: players from the raw roster (data/raw/<season>/roster.json.gz); coaches, whose roster entry has
+// no image, from the raw coaches snapshot (data/raw/<season>/coaches.json.gz: the Coaches group of each club's roster page on euroleaguebasketball.net,
+// which carries the same images as the feed does for players; the site answers scripts with 429, so that snapshot is saved from a browser).
+// data/portraits.json records id -> source URL (player "P" + code, coach "C" + code), so a rerun downloads only what is new or whose URL changed (and any
+// file that is missing). The originals are not kept. `sharp` is a pipeline-only devDependency.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
@@ -21,6 +24,21 @@ export function headshotUrls(roster) {
   return urls;
 }
 
+/** coach id ("C" + person code) -> photo URL, for the active head coaches of the roster (type "E"): the URL of the same person in the same club's
+    Coaches group of the snapshot. A coach without one is left out (the site draws the team logo). */
+export function coachUrls(roster, snapshot) {
+  const urls = {};
+  for (const [club, list] of Object.entries(roster.people)) for (const x of list) {
+    if (x.type !== 'E' || !x.active || !x.person?.code) continue;
+    const code = String(x.person.code).trim(), url = snapshot?.clubs?.[club]?.find(c => String(c.code).trim() === code)?.cutoutImage;
+    if (typeof url === 'string' && /^https:\/\//.test(url)) urls['C' + code] = url;
+  }
+  return urls;
+}
+
+/** The file of a portrait: players/<id>.webp for a player, coaches/<person code>.webp for a coach. */
+export const portraitFile = id => (id.startsWith('C') ? join('coaches', id.slice(1) + '.webp') : join('players', id + '.webp'));
+
 /** What has to be downloaded: no record for the player, a different URL, or no file. */
 export const todo = (urls, record, hasFile) => Object.keys(urls).filter(id => record[id] !== urls[id] || !hasFile(id)).sort();
 
@@ -38,15 +56,17 @@ async function main() {
   const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
   const season = arg('season', 'E2026'), concurrency = Math.min(Number(arg('concurrency', 2)), 3);
   const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-  const outDir = join(repo, 'site', 'assets', 'players'), recordFile = join(repo, 'data', 'portraits.json');
-  const urls = headshotUrls(JSON.parse(gunzipSync(readFileSync(join(repo, 'data', 'raw', season, 'roster.json.gz')))));
+  const assets = join(repo, 'site', 'assets'), recordFile = join(repo, 'data', 'portraits.json'), raw = name => join(repo, 'data', 'raw', season, name);
+  const roster = JSON.parse(gunzipSync(readFileSync(raw('roster.json.gz'))));
+  const snapshot = existsSync(raw('coaches.json.gz')) ? JSON.parse(gunzipSync(readFileSync(raw('coaches.json.gz')))) : null;
+  const players = headshotUrls(roster), coaches = coachUrls(roster, snapshot), urls = { ...players, ...coaches };
   const record = existsSync(recordFile) ? JSON.parse(readFileSync(recordFile, 'utf8')) : {};
-  const file = id => join(outDir, id + '.webp');
+  const file = id => join(assets, portraitFile(id));
   const need = todo(urls, record, id => existsSync(file(id)));
-  console.log(`portraits: ${Object.keys(urls).length} players with a headshot, ${need.length} to download`);
+  console.log(`portraits: ${Object.keys(players).length} players with a headshot, ${Object.keys(coaches).length} head coaches with a photo, ${need.length} to download`);
   if (!need.length) return;
   const sharp = (await import('sharp')).default;
-  mkdirSync(outDir, { recursive: true });
+  for (const dir of ['players', 'coaches']) mkdirSync(join(assets, dir), { recursive: true });
   const save = () => writeFileSync(recordFile, JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => a.localeCompare(b))), null, 1) + '\n');
 
   const GAP_MS = 700;                                  // one request start per GAP_MS across the workers

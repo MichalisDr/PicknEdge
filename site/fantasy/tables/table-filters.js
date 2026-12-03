@@ -75,3 +75,35 @@ export function drawerHtml(state, { range, roster }) {
     <div class="${P}-foot"><button type="button" class="${P}-link ${P}-reset" data-filters-reset data-fkey="reset">${ICONS.reset}<span>Reset filters</span></button></div>
   </aside>`;
 }
+
+/** Wire a drawer drawn by drawerHtml inside root. Every change applies at once: the Credits bar updates its numbers and segment while dragging (no
+    redraw, so the drag is not interrupted) and calls draw() on release. teams = every team code (Select all); draw, close and reset are the caller's. */
+export function wireDrawer(root, state, { range, teams }, { draw, close, reset }) {
+  const num = el => (el.value === '' ? NaN : Number(el.value));
+  root.querySelectorAll('[data-team]').forEach(el => { el.onchange = () => { const c = el.dataset.team; state.team = el.checked ? [...state.team, c] : state.team.filter(x => x !== c); draw(); }; });
+  const all = root.querySelector('[data-team-all]'), none = root.querySelector('[data-team-none]');
+  if (all) all.onclick = () => { state.team = [...teams]; draw(); };
+  if (none) none.onclick = () => { state.team = []; draw(); };
+  const bar = root.querySelectorAll('[data-cr]');
+  const paint = h => {
+    const span = range.max - range.min || 1, out = k => root.querySelector(`[data-cr-out="${k}"]`), seg = root.querySelector('[data-cr-seg]');
+    out('lo').textContent = h.lo.toFixed(1); out('hi').textContent = h.hi.toFixed(1);
+    seg.style.marginLeft = ((h.lo - range.min) / span) * 100 + '%'; seg.style.setProperty('margin-right', ((range.max - h.hi) / span) * 100 + '%');
+    bar.forEach(i => { i.value = i.dataset.cr === 'lo' ? h.lo : h.hi; if (i.dataset.cr === 'lo') i.toggleAttribute('data-top', h.lo > range.min + span / 2); });
+    const box = root.querySelector('[data-filter="maxCr"]'); if (box) box.value = h.hi.toFixed(1);
+  };
+  bar.forEach(i => { i.oninput = () => paint(moveState(state, range, i.dataset.cr, num(i))); i.onchange = () => draw(); });
+  root.querySelectorAll('[data-filter]').forEach(el => {
+    el.onchange = () => {
+      const k = el.dataset.filter;
+      if (k === 'showAll') state.showAll = el.checked;
+      else if (k === 'maxCr') moveState(state, range, 'hi', num(el));   // the same value as the bar's upper handle
+      else state[k] = Math.max(0, num(el) || 0);
+      draw();
+    };
+  });
+  const closeButton = root.querySelector('[data-filters-close]');
+  if (closeButton) closeButton.onclick = close;
+  const resetButton = root.querySelector('[data-filters-reset]');
+  if (resetButton) resetButton.onclick = reset;   // the drawer stays open
+}
