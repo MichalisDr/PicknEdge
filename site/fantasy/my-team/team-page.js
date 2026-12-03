@@ -2,6 +2,7 @@
    (gallery-view.js) under the Players / Teams title (same parts, same wrapper); a slot opens the team card (team-card.js). The page holds the state:
    one undo entry per team, saved after every change. Credits, portraits and the court cards come from the Season view, the roster and the schedule. */
 import { Data } from '../../core/data.js';
+import * as Elig from '../../core/eligibility.js';
 import { esc } from '../../core/html.js';
 import { loadIcons } from '../../core/icons.js';
 import { teamCode, teamLogo } from '../../core/teams.js';
@@ -27,20 +28,28 @@ export function courtPlayer(id, { roster, season, nextOf }) {
   };
 }
 
-/** The players the picker offers: those of the Season view (they have played) who are still on a roster, with the numbers the list is ordered by. */
-export function pickerPool({ roster, season, nextOf }) {
+/** The players the picker offers: those of the Season view (they have played) who are still on a roster. filter = what the Filters drawer and the
+    minimum thresholds read, as on the Players table (Season window): team, credits, value, games, minutes, PIR, and listed = over the thresholds
+    (rule: manifest.eligibility; avail: the view of its availability window, or null). nextGame = the team's next game for the name cell. */
+export function pickerPool({ roster, season, nextOf, rule = null, avail = null }) {
   return season.keys.filter(id => roster.players[id]?.active).map(id => {
-    const player = courtPlayer(id, { roster, season, nextOf });
-    return { id, ...player, sort: { cr: player.info?.cr ?? null, pir: season.get(id, 'pir')?.value ?? null, min: season.get(id, 'min')?.value ?? null } };
+    const player = courtPlayer(id, { roster, season, nextOf }), team = season.row(id)?.team ?? roster.players[id].team, value = m => season.get(id, m)?.value ?? null;
+    const filter = { team, cr: player.info?.cr ?? null, value: player.info?.value ?? null, gp: value('gp') ?? 0, min: value('min'), pir: value('pir') };
+    filter.listed = Elig.listed(rule, 'season', filter, avail ? (avail.get(id, 'gp')?.value ?? 0) : null);
+    return { id, ...player, nextGame: nextOf.get(team) ?? null, filter };
   });
 }
 
 export async function mount(target) {
   target.innerHTML = pageHtml(status('Loading data…'));
   const loading = target.firstElementChild;
-  let roster, season, nextOf;
+  let roster, season, nextOf, rule, avail;
   try {
-    [roster, season] = await Promise.all([Data.roster(), Data.view('players', 'season'), Data.metrics(), loadIcons(CARD_ICONS)]);
+    let manifest;
+    [roster, season, manifest] = await Promise.all([Data.roster(), Data.view('players', 'season'), Data.manifest(), Data.metrics(), loadIcons(CARD_ICONS)]);
+    /* The picker lists the players over the Players table's minimum thresholds (Season window), unless its Filters switch says otherwise. */
+    rule = manifest.eligibility ?? null;
+    avail = rule?.availability ? await Data.view('players', rule.availability.window).catch(() => null) : null;
     /* Without a schedule the cards simply show no next opponent. */
     nextOf = new Map(await Promise.all(Object.keys(roster.teams).map(async t => [t, await Data.nextGame(t).catch(() => null)])));
   } catch (e) {
@@ -66,7 +75,8 @@ export async function mount(target) {
         set: entry => { entries[i] = entry; save(entries.map(e => e.team)); draw(); },   // the gallery behind the card stays current
         crOf: lookups.crOf,
         playerOf: id => courtPlayer(id, { roster, season, nextOf }),
-        pool: () => (players ??= pickerPool({ roster, season, nextOf })),
+        pool: () => (players ??= pickerPool({ roster, season, nextOf, rule, avail })),
+        roster,
         /* The player card of the tables, as it is: it stacks over the team card and gives the focus back to the slot. Imported when needed: it needs a window. */
         openPlayer: async (id, trigger) => (await import('../cards/card.js')).open('players', id, { previous: trigger }),
       }, () => slot(i)?.focus());   // the slot was redrawn: give the focus back to the new button

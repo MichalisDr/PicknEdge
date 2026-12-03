@@ -5,10 +5,10 @@ import { esc } from '../../core/html.js';
 import { icon } from '../../core/icons.js';
 import { courtHtml, benchHtml } from './court-view.js';
 import { mountPicker, slotRequest } from './picker.js';
-import { FORMATIONS, change, undo, clearPlayers, credits, idsOf, setCap, setFormation, setName, setPlayer } from '../../core/team-model.js';
+import { FORMATIONS, change, undo, clearPlayers, credits, idsOf, removePlayer, setCap, setFormation, setName, setPlayer } from '../../core/team-model.js';
 
 /** Icons to load (core/icons.js loadIcons) before the card is opened. */
-export const CARD_ICONS = ['pencil', 'check', 'undo', 'reset'];
+export const CARD_ICONS = ['pencil', 'check', 'undo', 'reset', 'search', 'funnel'];   // search and funnel: the picker's toolbar (the Players toolbar's)
 
 const CARD = 'fantasy.player-card.';
 const part = key => `data-part="fantasy.my-team.${key}"`;
@@ -52,9 +52,9 @@ export function meterValues(team, crOf) {
 
 let dialog = null;
 
-/** Open the card. state: { get, set, crOf, playerOf, pool } (playerOf: the court card's data, court-view.js; pool: the players of the picker;
+/** Open the card. state: { get, set, crOf, playerOf, pool, roster } (playerOf: the court card's data, court-view.js; pool: the players of the picker, roster: its teams;
     openPlayer(id, trigger): the existing player card, on top of this one); onClose runs after the person closes it (not when the route changes under it). */
-export function open({ get, set, crOf, playerOf, pool, openPlayer }, onClose) {
+export function open({ get, set, crOf, playerOf, pool, roster, openPlayer }, onClose) {
   close();
   const previous = document.activeElement;
   dialog = document.createElement('dialog');
@@ -66,6 +66,7 @@ export function open({ get, set, crOf, playerOf, pool, openPlayer }, onClose) {
   const $ = s => root.querySelector(s);
   const view = $('[data-name-view]'), form = $('[data-name-form]'), nameInput = $('[data-name-input]'), capInput = $('[data-cap]');
 
+  const posOf = id => playerOf(id)?.pos;   // a player's position, for the formation change
   let drawn = '';   // what the court and the bench show now
   function drawBody(team) {
     const key = `${team.formation}|${team.starters.join()}|${team.bench.join()}`;
@@ -112,12 +113,18 @@ export function open({ get, set, crOf, playerOf, pool, openPlayer }, onClose) {
     const el = mountPicker($('[data-court-area]'), {   // large screens: a panel over the right of the court; narrow: a bottom sheet
       request: slotRequest(team, where),
       pool: pool(),
+      roster,
       taken: idsOf(team),
       onPick: id => {
         closePicker(false);
         edit(t => setPlayer(t, where.area, where.index, id));
         const filled = slotElement(slot);   // the focus goes to the card that took the slot's place
         filled?.querySelector('[data-open-player]')?.focus();
+      },
+      onRemove: id => {   // the FILLED chip: the player leaves this team; the slot stays empty and has the focus
+        closePicker(false);
+        edit(t => removePlayer(t, id));
+        slotElement(slot)?.focus();
       },
       onClose: () => closePicker(true),
     });
@@ -151,7 +158,7 @@ export function open({ get, set, crOf, playerOf, pool, openPlayer }, onClose) {
 
   capInput.onchange = () => edit(team => setCap(team, capInput.value));   // a text that is not a number goes back to the old cap
   capInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); capInput.blur(); capInput.focus(); } };
-  root.querySelectorAll('[data-formation]').forEach(b => { b.onclick = () => edit(team => setFormation(team, b.dataset.formation)); });
+  root.querySelectorAll('[data-formation]').forEach(b => { b.onclick = () => edit(team => setFormation(team, b.dataset.formation, posOf)); });
   $('[data-action="undo"]').onclick = () => apply(undo(get()));
   $('[data-action="reset"]').onclick = () => edit(clearPlayers);
   /* An empty slot (itself a button) opens the picker. On a filled one, the card opens the existing player card and the small button empties the slot;

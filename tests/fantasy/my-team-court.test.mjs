@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { courtHtml, courtCardHtml, benchHtml, portraitHtml } from '../../site/fantasy/my-team/court-view.js';
 import { courtPlayer } from '../../site/fantasy/my-team/team-page.js';
-import { FORMATIONS, emptyTeam, positionsOf } from '../../site/core/team-model.js';
+import { FORMATIONS, benchPositions, emptyTeam, positionsOf } from '../../site/core/team-model.js';
 
 const player = {
   fullName: 'Sasha Vezenkov', name: 'S. Vezenkov', portrait: 'assets/players/x.webp', pos: 'F', teamCode: 'OLY',
@@ -85,8 +85,15 @@ test('bench: six labelled slots in order; empty ones are buttons with a plus, fi
   assert.deepEqual([...html.matchAll(/<span( data-repeat)? data-part="fantasy\.my-team\.bench-label">/g)].map(m => !!m[1]), [false, false, true, true, true, false]);
   assert.equal(html.match(/fantasy\.my-team\.court-card"/g).length, 2);
   assert.equal(html.match(/fantasy\.my-team\.bench-empty"/g).length, 3);
-  assert.ok(html.includes('aria-label="Add a bench player"'));
-  assert.ok(benchHtml(emptyTeam('T'), () => null).includes('aria-label="Add a 6th man"'));
+  assert.ok(html.includes('aria-label="Add a bench forward"'));
+  assert.ok(benchHtml(emptyTeam('T'), () => null).includes('aria-label="Add a 6th man (guard)"'));
+});
+
+test('an empty bench slot names the position its formation gives it', () => {
+  for (const f of FORMATIONS) {
+    const labels = [...benchHtml(emptyTeam('T', f), () => null).matchAll(/fantasy\.my-team\.empty-label">(\w+)</g)].map(m => m[1][0]);
+    assert.deepEqual(labels, benchPositions(f), f);
+  }
 });
 
 test('the coach slot is only an empty state, even if something is stored in it', () => {

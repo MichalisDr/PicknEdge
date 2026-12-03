@@ -4,7 +4,7 @@
    the court lines are the shot chart's (no zones), the fade is the player card header's, the badge and the CR / Value figures are the Players name cell's. */
 import { esc } from '../../core/html.js';
 import { teamColour } from '../../core/team-colour.js';
-import { BENCH, COACH, SIXTH_MAN, slotRows } from '../../core/team-model.js';
+import { BENCH, COACH, SIXTH_MAN, benchPositions, slotRows } from '../../core/team-model.js';
 import { ShotZones } from '../shotchart/shot-zones.js';
 import { figuresHtml } from '../tables/table-name-cell.js';
 
@@ -83,20 +83,24 @@ export function courtHtml(team, playerOf) {
 
 /** The label above a bench slot, by its index: the 6th man, four bench players, the coach. */
 export const benchLabel = index => (index === SIXTH_MAN ? '6TH MAN' : index === COACH ? 'COACH' : 'BENCH');
-const benchName = index => (index === SIXTH_MAN ? '6th man' : 'bench player');
+const benchName = (index, position) => (index === SIXTH_MAN ? `6th man (${position})` : `bench ${position}`);
 
-/** An empty bench slot: a dashed box of the card's size with a plus; on large screens the plus is in the empty slot's circle, with a line for the position
-    name under it (the bench positions come with the roster rules). */
-const benchEmptyHtml = (index, attrs) => `<button type="button" ${part('bench-empty')} ${attrs} aria-label="Add a ${benchName(index)}"><span ${part('empty-circle')} aria-hidden="true">+</span><span ${part('empty-label')}></span></button>`;
+/** An empty bench slot: a dashed box of the card's size with a plus; on large screens the plus is in the empty slot's circle, with the position the slot
+    takes under it (team-model.js, benchPositions). */
+const benchEmptyHtml = (index, position, attrs) => {
+  const name = POSITION_NAMES[position];
+  return `<button type="button" ${part('bench-empty')} ${attrs} aria-label="Add a ${benchName(index, name.toLowerCase())}"><span ${part('empty-circle')} aria-hidden="true">+</span><span ${part('empty-label')}>${name.toUpperCase()}</span></button>`;
+};
 
 /** The coach slot. There is no coach data yet, so it is only an empty state and not a button; a coach's portrait or team logo will be drawn here. */
 const coachHtml = attrs => `<div ${part('bench-coach')} ${attrs}><span ${part('bench-note')}>No data yet</span></div>`;
 
 /** The bench of a team: six equal slots, as wide as the court. A filled slot is the court card. */
 export function benchHtml(team, playerOf) {
+  const positions = benchPositions(team.formation);
   const slots = Array.from({ length: BENCH }, (_, i) => {
     const id = team.bench[i], attrs = `data-slot="bench:${i}"`;
-    const content = i === COACH ? coachHtml(attrs) : id ? courtCardHtml(playerOf(id), attrs) : benchEmptyHtml(i, attrs);
+    const content = i === COACH ? coachHtml(attrs) : id ? courtCardHtml(playerOf(id), attrs) : benchEmptyHtml(i, positions[i], attrs);
     /* on large screens BENCH is written once, over the first bench slot; the label of the others keeps its height */
     return `<div ${part('bench-slot')}><span${i > SIXTH_MAN + 1 && i < COACH ? ' data-repeat' : ''} ${part('bench-label')}>${benchLabel(i)}</span>${content}</div>`;
   }).join('');

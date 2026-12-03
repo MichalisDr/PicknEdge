@@ -907,28 +907,12 @@
      "sheet-height": "70vh",
      "overlay-width": "336px"
     },
-    "picker-search": {
-     "height": "32px",
-     "padding": "0 8px"
-    },
-    "picker-chips": {
-     "gap": "8px"
-    },
     "picker-list": {
      "gap": "4px"
     },
     "picker-row": {
      "gap": "8px",
      "padding": "4px 8px 4px 4px"
-    },
-    "picker-meta": {
-     "gap": "4px"
-    },
-    "picker-stat": {
-     "min-width": "32px"
-    },
-    "picker-cr": {
-     "min-width": "35px"
     },
     "card-remove": {
      "top": "4px",
@@ -945,6 +929,16 @@
     "slot-logo": {
      "width": "32px",
      "height": "32px"
+    },
+    "picker-filled": {
+     "width": "calc(var(--fantasy-stat-table-name-cell-cr-box-width) + var(--fantasy-stat-table-name-cell-figures-gap) + var(--fantasy-stat-table-name-cell-value-chip-width))",
+     "min-height": "var(--fantasy-stat-table-name-cell-value-chip-min-height)",
+     "padding": "var(--fantasy-stat-table-name-cell-value-chip-padding)",
+     "gap": "var(--fantasy-stat-table-name-cell-value-chip-gap)"
+    },
+    "picker-filled-icon": {
+     "width": "10px",
+     "height": "10px"
     }
    },
    "stat-table": {

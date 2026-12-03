@@ -695,28 +695,10 @@ body{
 --fantasy-my-team-bench-note-font-size:12px;
 --fantasy-my-team-bench-note-line-height:16px;
 --fantasy-my-team-bench-note-text:var(--color-muted);
---fantasy-my-team-picker-search-font-size:14px;
---fantasy-my-team-picker-search-line-height:20px;
---fantasy-my-team-picker-search-background:var(--color-field);
---fantasy-my-team-picker-search-border:var(--color-border-control);
---fantasy-my-team-picker-search-border-width:1px;
---fantasy-my-team-picker-search-radius:4px;
---fantasy-my-team-picker-search-text:var(--color-text);
 --fantasy-my-team-picker-row-background:transparent;
 --fantasy-my-team-picker-row-radius:8px;
 --fantasy-my-team-picker-row-text:var(--color-text);
 --fantasy-my-team-picker-row-hovered-background:var(--color-row-hover);
---fantasy-my-team-picker-name-font-size:12px;
---fantasy-my-team-picker-name-line-height:16px;
---fantasy-my-team-picker-name-font-weight:600;
---fantasy-my-team-picker-next-font-size:12px;
---fantasy-my-team-picker-next-line-height:16px;
---fantasy-my-team-picker-next-text:var(--color-muted);
---fantasy-my-team-picker-stat-font-size:12px;
---fantasy-my-team-picker-stat-line-height:16px;
---fantasy-my-team-picker-stat-font-weight:600;
---fantasy-my-team-picker-stat-label-font-weight:500;
---fantasy-my-team-picker-stat-label-text:var(--color-muted);
 --fantasy-my-team-slot-active-border:var(--color-accent-fantasy);
 --fantasy-my-team-slot-active-outline-width:2px;
 --fantasy-my-team-court-card-hovered-border:var(--color-accent-fantasy);
@@ -735,6 +717,11 @@ body{
 --fantasy-my-team-court-card-unavailable-text:var(--color-muted);
 --fantasy-my-team-card-panel-background:var(--color-bg);
 --fantasy-my-team-bench-row-divider:var(--color-line);
+--fantasy-my-team-picker-filled-background:var(--color-accent-fantasy);
+--fantasy-my-team-picker-filled-text:var(--color-text);
+--fantasy-my-team-picker-filled-radius:4px;
+--fantasy-my-team-picker-filled-font-size:10px;
+--fantasy-my-team-picker-filled-font-weight:700;
 --fantasy-stat-table-buttons-focused-outline:var(--color-accent-fantasy);
 --fantasy-stat-table-buttons-focused-outline-offset:2px;
 --fantasy-stat-table-buttons-focused-outline-width:2px;
@@ -1692,28 +1679,10 @@ body[data-area=betting]{
   fantasy.my-team.bench-note.font-size : [data-part="fantasy.my-team.bench-note"]
   fantasy.my-team.bench-note.line-height : [data-part="fantasy.my-team.bench-note"]
   fantasy.my-team.bench-note.text : [data-part="fantasy.my-team.bench-note"]
-  fantasy.my-team.picker-search.font-size : [data-part="fantasy.my-team.picker-search"]
-  fantasy.my-team.picker-search.line-height : [data-part="fantasy.my-team.picker-search"]
-  fantasy.my-team.picker-search.background : [data-part="fantasy.my-team.picker-search"]
-  fantasy.my-team.picker-search.border : [data-part="fantasy.my-team.picker-search"]
-  fantasy.my-team.picker-search.border-width : [data-part="fantasy.my-team.picker-search"]
-  fantasy.my-team.picker-search.radius : [data-part="fantasy.my-team.picker-search"]
-  fantasy.my-team.picker-search.text : [data-part="fantasy.my-team.picker-search"]
   fantasy.my-team.picker-row.background : [data-part="fantasy.my-team.picker-row"]
   fantasy.my-team.picker-row.radius : [data-part="fantasy.my-team.picker-row"]
   fantasy.my-team.picker-row.text : [data-part="fantasy.my-team.picker-row"]
-  fantasy.my-team.picker-row-hovered.background : [data-part="fantasy.my-team.picker-row"]:hover:not([aria-disabled=true])
-  fantasy.my-team.picker-name.font-size : [data-part="fantasy.my-team.picker-name"]
-  fantasy.my-team.picker-name.line-height : [data-part="fantasy.my-team.picker-name"]
-  fantasy.my-team.picker-name.font-weight : [data-part="fantasy.my-team.picker-name"]
-  fantasy.my-team.picker-next.font-size : [data-part="fantasy.my-team.picker-next"]
-  fantasy.my-team.picker-next.line-height : [data-part="fantasy.my-team.picker-next"]
-  fantasy.my-team.picker-next.text : [data-part="fantasy.my-team.picker-next"]
-  fantasy.my-team.picker-stat.font-size : [data-part="fantasy.my-team.picker-stat"]
-  fantasy.my-team.picker-stat.line-height : [data-part="fantasy.my-team.picker-stat"]
-  fantasy.my-team.picker-stat.font-weight : [data-part="fantasy.my-team.picker-stat"]
-  fantasy.my-team.picker-stat-label.font-weight : [data-part="fantasy.my-team.picker-stat-label"]
-  fantasy.my-team.picker-stat-label.text : [data-part="fantasy.my-team.picker-stat-label"]
+  fantasy.my-team.picker-row-hovered.background : [data-part="fantasy.my-team.picker-row"]:hover:not([data-taken])
   fantasy.my-team.slot-active.border : [data-part="fantasy.my-team.empty-slot"][data-active] [data-part="fantasy.my-team.empty-circle"],[data-part="fantasy.my-team.bench-empty"][data-active]  |  [data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]
   fantasy.my-team.slot-active.outline-width : [data-part="fantasy.my-team.empty-slot"][data-active],[data-part="fantasy.my-team.bench-empty"][data-active]
   fantasy.my-team.court-card-hovered.border : [data-part="fantasy.my-team.court-card"]:hover
@@ -1732,6 +1701,11 @@ body[data-area=betting]{
   fantasy.my-team.court-card-unavailable.text : [data-part="fantasy.my-team.court-card"][data-unavailable] [data-part="fantasy.my-team.card-name"]
   fantasy.my-team.card-panel.background : [data-part="fantasy.my-team.card-panel"]
   fantasy.my-team.bench-row.divider : [data-part="fantasy.my-team.bench-row"]::before,[data-part="fantasy.my-team.bench-row"]::after
+  fantasy.my-team.picker-filled.background : [data-part="fantasy.my-team.picker-filled"]
+  fantasy.my-team.picker-filled.text : [data-part="fantasy.my-team.picker-filled"]
+  fantasy.my-team.picker-filled.radius : [data-part="fantasy.my-team.picker-filled"]
+  fantasy.my-team.picker-filled.font-size : [data-part="fantasy.my-team.picker-filled"]
+  fantasy.my-team.picker-filled.font-weight : [data-part="fantasy.my-team.picker-filled"]
   fantasy.stat-table.buttons-focused.outline : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-offset : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
   fantasy.stat-table.buttons-focused.outline-width : .fw-dialog button:focus-visible,.fw-workbench button:focus-visible
@@ -1816,8 +1790,8 @@ body[data-area=betting]{
   fantasy.stat-table.first-column.shadow : .fw-t th:first-child
   fantasy.stat-table.first-column.shadow-size : .fw-t th:first-child
   fantasy.stat-table.first-column-body.background : .fw-t tbody th:first-child
-  fantasy.stat-table.first-column-team-and-position.font-size : .fw-t th:first-child .fw-who
-  fantasy.stat-table.first-column-team-and-position.text : .fw-t th:first-child .fw-who
+  fantasy.stat-table.first-column-team-and-position.font-size : .fw-t th:first-child .fw-who,[data-part="fantasy.my-team.picker-row"] .fw-who
+  fantasy.stat-table.first-column-team-and-position.text : .fw-t th:first-child .fw-who,[data-part="fantasy.my-team.picker-row"] .fw-who
   fantasy.stat-table.header.background : .fw-t thead
   fantasy.stat-table.header-cell.font-size : .fw-t thead th
   fantasy.stat-table.header-cell.font-weight : .fw-t thead th
@@ -1941,7 +1915,7 @@ body[data-area=betting]{
   fantasy.stat-table.switch-buttons.border : .fw-switch
   fantasy.stat-table.switch-buttons.border-width : .fw-switch
   fantasy.stat-table.switch-buttons.radius : .fw-switch
-  fantasy.stat-table.table.font-size : .fw-t
+  fantasy.stat-table.table.font-size : [data-part="fantasy.my-team.picker-row"]  |  .fw-t
   fantasy.stat-table.table-body.background : .fw-t tbody
   fantasy.stat-table.table-frame.border : .fw-table-wrap
   fantasy.stat-table.table-frame.border-width : .fw-table-wrap

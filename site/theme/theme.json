@@ -1369,15 +1369,6 @@
      "line-height": "16px",
      "text": "{semantic.muted}"
     },
-    "picker-search": {
-     "font-size": "14px",
-     "line-height": "20px",
-     "background": "{semantic.field}",
-     "border": "{semantic.border-control}",
-     "border-width": "1px",
-     "radius": "4px",
-     "text": "{semantic.text}"
-    },
     "picker-row": {
      "background": "transparent",
      "radius": "8px",
@@ -1385,25 +1376,6 @@
     },
     "picker-row-hovered": {
      "background": "{semantic.row-hover}"
-    },
-    "picker-name": {
-     "font-size": "12px",
-     "line-height": "16px",
-     "font-weight": "600"
-    },
-    "picker-next": {
-     "font-size": "12px",
-     "line-height": "16px",
-     "text": "{semantic.muted}"
-    },
-    "picker-stat": {
-     "font-size": "12px",
-     "line-height": "16px",
-     "font-weight": "600"
-    },
-    "picker-stat-label": {
-     "font-weight": "500",
-     "text": "{semantic.muted}"
     },
     "slot-active": {
      "border": "{semantic.accent-fantasy}",
@@ -1440,6 +1412,13 @@
     },
     "bench-row": {
      "divider": "{semantic.line}"
+    },
+    "picker-filled": {
+     "background": "{semantic.accent-fantasy}",
+     "text": "{semantic.text}",
+     "radius": "4px",
+     "font-size": "10px",
+     "font-weight": "700"
     }
    },
    "stat-table": {

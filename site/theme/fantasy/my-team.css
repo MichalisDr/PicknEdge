@@ -92,21 +92,28 @@ main:has(.mt-page){margin-top:0}
 [data-part="fantasy.my-team.card-main"]{flex:0 1 var(--fantasy-my-team-card-main-flex-basis);min-width:0}
 [data-part="fantasy.my-team.picker"]{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;gap:var(--fantasy-my-team-picker-gap);height:var(--fantasy-my-team-picker-sheet-height);padding:var(--fantasy-stat-table-filters-drawer-padding);background:var(--fantasy-stat-table-filters-drawer-background);border:var(--fantasy-stat-table-filters-drawer-border-width) solid var(--fantasy-stat-table-filters-drawer-border);border-radius:var(--fantasy-stat-table-filters-drawer-radius-below-650px);color:var(--fantasy-stat-table-filters-drawer-text)}
 [data-part="fantasy.my-team.picker"] .fw-fd-head{margin-bottom:0}
-[data-part="fantasy.my-team.picker-search"]{flex:none;display:block;margin:0;height:var(--fantasy-my-team-picker-search-height);padding:var(--fantasy-my-team-picker-search-padding);background:var(--fantasy-my-team-picker-search-background);border:var(--fantasy-my-team-picker-search-border-width) solid var(--fantasy-my-team-picker-search-border);border-radius:var(--fantasy-my-team-picker-search-radius);color:var(--fantasy-my-team-picker-search-text);font-size:var(--fantasy-my-team-picker-search-font-size);line-height:var(--fantasy-my-team-picker-search-line-height)}
-[data-part="fantasy.my-team.picker-chips"]{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--fantasy-my-team-picker-chips-gap)}
+/* the toolbar: the Players search field and Filters button on one row (the search group's gap), the G / F / C boxes under it (inactive) */
+[data-part="fantasy.my-team.picker-toolbar"]{flex:none;display:flex;align-items:center;gap:var(--fantasy-stat-table-players-search-group-gap)}
+[data-part="fantasy.my-team.picker-toolbar"] [data-part="fantasy.stat-table.players-search"]{flex:1;min-width:0}
+[data-part="fantasy.my-team.picker"] [data-part="fantasy.stat-table.players-position-buttons"]{flex:none}
+[data-part="fantasy.my-team.picker"] [data-part="fantasy.stat-table.players-position-buttons"] button:disabled{cursor:default}
+/* the Filters drawer covers the panel */
+[data-part="fantasy.my-team.picker"] .fw-fd{position:absolute;inset:0;z-index:1;align-self:stretch;justify-self:stretch;width:auto;height:auto;max-height:none;border-radius:inherit}
 [data-part="fantasy.my-team.picker-list"]{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--fantasy-my-team-picker-list-gap);margin:0;padding:0;list-style:none;scrollbar-width:thin;scrollbar-color:var(--fantasy-stat-table-scrollbar-thumb-background) var(--fantasy-stat-table-scrollbar-track-background)}
-[data-part="fantasy.my-team.picker-row"]{display:flex;align-items:center;flex:1;gap:var(--fantasy-my-team-picker-row-gap);min-width:0;padding:var(--fantasy-my-team-picker-row-padding);text-align:left;background:var(--fantasy-my-team-picker-row-background);border:0;border-radius:var(--fantasy-my-team-picker-row-radius);color:var(--fantasy-my-team-picker-row-text)}
-[data-part="fantasy.my-team.picker-list"] li{display:flex;flex:none}
-[data-part="fantasy.my-team.picker-row"]:hover:not([aria-disabled=true]){background:var(--fantasy-my-team-picker-row-hovered-background)}
-[data-part="fantasy.my-team.picker-row"][aria-disabled=true]{opacity:.4;cursor:default}
-[data-part="fantasy.my-team.picker-row"] [data-part="fantasy.my-team.slot-portrait"]{flex:none}
-[data-part="fantasy.my-team.picker-player"]{display:flex;flex:1;flex-direction:column;min-width:0}
-[data-part="fantasy.my-team.picker-meta"]{display:flex;align-items:center;gap:var(--fantasy-my-team-picker-meta-gap);min-width:0}
-[data-part="fantasy.my-team.picker-name"]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fantasy-my-team-picker-name-font-size);line-height:var(--fantasy-my-team-picker-name-line-height);font-weight:var(--fantasy-my-team-picker-name-font-weight)}
-[data-part="fantasy.my-team.picker-next"]{white-space:nowrap;font-size:var(--fantasy-my-team-picker-next-font-size);line-height:var(--fantasy-my-team-picker-next-line-height);color:var(--fantasy-my-team-picker-next-text)}
-[data-part="fantasy.my-team.picker-stat"]{display:flex;flex:none;flex-direction:column;align-items:flex-end;min-width:var(--fantasy-my-team-picker-stat-min-width);font-variant-numeric:tabular-nums;font-size:var(--fantasy-my-team-picker-stat-font-size);line-height:var(--fantasy-my-team-picker-stat-line-height);font-weight:var(--fantasy-my-team-picker-stat-font-weight)}
-[data-part="fantasy.my-team.picker-stat-label"]{font-weight:var(--fantasy-my-team-picker-stat-label-font-weight);color:var(--fantasy-my-team-picker-stat-label-text)}
-[data-part="fantasy.my-team.picker-cr"]{display:flex;flex:none;justify-content:flex-end;min-width:var(--fantasy-my-team-picker-cr-min-width)}
+/* a row: the Players name cell; the whole row picks the player */
+[data-part="fantasy.my-team.picker-row"]{display:flex;flex:none;align-items:center;gap:var(--fantasy-my-team-picker-row-gap);min-width:0;padding:var(--fantasy-my-team-picker-row-padding);background:var(--fantasy-my-team-picker-row-background);border-radius:var(--fantasy-my-team-picker-row-radius);color:var(--fantasy-my-team-picker-row-text);cursor:pointer}
+[data-part="fantasy.my-team.picker-row"]>[data-part="fantasy.stat-table.players-name-cell"]{flex:1;min-width:0}
+/* the name and the team line read the Players table's first-column rules (table.css), at the table's font size */
+[data-part="fantasy.my-team.picker-row"]{font-size:var(--fantasy-stat-table-table-font-size)}
+[data-part="fantasy.my-team.picker-row"] .fw-name{font-weight:700}
+[data-part="fantasy.my-team.picker-row"] [data-part="fantasy.stat-table.name-cell-identity"]{flex:1}
+[data-part="fantasy.my-team.picker-row"]:hover:not([data-taken]){background:var(--fantasy-my-team-picker-row-hovered-background)}
+/* a player already in this team: a lighter row, and the FILLED x chip where the CR box and the Value chip stand */
+[data-part="fantasy.my-team.picker-row"][data-taken]{cursor:default}
+[data-part="fantasy.my-team.picker-row"][data-taken]>[data-part="fantasy.stat-table.players-name-cell"]{opacity:.5}
+[data-part="fantasy.my-team.picker-filled"]{display:flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:var(--fantasy-my-team-picker-filled-width);min-height:var(--fantasy-my-team-picker-filled-min-height);padding:var(--fantasy-my-team-picker-filled-padding);gap:var(--fantasy-my-team-picker-filled-gap);background:var(--fantasy-my-team-picker-filled-background);border:0;border-radius:var(--fantasy-my-team-picker-filled-radius);color:var(--fantasy-my-team-picker-filled-text);font-size:var(--fantasy-my-team-picker-filled-font-size);font-weight:var(--fantasy-my-team-picker-filled-font-weight);cursor:pointer}
+[data-part="fantasy.my-team.picker-filled-icon"]{display:flex}
+[data-part="fantasy.my-team.picker-filled-icon"] svg{width:var(--fantasy-my-team-picker-filled-icon-width);height:var(--fantasy-my-team-picker-filled-icon-height)}
 /* Large screens (from 960 px, where the card has its full width): the court is the shot chart's half court, 856 px wide, on the card's own colour, and the
    starters stand at fixed places: centres, forwards and guards at 20 %, 50 % and 80 % of its height, one, two or three across at fixed fractions of its width.
    The picker is a panel over the right of the court, so the card and the court never change size. */
@@ -153,6 +160,7 @@ main:has(.mt-page){margin-top:0}
 /* the '-' that stands for a CR or a Value without data, and the bench plus's circle, are for large screens */
 [data-part="fantasy.my-team.card-figures"]>[data-missing]{display:none}
 [data-part="fantasy.my-team.bench-empty"] [data-part="fantasy.my-team.empty-circle"]{display:contents}
+@media(max-width:959px){[data-part="fantasy.my-team.bench-empty"] [data-part="fantasy.my-team.empty-label"]{display:none}}
 /* 360 px phones: three cards and their gaps must still fit inside the court, so the card is as wide as the portrait. */
 @media(max-width:380px){[data-part="fantasy.my-team.court-row"]{gap:var(--fantasy-my-team-court-row-gap-below-380px)}
 [data-part="fantasy.my-team.court-card"],[data-part="fantasy.my-team.empty-slot"],[data-part="fantasy.my-team.bench-slot"]{width:var(--fantasy-my-team-court-card-width-below-380px)}}

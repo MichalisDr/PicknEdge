@@ -4,7 +4,7 @@ import { Data } from '../../core/data.js';
 import * as Windows from '../../core/windows.js';
 import * as TM from '../../core/table-model.js';
 import { state, resetFilters } from './table-state.js';
-import { moveState } from './table-filters.js';
+import { wireDrawer } from './table-filters.js';
 import { loadTable } from './table-data.js';
 import { tableHtml, errorHtml, loadingHtml } from './table-view.js';
 import { wirePopups } from './table-popups.js';
@@ -70,34 +70,12 @@ function headerSort() {
 }
 
 /* The Filters drawer: every change applies at once. The Credits bar updates the numbers and the segment while dragging (no redraw, so the drag is not interrupted) and redraws the table on release. */
-function wireDrawer() {
-  const range = shown.range, num = el => (el.value === '' ? NaN : Number(el.value));
-  host.querySelectorAll('[data-team]').forEach(el => { el.onchange = () => { const c = el.dataset.team; state.team = el.checked ? [...state.team, c] : state.team.filter(x => x !== c); draw(); }; });
-  const all = host.querySelector('[data-team-all]'), none = host.querySelector('[data-team-none]');
-  if (all) all.onclick = () => { state.team = Object.keys(shown.roster.teams); draw(); };
-  if (none) none.onclick = () => { state.team = []; draw(); };
-  const bar = host.querySelectorAll('[data-cr]');
-  const paint = h => {
-    const span = range.max - range.min || 1, out = k => host.querySelector(`[data-cr-out="${k}"]`), seg = host.querySelector('[data-cr-seg]');
-    out('lo').textContent = h.lo.toFixed(1); out('hi').textContent = h.hi.toFixed(1);
-    seg.style.marginLeft = ((h.lo - range.min) / span) * 100 + '%'; seg.style.setProperty('margin-right', ((range.max - h.hi) / span) * 100 + '%');
-    bar.forEach(i => { i.value = i.dataset.cr === 'lo' ? h.lo : h.hi; if (i.dataset.cr === 'lo') i.toggleAttribute('data-top', h.lo > range.min + span / 2); });
-    const box = host.querySelector('[data-filter="maxCr"]'); if (box) box.value = h.hi.toFixed(1);
-  };
-  bar.forEach(i => { i.oninput = () => paint(moveState(state, range, i.dataset.cr, num(i))); i.onchange = () => draw(); });
-  host.querySelectorAll('[data-filter]').forEach(el => {
-    el.onchange = () => {
-      const k = el.dataset.filter;
-      if (k === 'showAll') state.showAll = el.checked;
-      else if (k === 'maxCr') moveState(state, range, 'hi', num(el));   // the same value as the bar's upper handle
-      else state[k] = Math.max(0, num(el) || 0);
-      draw();
-    };
+function wireDrawerHere() {
+  wireDrawer(host, state, { range: shown.range, teams: Object.keys(shown.roster.teams) }, {
+    draw,
+    close: () => { state.filters = false; draw(); },
+    reset: () => { resetFilters(state); draw(); },   // G / F / C, search, window and Sort by value are untouched
   });
-  const close = host.querySelector('[data-filters-close]');
-  if (close) close.onclick = () => { state.filters = false; draw(); };
-  const reset = host.querySelector('[data-filters-reset]');
-  if (reset) reset.onclick = () => { resetFilters(state); draw(); };   // the drawer stays open; G / F / C, search, window and Sort by value are untouched
 }
 
 function wire() {
@@ -110,7 +88,7 @@ function wire() {
   headerSort();
   const filters = host.querySelector('[data-filters]');
   if (filters) filters.onclick = () => { state.filters = !state.filters; draw(); };
-  wireDrawer();
+  wireDrawerHere();
   on('[data-open]', 'onclick', b => openCard(state.entity, b.dataset.open, { win: state.win, mode: state.view }));
   wirePopups(host, state, shown);
   const search = host.querySelector('input[type=search]');

@@ -1,86 +1,95 @@
-/* The player picker of the team card: a panel beside the court on wide screens, a bottom sheet elsewhere (the style sheet decides). It lists the
-   players for one empty slot, with a name search and a CR / PIR / MIN order; a court slot is locked to its position, a bench slot has ALL / G / F / C.
-   A player already in the team is listed dimmed and cannot be picked. The head, title and close button are the Filters drawer's, the sort chips the
-   card's, the position boxes the Players toolbar's, the portrait the gallery's, the badge and CR box the Players name cell's. */
+/* The player picker of the team card: a panel over the court on large screens, a bottom sheet elsewhere (the style sheet decides). One slot, one picker:
+   it lists only the position of the slot it was opened for (court and bench alike), highest CR first. The toolbar is the Players toolbar's (search field
+   and Filters button on one row, the G / F / C boxes under it, inactive, with the slot's position selected); the Filters drawer is the Players table's,
+   with the below-thresholds switch off. A row is the Players name cell (badge, name, team and next game, CR box, Value chip). A player already in this
+   team stays in the list, lighter, with a FILLED x chip in place of the CR box and the Value chip: it takes the player out of the team. */
 import { esc } from '../../core/html.js';
-import { SIXTH_MAN, positionsOf } from '../../core/team-model.js';
-import { ICONS } from '../tables/table-filters.js';
-import { figuresHtml } from '../tables/table-name-cell.js';
-import { POSITION_NAMES, portraitHtml } from './court-view.js';
+import { POSITIONS, SIXTH_MAN, slotPosition } from '../../core/team-model.js';
+import { ICONS, crRange, drawerHtml, passes, wireDrawer } from '../tables/table-filters.js';
+import { FILTER_DEFAULTS, filtersActive, resetFilters } from '../tables/table-state.js';
+import { playerNameCellHtml } from '../tables/table-name-cell.js';
+import { filtersButtonHtml, searchFieldHtml } from '../tables/table-toolbar.js';
+import { POSITION_NAMES } from './court-view.js';
 
-export const SORTS = [['cr', 'CR'], ['pir', 'PIR'], ['min', 'MIN']];
-export const DEFAULT_SORT = 'pir';
-const POSITION_CHIPS = ['ALL', 'G', 'F', 'C'];
 const part = key => `data-part="fantasy.my-team.${key}"`;
 
-/** What a slot asks for: { title, position } (position null = any, with the position chips). slot: { area: 'starters' | 'bench', index }. */
+/** What a slot asks for: { title, position }. slot: { area: 'starters' | 'bench', index }. */
 export function slotRequest(team, { area, index }) {
-  if (area === 'starters') {
-    const position = positionsOf(team.formation)[index];
-    return { title: `Choose a ${POSITION_NAMES[position].toLowerCase()}`, position };
-  }
-  return { title: index === SIXTH_MAN ? 'Choose a 6th man' : 'Choose a bench player', position: null };
+  const position = slotPosition(team.formation, area, index), name = POSITION_NAMES[position].toLowerCase();
+  return { title: area === 'bench' && index === SIXTH_MAN ? `Choose a 6th man (${name})` : `Choose a ${name}`, position };
 }
 
 /* Lower case without accents: "doncic" finds "Dončić". */
 const plain = text => String(text).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-/** The players to list. pool: [{ id, fullName, pos, sort: { cr, pir, min } }]. Highest first; a player without the number goes last; ties by name. */
-export function pickerList(pool, { position = null, chip = 'ALL', query = '', sort = DEFAULT_SORT } = {}) {
-  const wanted = position ?? (chip === 'ALL' ? null : chip), text = plain(query.trim());
-  const value = p => (Number.isFinite(p.sort[sort]) ? p.sort[sort] : -Infinity);
-  return pool.filter(p => (!wanted || p.pos === wanted) && (!text || plain(p.fullName).includes(text)))
-    .sort((a, b) => (value(b) > value(a) ? 1 : value(b) < value(a) ? -1 : a.fullName.localeCompare(b.fullName)));
+/** The players to list. pool: [{ id, fullName, pos, filter: { team, cr, value, gp, min, listed } }]; filters: the drawer's fields (table-state.js);
+    range: the Credits range of the pool. Only the slot's position; the drawer filters, and the players under the minimum thresholds only with the switch
+    on; highest CR first, a player without credits last, ties by name. */
+export function pickerList(pool, { position, query = '', filters = FILTER_DEFAULTS, range = crRange(pool.map(p => p.filter.cr)) }) {
+  const text = plain(query.trim()), cr = p => (Number.isFinite(p.filter.cr) ? p.filter.cr : -Infinity);
+  return pool.filter(p => p.pos === position && (filters.showAll || p.filter.listed) && passes(filters, range, p.filter) && (!text || plain(p.fullName).includes(text)))
+    .sort((a, b) => cr(b) - cr(a) || a.fullName.localeCompare(b.fullName));
 }
 
-function rowHtml(p, taken) {
-  const next = p.next ? `${p.next.home ? 'vs' : '@'} ${p.next.code}` : '';
-  const stat = (label, value) => `<span ${part('picker-stat')}><span ${part('picker-stat-label')}>${label}</span><span>${esc(value)}</span></span>`;
-  return `<li><button type="button" ${part('picker-row')} data-pick="${esc(p.id)}"${taken ? ' aria-disabled="true"' : ''}>
-    ${portraitHtml(p)}
-    <span ${part('picker-player')}><span ${part('picker-name')} title="${esc(p.fullName)}">${esc(p.name)}</span><span ${part('picker-meta')}>${['G', 'F', 'C'].includes(p.pos) ? `<span data-part="fantasy.stat-table.name-cell-position-badge" title="Position">${p.pos}</span>` : ''}<span ${part('picker-next')}>${taken ? 'in roster' : esc(next)}</span></span></span>
-    ${stat('PIR', p.pir)}${stat('MIN', p.min)}
-    <span ${part('picker-cr')}>${figuresHtml(p.info?.cr == null ? null : { cr: p.info.cr, value: null })}</span>
-  </button></li>`;
+/** One row: the Players name cell. A player in this team: no figures, the FILLED x chip in their place. */
+function rowHtml(p, roster, taken) {
+  const cell = playerNameCellHtml({ id: p.id, name: p.fullName, full: p.fullName, team: p.filter.team, pos: p.pos, next: p.nextGame ?? null }, roster, taken ? null : p.info ?? null);
+  const filled = `<button type="button" ${part('picker-filled')} data-remove-player="${esc(p.id)}" aria-label="Remove ${esc(p.fullName)} from this team">FILLED<span ${part('picker-filled-icon')} aria-hidden="true">${ICONS.close}</span></button>`;
+  return `<li ${part('picker-row')} data-pick="${esc(p.id)}"${taken ? ' data-taken' : ''}>${cell}${taken ? filled : ''}</li>`;
 }
 
 /** The rows of the list; taken = the ids already in the team. */
-export const listHtml = (players, taken) => (players.length ? players.map(p => rowHtml(p, taken.includes(p.id))).join('') : '<li class="fw-empty" role="status">No matching players</li>');
-
-const chips = (dataPart, label, attr, options, selected) => `<div role="group" aria-label="${label}" data-part="${dataPart}">${options.map(([v, text]) => `<button type="button" ${attr}="${v}" aria-pressed="${v === selected}">${text}</button>`).join('')}</div>`;
+export const listHtml = (players, roster, taken) => (players.length ? players.map(p => rowHtml(p, roster, taken.includes(p.id))).join('') : '<li class="fw-empty" role="status">No matching players</li>');
 
 /** The panel without its rows. request = slotRequest(...). */
 export function pickerHtml(request) {
+  const chips = POSITIONS.map(v => `<button type="button" disabled aria-pressed="${v === request.position}">${v}</button>`).join('');
   return `<aside ${part('picker')} aria-label="${esc(request.title)}">
     <div class="fw-fd-head"><h2 class="fw-fd-title">${esc(request.title)}</h2><button type="button" class="fw-fd-close" data-picker-close aria-label="Close the player picker">${ICONS.close}</button></div>
-    <input ${part('picker-search')} type="search" data-picker-search placeholder="Find player" aria-label="Find player" autocomplete="off">
-    <div ${part('picker-chips')}>${chips('fantasy.player-card.window-buttons', 'Sort by', 'data-sort-by', SORTS, DEFAULT_SORT)}${request.position ? '' : chips('fantasy.stat-table.players-position-buttons', 'Player position', 'data-chip', POSITION_CHIPS.map(c => [c, c]), 'ALL')}</div>
+    <div ${part('picker-toolbar')}>${searchFieldHtml('Find player', '')}<span data-picker-filters>${filtersButtonHtml(false, false)}</span></div>
+    <div role="group" aria-label="Player position" data-part="fantasy.stat-table.players-position-buttons">${chips}</div>
     <ul ${part('picker-list')} data-picker-list></ul>
+    <div data-picker-drawer></div>
   </aside>`;
 }
 
-/** Put a picker into `host` and wire it. Returns its element. onPick(id) and onClose() are the card's. */
-export function mountPicker(host, { request, pool, taken, onPick, onClose }) {
+/** Put a picker into `host` and wire it. Returns its element. onPick(id), onRemove(id) and onClose() are the card's. */
+export function mountPicker(host, { request, pool, roster, taken, onPick, onRemove, onClose }) {
   host.insertAdjacentHTML('beforeend', pickerHtml(request));
-  const el = host.lastElementChild, list = el.querySelector('[data-picker-list]'), search = el.querySelector('[data-picker-search]');
-  const state = { position: request.position, chip: 'ALL', query: '', sort: DEFAULT_SORT };
-  const draw = () => { list.innerHTML = listHtml(pickerList(pool, state), taken); list.scrollTop = 0; };
-  const choose = (attr, key) => el.querySelectorAll(`[${attr}]`).forEach(b => {
-    b.onclick = () => {
-      state[key] = b.getAttribute(attr);
-      el.querySelectorAll(`[${attr}]`).forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-      draw();
-    };
-  });
-  choose('data-sort-by', 'sort');
-  choose('data-chip', 'chip');
-  search.oninput = () => { state.query = search.value; draw(); };
+  const el = host.lastElementChild, list = el.querySelector('[data-picker-list]'), search = el.querySelector('input[type=search]');
+  const drawerHost = el.querySelector('[data-picker-drawer]'), buttonHost = el.querySelector('[data-picker-filters]');
+  const range = crRange(pool.filter(p => p.pos === request.position).map(p => p.filter.cr)), teamCount = Object.keys(roster.teams).length;
+  const state = { query: '', filters: { ...FILTER_DEFAULTS, team: [] }, open: false };
+  const drawList = () => { list.innerHTML = listHtml(pickerList(pool, { position: request.position, query: state.query, filters: state.filters, range }), roster, taken); list.scrollTop = 0; };
+  /* The Filters button and the drawer are redrawn on every change, as on the Players table (the focus and the drawer's scroll stay). */
+  function drawFilters() {
+    const keep = document.activeElement?.dataset?.fkey, body = drawerHost.querySelector('.fw-fd-body'), top = body ? body.scrollTop : 0;
+    buttonHost.innerHTML = filtersButtonHtml(state.open, state.open || filtersActive(state.filters, teamCount));
+    buttonHost.firstElementChild.onclick = () => { state.open = !state.open; drawFilters(); };
+    drawerHost.innerHTML = state.open ? drawerHtml(state.filters, { range, roster }) : '';
+    if (!state.open) return;
+    const nb = drawerHost.querySelector('.fw-fd-body');
+    if (nb) nb.scrollTop = top;
+    if (keep) drawerHost.querySelector(`[data-fkey="${keep}"]`)?.focus({ preventScroll: true });
+    wireDrawer(drawerHost, state.filters, { range, teams: Object.keys(roster.teams) }, {
+      draw: () => { drawFilters(); drawList(); },
+      close: () => { state.open = false; drawFilters(); buttonHost.firstElementChild.focus(); },
+      reset: () => { resetFilters(state.filters); drawFilters(); drawList(); },
+    });
+  }
+  search.oninput = () => { state.query = search.value; drawList(); };
+  /* The FILLED chip takes the player out of this team; any other row puts its player in the slot. */
   list.onclick = e => {
+    const remove = e.target.closest('[data-remove-player]');
+    if (remove) return onRemove(remove.dataset.removePlayer);
     const row = e.target.closest('[data-pick]');
-    if (row && row.getAttribute('aria-disabled') !== 'true') onPick(row.dataset.pick);
+    if (row && !row.hasAttribute('data-taken')) onPick(row.dataset.pick);
   };
+  /* Esc closes the drawer first, then the picker (the card handles the picker). */
+  drawerHost.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); state.open = false; drawFilters(); buttonHost.firstElementChild.focus(); } };
   el.querySelector('[data-picker-close]').onclick = onClose;
-  draw();
+  drawFilters();
+  drawList();
   el.scrollIntoView?.({ block: 'nearest' });
   /* On a touch screen the search field would open the keyboard over the sheet, so the focus starts on Close there. */
   (globalThis.matchMedia?.('(pointer:coarse)').matches ? el.querySelector('[data-picker-close]') : search).focus({ preventScroll: true });

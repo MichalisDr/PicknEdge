@@ -1,65 +1,94 @@
-// My Team picker: what a slot asks for, the list (position, search, order), the rows and the reused parts.
+// My Team picker: what a slot asks for (one position), the list (position, thresholds, Filters drawer, search, CR order), the rows (the Players name
+// cell, the FILLED chip of a player already in the team) and the reused toolbar parts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { pickerList, slotRequest, listHtml, pickerHtml } from '../../site/fantasy/my-team/picker.js';
 import { pickerPool } from '../../site/fantasy/my-team/team-page.js';
-import { emptyTeam } from '../../site/core/team-model.js';
+import { FORMATIONS, benchPositions, emptyTeam, positionsOf } from '../../site/core/team-model.js';
+import { FILTER_DEFAULTS } from '../../site/fantasy/tables/table-state.js';
+import { loadIcons } from '../../site/core/icons.js';
+import { CARD_ICONS } from '../../site/fantasy/my-team/team-card.js';
 
-const player = (id, fullName, pos, cr, pir, min) => ({ id, fullName, name: fullName, pos, portrait: null, next: { home: true, code: 'ASV' }, info: cr === null ? null : { cr }, pir: String(pir ?? '—'), min: String(min ?? '—'), sort: { cr, pir, min } });
-const pool = [player('1', 'Ana Dončić', 'G', 10, 5, 30), player('2', 'Bob Guard', 'G', 12, 20, 10), player('3', 'Cy Forward', 'F', null, 9, 20), player('4', 'Di Center', 'C', 15, null, null), player('5', 'Al Guard', 'G', 8, 5, 25)];
+await loadIcons(CARD_ICONS, async name => readFileSync(new URL(`../../site/assets/icons/${name}.svg`, import.meta.url), 'utf8'));
+
+const player = (id, fullName, pos, cr, { team = 'ASV', listed = true, value = 1, gp = 5, min = 20 } = {}) => ({
+  id, fullName, name: fullName, pos, portrait: null, info: cr === null ? null : { cr, value }, nextGame: { home: true, opp: 'OLY' },
+  filter: { team, cr, value, gp, min, pir: 10, listed },
+});
+const pool = [player('1', 'Ana Dončić', 'G', 10), player('2', 'Bob Guard', 'G', 12, { team: 'OLY' }), player('3', 'Cy Forward', 'F', null), player('4', 'Di Center', 'C', 15),
+  player('5', 'Al Guard', 'G', 10), player('6', 'Low Guard', 'G', 20, { listed: false }), player('7', 'No Credits', 'G', null)];
+const roster = { teams: { ASV: 'Asvel', OLY: 'Olympiacos' }, players: {} };
 const ids = list => list.map(p => p.id).join('');
+const filters = extra => ({ ...FILTER_DEFAULTS, team: [], ...extra });
 
-test('a court slot asks for its position; the bench for anyone', () => {
+test('every slot asks for its own position, court and bench alike; the 6th man says so', () => {
   const team = emptyTeam('T', '2-1-2');
   assert.deepEqual(slotRequest(team, { area: 'starters', index: 0 }), { title: 'Choose a guard', position: 'G' });
   assert.deepEqual(slotRequest(team, { area: 'starters', index: 2 }), { title: 'Choose a forward', position: 'F' });
   assert.deepEqual(slotRequest(team, { area: 'starters', index: 4 }), { title: 'Choose a center', position: 'C' });
-  assert.deepEqual(slotRequest(team, { area: 'bench', index: 0 }), { title: 'Choose a 6th man', position: null });
-  assert.deepEqual(slotRequest(team, { area: 'bench', index: 3 }), { title: 'Choose a bench player', position: null });
-});
-
-test('order: PIR by default, highest first, ties by name, no number last', () => {
-  assert.equal(ids(pickerList(pool)), '23514');
-  assert.equal(ids(pickerList(pool, { sort: 'cr' })), '42153');
-  assert.equal(ids(pickerList(pool, { sort: 'min' })), '15324');
-});
-
-test('position: a locked slot ignores the chips; the bench follows them', () => {
-  assert.equal(ids(pickerList(pool, { position: 'G', chip: 'C' })), '251');
-  assert.equal(ids(pickerList(pool, { chip: 'F' })), '3');
-  assert.equal(pickerList(pool, { chip: 'ALL' }).length, 5);
-});
-
-test('search: by name, without case or accents', () => {
-  assert.equal(ids(pickerList(pool, { query: ' doncic ' })), '1');
-  assert.equal(ids(pickerList(pool, { query: 'GUARD' })), '25');
-  assert.equal(ids(pickerList(pool, { query: 'zz' })), '');
-});
-
-test('rows: next opponent, PIR, MIN and the CR box only; a player in the team is dimmed and says so', () => {
-  const html = listHtml(pool.slice(0, 2), ['2']);
-  assert.equal(html.match(/data-pick=/g).length, 2);
-  assert.equal(html.match(/aria-disabled="true"/g).length, 1);
-  assert.match(html, /data-pick="2" aria-disabled="true"[\s\S]*>in roster</);
-  assert.ok(html.includes('>vs ASV<') && html.includes('name-cell-cr-box') && !html.includes('value-chip'));
-  assert.ok(!listHtml([pool[2]], []).includes('cr-box'), 'no credits, no box');
-  assert.ok(listHtml([], []).includes('No matching players'));
-});
-
-test('panel: drawer head and close, card sort chips; position boxes only without a locked position', () => {
-  const bench = pickerHtml({ title: 'Choose a bench player', position: null }), court = pickerHtml({ title: 'Choose a guard', position: 'G' });
-  for (const html of [bench, court]) {
-    assert.ok(html.includes('class="fw-fd-title"') && html.includes('class="fw-fd-close"') && html.includes('data-part="fantasy.player-card.window-buttons"'));
-    assert.match(html, /data-sort-by="pir" aria-pressed="true"/);
+  assert.deepEqual(slotRequest(team, { area: 'bench', index: 0 }), { title: 'Choose a 6th man (guard)', position: 'G' });
+  assert.deepEqual(slotRequest(team, { area: 'bench', index: 4 }), { title: 'Choose a forward', position: 'F' });
+  for (const f of FORMATIONS) {
+    const t = emptyTeam('T', f);
+    positionsOf(f).forEach((p, i) => assert.equal(slotRequest(t, { area: 'starters', index: i }).position, p));
+    benchPositions(f).forEach((p, i) => assert.equal(slotRequest(t, { area: 'bench', index: i }).position, p));
   }
-  assert.deepEqual([...bench.matchAll(/data-chip="(\w+)"/g)].map(m => m[1]), ['ALL', 'G', 'F', 'C']);
-  assert.ok(!court.includes('data-chip'));
 });
 
-test('the pool: players of the Season view who are still on a roster', () => {
-  const roster = { teams: {}, players: { a: { name: 'A', pos: 'G', active: 1 }, gone: { name: 'Gone', pos: 'G', active: 0 } } };
-  const season = { keys: ['a', 'gone', 'unknown'], row: () => ({ pos: 'G', team: 'X' }), get: (id, m) => ({ value: m === 'pir' ? 7 : 20 }) };
-  const [only, ...rest] = pickerPool({ roster, season, nextOf: new Map() });
+test('only the slot\'s position, over the minimum thresholds, highest CR first; ties by name; no credits last', () => {
+  assert.equal(ids(pickerList(pool, { position: 'G' })), '2517');
+  assert.equal(ids(pickerList(pool, { position: 'C' })), '4');
+  assert.equal(ids(pickerList(pool, { position: 'G', filters: filters({ showAll: true }) })), '62517', 'the switch adds the players under the thresholds');
+});
+
+test('the Filters drawer narrows the list as on the Players table; search by name without case or accents', () => {
+  assert.equal(ids(pickerList(pool, { position: 'G', filters: filters({ team: ['OLY'] }) })), '2');
+  assert.equal(ids(pickerList(pool, { position: 'G', filters: filters({ maxCr: 11 }), range: { min: 10, max: 20 } })), '51');
+  assert.equal(ids(pickerList(pool, { position: 'G', query: ' doncic ' })), '1');
+  assert.equal(ids(pickerList(pool, { position: 'G', query: 'GUARD' })), '25');
+  assert.equal(ids(pickerList(pool, { position: 'G', query: 'zz' })), '');
+});
+
+test('rows: the Players name cell (badge, name, team and next game, CR box, Value chip), no portrait, no PIR or MIN', () => {
+  const html = listHtml(pool.slice(0, 2), roster, []);
+  assert.equal(html.match(/data-pick=/g).length, 2);
+  assert.ok(html.includes('data-part="fantasy.stat-table.players-name-cell"') && html.includes('name-cell-position-badge') && html.includes('name-cell-cr-box') && html.includes('name-cell-value-chip'));
+  assert.ok(html.includes('ASV vs OLY'));
+  assert.ok(!/slot-portrait|<img|PIR|MIN/.test(html));
+  assert.ok(listHtml([], roster, []).includes('No matching players'));
+});
+
+test('a player already in this team: a lighter row, and a FILLED x chip in place of the CR box and the Value chip', () => {
+  const html = listHtml(pool.slice(0, 2), roster, ['2']);
+  assert.equal(html.match(/data-taken/g).length, 1);
+  assert.match(html, /data-pick="2" data-taken>[\s\S]*<button type="button" data-part="fantasy\.my-team\.picker-filled" data-remove-player="2" aria-label="Remove Bob Guard from this team">FILLED</);
+  const taken = html.slice(html.indexOf('data-pick="2"'));
+  assert.ok(!taken.includes('name-cell-cr-box') && !taken.includes('name-cell-value-chip'));
+});
+
+test('panel: drawer head and close; search field and Filters button on one row; G F C inactive with the slot\'s position selected; no sort chips', () => {
+  const html = pickerHtml({ title: 'Choose a forward', position: 'F' });
+  assert.ok(html.includes('class="fw-fd-title"') && html.includes('class="fw-fd-close"'));
+  assert.match(html, /fantasy\.my-team\.picker-toolbar"><label data-part="fantasy\.stat-table\.players-search">[\s\S]*data-part="fantasy\.stat-table\.players-filters-button" data-filters aria-expanded="false" data-active="false"/);
+  assert.deepEqual([...html.matchAll(/<button type="button" disabled aria-pressed="(\w+)">(\w)</g)].map(m => m[2] + m[1]), ['Gfalse', 'Ftrue', 'Cfalse']);
+  assert.ok(!/data-sort-by|window-buttons|data-chip/.test(html));
+  assert.ok(html.indexOf('picker-toolbar') < html.indexOf('players-position-buttons'), 'the boxes under the toolbar');
+});
+
+test('the Filters drawer of the picker starts with the below-thresholds switch off (the table defaults)', () => {
+  assert.equal(FILTER_DEFAULTS.showAll, false);
+  assert.match(readFileSync(new URL('../../site/fantasy/my-team/picker.js', import.meta.url), 'utf8'), /filters: \{ \.\.\.FILTER_DEFAULTS, team: \[\] \}/);
+});
+
+test('the pool: players of the Season view who are still on a roster, with what the filters and the thresholds read', () => {
+  const roster = { teams: {}, players: { a: { name: 'A', pos: 'G', active: 1 }, b: { name: 'B', pos: 'G', active: 1 }, gone: { name: 'Gone', pos: 'G', active: 0 } } };
+  const stats = { a: { gp: 5, min: 20, pir: 7 }, b: { gp: 5, min: 4, pir: 7 } };
+  const season = { keys: ['a', 'b', 'gone', 'unknown'], row: () => ({ pos: 'G', team: 'X' }), get: (id, m) => ({ value: stats[id]?.[m] ?? 0 }) };
+  const rule = { windows: { season: { minGp: 1, minMin: 10, minPir: 5 } } };
+  const [a, b, ...rest] = pickerPool({ roster, season, nextOf: new Map([['X', { home: false, opp: 'Y' }]]), rule });
   assert.equal(rest.length, 0);
-  assert.deepEqual([only.id, only.sort], ['a', { cr: null, pir: 7, min: 20 }]);
+  assert.deepEqual([a.id, a.filter], ['a', { team: 'X', cr: null, value: null, gp: 5, min: 20, pir: 7, listed: true }]);
+  assert.deepEqual(a.nextGame, { home: false, opp: 'Y' });
+  assert.equal(b.filter.listed, false, 'under the minutes threshold');
 });

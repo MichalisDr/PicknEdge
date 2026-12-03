@@ -28,20 +28,51 @@ test('court rows go from the basket down: centres, forwards, guards', () => {
   assert.deepEqual(M.slotRows('2-1-2'), [{ position: 'C', indexes: [3, 4] }, { position: 'F', indexes: [2] }, { position: 'G', indexes: [0, 1] }]);
 });
 
-test('changing formation keeps players by position, in order, up to the new counts', () => {
-  const team = frozen(full());
-  assert.deepEqual(M.setFormation(team, '2-1-2').starters, ['g1', 'g2', 'f1', 'c1', null]);
-  assert.deepEqual(M.setFormation(team, '1-3-1').starters, ['g1', 'f1', 'f2', null, 'c1']);
-  assert.deepEqual(M.setFormation(team, '3-1-1').starters, ['g1', 'g2', null, 'f1', 'c1']);
-  assert.deepEqual(M.setFormation(team, '1-2-2').starters, ['g1', 'f1', 'f2', 'c1', null]);
-  assert.deepEqual(M.setFormation(team, '1-2-2').bench, team.bench, 'the bench stays');
-  assert.equal(M.setFormation(team, '2-2-1'), team);
-  assert.equal(M.setFormation(team, 'x'), team);
+test('the roster rule: every formation has 4 guards, 4 forwards and 2 centres, and the bench slots are fixed by formation', () => {
+  assert.deepEqual(M.ROSTER, { G: 4, F: 4, C: 2 });
+  const rows = { '2-2-1': 'G|FGFC', '2-1-2': 'G|FGFF', '1-2-2': 'G|FGFG', '1-3-1': 'G|FGGC', '3-1-1': 'G|FCFF' };
+  for (const f of M.FORMATIONS) {
+    const bench = M.benchPositions(f), all = [...M.positionsOf(f), ...bench];
+    assert.equal(bench[0] + '|' + bench.slice(1).join(''), rows[f], f);
+    assert.equal(bench.length, M.COACH, f);
+    assert.deepEqual(['G', 'F', 'C'].map(p => all.filter(x => x === p).length), [4, 4, 2], f);
+    assert.equal(bench[M.SIXTH_MAN], 'G', 'the 6th man is a guard');
+    assert.deepEqual(M.benchPositions(f), M.benchRule(f), 'no row is written over the rule yet');
+  }
+  assert.equal(M.slotPosition('3-1-1', 'bench', 2), 'C');
+  assert.equal(M.slotPosition('3-1-1', 'starters', 3), 'F');
+  assert.equal(M.slotPosition('3-1-1', 'bench', M.COACH), null);
+  assert.notEqual(M.benchPositions('2-2-1'), M.benchPositions('2-2-1'), 'a copy');
+  assert.throws(() => M.benchPositions('4-0-1'));
 });
 
-test('a gap before a player does not move that player to another position', () => {
-  const team = { ...M.emptyTeam('T', '2-2-1'), starters: [null, 'g2', null, null, 'c1'] };
-  assert.deepEqual(M.setFormation(team, '1-3-1').starters, ['g2', null, null, null, 'c1']);
+/* A full team in 2-2-1, each id starting with its position. */
+const posOf = id => id?.[0];
+const roster = () => frozen({ ...M.emptyTeam('T', '2-2-1'), starters: ['G1', 'G2', 'F1', 'F2', 'C1'], bench: ['G3', 'F3', 'G4', 'F4', 'C2', 'coach'] });
+const placed = team => [...team.starters, '|', ...team.bench].join(' ');
+
+test('changing formation re-arranges a full team: starters keep their slots up to the counts, the rest go to bench slots of their position', () => {
+  const team = roster();
+  assert.equal(placed(M.setFormation(team, '2-1-2', posOf)), 'G1 G2 F1 C1 C2 | G3 F2 G4 F3 F4 coach');
+  assert.equal(placed(M.setFormation(team, '1-3-1', posOf)), 'G1 F1 F2 F4 C1 | G2 F3 G3 G4 C2 coach');
+  assert.equal(placed(M.setFormation(team, '3-1-1', posOf)), 'G1 G2 G4 F1 C1 | G3 F2 C2 F3 F4 coach');
+  assert.equal(placed(M.setFormation(team, '1-2-2', posOf)), 'G1 F1 F2 C1 C2 | G2 F3 G3 F4 G4 coach');
+  for (const f of M.FORMATIONS) {
+    const t = M.setFormation(team, f, posOf);
+    assert.deepEqual([...t.starters, ...t.bench.slice(0, M.COACH)].sort(), [...team.starters, ...team.bench.slice(0, M.COACH)].sort(), f + ': nobody leaves');
+    [...t.starters, ...t.bench.slice(0, M.COACH)].forEach((id, i) => assert.equal(posOf(id), [...M.positionsOf(f), ...M.benchPositions(f)][i], f + ' slot ' + i));
+    assert.equal(t.bench[M.COACH], 'coach');
+  }
+  assert.equal(M.setFormation(team, '2-2-1', posOf), team);
+  assert.equal(M.setFormation(team, 'x', posOf), team);
+});
+
+test('a team with gaps: nobody moves to another position, and a player without a known position takes the position of their slot', () => {
+  const team = { ...M.emptyTeam('T', '2-2-1'), starters: [null, 'G2', null, null, 'C1'], bench: ['G3', null, null, null, null, null] };
+  assert.equal(placed(M.setFormation(team, '1-3-1', posOf)), 'G2 - - - C1 | G3 - - - - -'.replace(/-/g, ''));
+  assert.equal(placed(M.setFormation(team, '3-1-1', posOf)), 'G2    C1 | G3     ', 'the 6th man stays the 6th man');
+  assert.equal(placed(M.setFormation({ ...team, bench: ['G3', null, 'G4', null, null, null] }, '3-1-1', posOf)), 'G2 G4   C1 | G3     ', 'a player the bench has no room for fills an empty starter slot of their position');
+  assert.deepEqual(M.setFormation({ ...team, starters: ['x', null, 'y', null, 'z'] }, '1-2-2').starters, ['x', 'y', null, 'z', null]);
 });
 
 test('put, replace and remove a player; the same player cannot be in a team twice', () => {
@@ -98,7 +129,7 @@ test('undo: the last 20 changes, newest first; an edit that changes nothing is n
 
 test('undo brings back the players a formation change dropped', () => {
   const start = M.startHistory(full());
-  assert.deepEqual(M.undo(M.change(start, M.setFormation(start.team, '3-1-1'))).team, full());
+  assert.deepEqual(M.undo(M.change(start, M.setFormation(start.team, '3-1-1', posOf))).team, full());
 });
 
 test('cleaning: bad fields take the fallback, bad or repeated ids leave an empty slot', () => {
@@ -120,4 +151,12 @@ test('cleaning keeps exactly two teams', () => {
   assert.deepEqual(M.cleanTeams([{ name: 'A' }]).map(t => t.name), ['A', 'Team 2']);
   assert.deepEqual(M.cleanTeams([{ name: 'A' }, { name: 'B' }, { name: 'C' }]).map(t => t.name), ['A', 'B']);
   assert.deepEqual(M.cleanTeams('nonsense'), M.defaultTeams());
+});
+
+test('take a player out of the team wherever they are (the picker\'s FILLED chip)', () => {
+  const team = roster();
+  assert.deepEqual(M.removePlayer(team, 'F3').bench, ['G3', null, 'G4', 'F4', 'C2', 'coach']);
+  assert.deepEqual(M.removePlayer(team, 'C1').starters, ['G1', 'G2', 'F1', 'F2', null]);
+  assert.equal(M.removePlayer(team, 'nobody'), team);
+  assert.equal(M.removePlayer(team, null), team);
 });
