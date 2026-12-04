@@ -40,7 +40,7 @@ test('periods and G / F / C: sizes, outline #534568, text, hover #2C2250, select
   for (const k of ['window', 'position']) {
     assert.deepEqual([theme[`players-${k}-button`].border, theme[`players-${k}-button`].text, theme[`players-${k}-button-hovered`].background, theme[`players-${k}-button-selected`].background, theme[`players-${k}-button-selected`].border, theme[`players-${k}-button-selected`]['font-weight']], ['{semantic.border-control}', '{semantic.text}', '{semantic.chip}', '{semantic.accent-fantasy}', '{semantic.accent-fantasy}', '600']);
   }
-  assert.equal(palette['border-control'].fantasy, '#534568'); assert.equal(palette.chip.fantasy, '#2c2250');
+  assert.equal(palette['border-control'], '#534568'); assert.equal(palette.chip, '#2c2250');
 });
 
 test('search and funnel: group up to 215 px with a 7 px gap; field min 33 px, padding 0 8, icon 17, 12 px, #534568, radius 6, focus grey; funnel 35 x 35, icon 17', () => {
