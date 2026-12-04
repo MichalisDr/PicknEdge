@@ -6,7 +6,7 @@ import * as TM from '../../core/table-model.js';
 import { esc } from '../../core/html.js';
 import { fmt } from '../../core/format.js';
 import { teamLabel } from '../../core/teams.js';
-import { hoverSparkline } from './game-sparkline.js';
+import { hoverSparkline, fantasyHoverSparkline } from './game-sparkline.js';
 
 const signed = (v, d = 1) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d);
 
@@ -75,6 +75,17 @@ export function wirePopups(host, state, shown) {
       if (pinCell === b) { unpin(); return; }
       pinCell = b; pop.innerHTML = popHtml(state, shown, b); place(pop, b);
     };
+  });
+  host.querySelectorAll('[data-spark-fx]').forEach(b => {   // the Players name cell's CR box and Value chip: the same hover, no pinned pop-out
+    const show = async () => {
+      if (pinCell) return;
+      const mine = ++token, spark = await fantasyHoverSparkline(b.dataset.id, b.dataset.sparkFx, state.win);
+      if (mine !== token || pinCell || !spark) return;
+      tip.innerHTML = spark;
+      placeTip(tip, b);
+    };
+    b.onmouseenter = show; b.onfocus = show;
+    b.onmouseleave = b.onblur = hideTip;
   });
   host.onkeydown = e => { if (e.key === 'Escape') { unpin(); hideTip(); } };
   host.onclick = e => { if (pinCell && !e.target.closest('.fw-pop')) unpin(); };

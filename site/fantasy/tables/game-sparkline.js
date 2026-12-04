@@ -1,8 +1,9 @@
 /* The hover of a main metric value in the tables: a compact sparkline, lines only (no title, value, axes or labels).
-   Faint line = the real value of each game of the season (gaps for games not played); bold line = rolling 5 over the last 5 rounds, its last point marked;
-   dashed line = the average of the table's window (the cell value). The series comes from core/game-series.js. */
+   Back to front: dashed line = the average of the table's window (the cell value), a dim reference; thin purple line = the real value of each game of the
+   season (gaps for games not played); bold line = rolling 5 over the last 5 rounds in the trend colour, its last point marked. The series comes from core/game-series.js. */
 import { size } from '../../core/sizes.js';
 import { loadSeries, trendOf } from '../../core/game-series.js';
+import { Data } from '../../core/data.js';
 
 const segments = (pts, key) => {
   const out = []; let line = [];
@@ -34,4 +35,38 @@ export function sparkline(series, average, { windowGames = Infinity, direction =
 export async function hoverSparkline(entity, id, metricId, cellValue, windowGames = Infinity) {
   const series = await loadSeries(entity, id, metricId);
   return sparkline(series, cellValue, { windowGames, direction: series.metric.direction });
+}
+
+/* ---------- CR and Value (the Players name cell's CR box and Value chip): one line per round from Data.fantasyInfo, last point marked ---------- */
+/** Value has no league range on its card chart (that chart scales to the player's own data), so the hover uses this fixed range for every player and window. */
+export const VALUE_RANGE = [-1, 4];
+/** The bottom of the CR range; the top is the league's highest credits (leagueMaxCr). */
+export const CR_FLOOR = 4;
+/** The highest credits of any player at any round (crSeries of the Season view; the same credits in every window). */
+export const leagueMaxCr = view => Math.max(CR_FLOOR, ...view.keys.flatMap(k => view.fx(k)?.crSeries ?? []).filter(Number.isFinite));
+
+/** One line over the rounds of a per-round series (gaps where a round has no value) on the fixed range [lo, hi], last point marked;
+    cls = the tone of the line and dot ('cr' or a trend tone); ref = a value to draw one dashed reference line at (the line at the back). */
+function roundsSparkline(values, [lo, hi], cls, ref = null) {
+  if (!Array.isArray(values) || !values.some(Number.isFinite)) return '';
+  const W = size('fantasy.player-card.trend-chart.small-plot-width'), H = size('fantasy.player-card.trend-chart.small-plot-height'), pad = size('fantasy.player-card.trend-chart.small-plot-padding');
+  const x = i => pad + (values.length > 1 ? i * (W - 2 * pad) / (values.length - 1) : (W - 2 * pad) / 2), y = v => H - pad - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (H - 2 * pad);
+  const pts = values.map((v, i) => ({ x: x(i), v: Number.isFinite(v) ? y(v) : null })), last = [...pts].reverse().find(p => p.v !== null);
+  return `<svg viewBox="0 0 ${W} ${H}" class="fw-spark" aria-hidden="true">`
+    + (Number.isFinite(ref) ? `<line class="fw-avg" x1="${pad}" x2="${W - pad}" y1="${y(ref).toFixed(1)}" y2="${y(ref).toFixed(1)}"/>` : '')
+    + segments(pts, 'v').map(l => (l.length > 1 ? `<polyline class="fw-roll ${cls}" points="${path(l, 'v')}"/>` : `<circle class="fw-spark-dot ${cls}" cx="${l[0].x.toFixed(1)}" cy="${l[0].v.toFixed(1)}" r="1.3"/>`)).join('')
+    + `<circle class="fw-spark-dot ${cls}" cx="${last.x.toFixed(1)}" cy="${last.v.toFixed(1)}" r="2.5"/>`
+    + '</svg>';
+}
+
+/** CR: credits over the rounds in the primary text colour, on [CR_FLOOR, league max]; no rolling or average line, the same in every window. */
+export const crSparkline = (crSeries, maxCr) => roundsSparkline(crSeries, [CR_FLOOR, maxCr], 'cr');
+/** Value: valueSeries of the window, trend-coloured (higher is better), on VALUE_RANGE, with one dashed reference line at Value = 1. */
+export const valueSparkline = valueSeries => roundsSparkline(valueSeries, VALUE_RANGE, Array.isArray(valueSeries) ? trendOf(valueSeries, 1).tone : 'flat', 1);
+
+/** The hover of a player's CR box (key 'cr') or Value chip (key 'value') in the table's window; '' when the player has no such data. */
+export async function fantasyHoverSparkline(id, key, win) {
+  const [season] = await Promise.all([Data.view('players', 'season'), Data.view('players', win)]);
+  if (key === 'cr') return crSparkline(Data.fantasyInfo(id, 'season')?.crSeries, leagueMaxCr(season));
+  return valueSparkline(Data.fantasyInfo(id, win)?.valueSeries);
 }
