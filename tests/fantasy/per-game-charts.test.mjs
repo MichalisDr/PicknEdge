@@ -106,7 +106,7 @@ test('sparkline colours: the per-game line reads the new purple token (3:1 or mo
   assert.ok(rules.includes('.fw-spark-game{fill:none;stroke:var(--fantasy-stat-table-hover-sparkline-game-line);stroke-width:1}'));
   assert.ok(rules.some(r => r.startsWith('.fw-spark .fw-avg{stroke:var(--fantasy-player-card-trend-season-line);stroke-opacity:var(--fantasy-player-card-trend-season-opacity)')));
   assert.ok(rules.includes('.fw-spark-dot{stroke:var(--fantasy-stat-table-hover-popup-background);stroke-width:1}'));
-  const hex = theme.component.fantasy['stat-table']['hover-sparkline-game'].line, card = theme.semantic.panel.fantasy;
+  const hex = theme.component.fantasy['stat-table']['hover-sparkline-game'].line, card = theme.semantic.panel;
   const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (lum(hex) + 0.05) / (lum(card) + 0.05);
   assert.equal(card, '#0e0e12');

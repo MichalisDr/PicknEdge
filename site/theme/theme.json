@@ -1,105 +1,69 @@
 {
  "note": "The one place for colours and fonts, and the appearance sizes (font size, corner radius, border width, shadow size). semantic = the general colours (what a colour means); component = one entry per element and property, named screen.component.part.property. A component entry either points at a general colour, like {semantic.panel}, or holds a colour code directly (#rrggbb or #rrggbbaa); sizes are plain values like 13px. Layout sizes (width, height, margin, padding, gap) are in config/sizes.json. Generated into theme.css by theme/generate.mjs.",
  "semantic": {
-  "bg": {
-   "default": "#0b1018",
-   "fantasy": "#09090b"
-  },
-  "panel": {
-   "default": "#111a26",
-   "fantasy": "#0e0e12"
-  },
-  "line": {
-   "default": "#263242",
-   "fantasy": "#26242d"
-  },
-  "muted": {
-   "default": "#94a3b8",
-   "fantasy": "#a9a7b1"
-  },
-  "text": {
-   "default": "#f0f3f6",
-   "fantasy": "#f5f2fb"
-  },
-  "chip": {
-   "default": "#1d2a3c",
-   "fantasy": "#2c2250"
-  },
-  "gridline": {
-   "default": "#3a4a60",
-   "fantasy": "#26242d"
-  },
+  "bg": "#09090b",
+  "panel": "#0e0e12",
+  "line": "#26242d",
+  "muted": "#a9a7b1",
+  "text": "#f5f2fb",
+  "chip": "#2c2250",
+  "gridline": "#26242d",
   "sorthead": {
-   "default": "#243248",
-   "fantasy": "#e93f29"
+   "default": "#e93f29",
+   "betting": "{semantic.accent-betting}"
   },
-  "sortcell": {
-   "default": "#162131",
-   "fantasy": "#2c2250"
-  },
+  "sortcell": "#2c2250",
   "eval-good": "#dffbe9",
   "eval-avg": "#fbffdf",
   "eval-bad": "#f6e0e3",
   "eval-good-text": "#3cc878",
   "eval-bad-text": "#eb505f",
   "accent-default": "#b8ee79",
-  "accent-fantasy": {
-   "default": "#ef3d25",
-   "fantasy": "#e93f29"
-  },
+  "accent-fantasy": "#e93f29",
   "accent-betting": "#39ff88",
+  "accent-betting-light": "#66fca4",
+  "accent-betting-dark": "#123823",
   "white": "#ffffff",
-  "accent-fantasy-light": {
-   "default": "#ff8a78",
-   "fantasy": "#ec6a5b"
-  },
-  "accent-fantasy-dark": {
-   "default": "#3a1b19",
-   "fantasy": "#341311"
-  },
-  "text-soft": {
-   "default": "#d9e3ef",
-   "fantasy": "#f5f2fb"
-  },
-  "text-muted-2": {
-   "default": "#94a6bc",
-   "fantasy": "#a9a7b1"
-  },
-  "text-subtle": {
-   "default": "#a8b6c9",
-   "fantasy": "#a9a7b1"
-  },
-  "text-dim": {
-   "default": "#b8c6d7",
-   "fantasy": "#a9a7b1"
-  },
-  "surface-dialog": {
-   "default": "#101925",
-   "fantasy": "#0e0e12"
-  },
-  "surface-deep": {
-   "default": "#0e1724",
-   "fantasy": "#0e0e12"
-  },
-  "border-control": {
-   "default": "#324052",
-   "fantasy": "#534568"
-  },
-  "border-soft": {
-   "default": "#2b394b",
-   "fantasy": "#26242d"
-  },
+  "accent-fantasy-light": "#ec6a5b",
+  "accent-fantasy-dark": "#341311",
+  "text-soft": "#f5f2fb",
+  "text-muted-2": "#a9a7b1",
+  "text-subtle": "#a9a7b1",
+  "text-dim": "#a9a7b1",
+  "surface-dialog": "#0e0e12",
+  "surface-deep": "#0e0e12",
+  "border-control": "#534568",
+  "border-soft": "#26242d",
   "accent": {
-   "note": "the accent of the page: default / Fantasy / Betting",
-   "default": "{semantic.accent-default}",
-   "fantasy": "{semantic.accent-fantasy}",
+   "note": "the accent of the page: orange in Fantasy (the base), neon green in Betting",
+   "default": "{semantic.accent-fantasy}",
    "betting": "{semantic.accent-betting}"
   },
   "violet-header": "#19112e",
   "field": "#100c19",
   "positive": "#66d6a6",
   "row-hover": "#ffffff12",
-  "scroll-thumb": "#982c1e"
+  "scroll-thumb": {
+   "default": "#982c1e",
+   "betting": "#28a65b"
+  },
+  "accent-light": {
+   "note": "the light accent of the page (selected text on a dark accent tint)",
+   "default": "{semantic.accent-fantasy-light}",
+   "betting": "{semantic.accent-betting-light}"
+  },
+  "accent-dark": {
+   "note": "the dark accent tint of the page (selected backgrounds)",
+   "default": "{semantic.accent-fantasy-dark}",
+   "betting": "{semantic.accent-betting-dark}"
+  },
+  "on-accent": {
+   "note": "text on a filled accent area: white on the orange, near-black on the green",
+   "default": "{semantic.white}",
+   "betting": "{semantic.bg}"
+  },
+  "status-loading": "#e7c766",
+  "status-partial": "#e7a466"
  },
  "font": {
   "ui": {
@@ -155,7 +119,7 @@
     },
     "button-main": {
      "background": "{semantic.accent}",
-     "text": "#15200e"
+     "text": "{semantic.on-accent}"
     },
     "card": {
      "background": "{semantic.panel}",
@@ -227,12 +191,9 @@
      "text": "{semantic.text}"
     },
     "link-selected": {
-     "background": "#253327",
+     "background": "{semantic.accent-dark}",
      "background-in-fantasy": "{semantic.accent-fantasy-dark}",
-     "text": {
-      "default": "{semantic.accent}",
-      "fantasy": "{semantic.accent-fantasy-light}"
-     },
+     "text": "{semantic.accent-light}",
      "radius": {
       "default": "7px",
       "fantasy": "6px"
@@ -292,10 +253,7 @@
     },
     "nav-link-selected": {
      "border": "{semantic.accent}",
-     "text": {
-      "default": "{semantic.white}",
-      "fantasy": "#edf1f7"
-     }
+     "text": "#edf1f7"
     },
     "tagline": {
      "font-size": "12px",
@@ -308,34 +266,34 @@
     "caption": {
      "font-size": "11px",
      "font-size-below-600px": "10px",
-     "text": "#8e9eb1"
+     "text": "{semantic.muted}"
     },
     "caption-title": {
      "font-size": "13px",
-     "text": "#dbe5ed"
+     "text": "{semantic.text}"
     },
     "category-count": {
-     "border": "#364250",
+     "border": "{semantic.border-control}",
      "border-width": "1px",
      "font-size": "10px",
      "radius": "4px",
-     "text": "#97a9ba"
+     "text": "{semantic.muted}"
     },
     "category-tab": {
      "border-bottom-width": "3px",
      "font-size": "16px",
-     "text": "#91a0b4"
+     "text": "{semantic.muted}"
     },
     "category-tab-selected": {
      "border": "{semantic.accent}",
-     "text": "#eff5f0"
+     "text": "{semantic.text}"
     },
     "category-tabs": {
      "border-bottom": "{semantic.line}",
      "border-bottom-width": "1px"
     },
     "cell": {
-     "border-bottom": "#253142",
+     "border-bottom": "{semantic.line}",
      "border-bottom-width": "1px"
     },
     "footer-dot": {
@@ -344,25 +302,26 @@
     },
     "games-column": {
      "font-size": "11px",
-     "text": "#7f93a9"
+     "text": "{semantic.muted}"
     },
     "header": {
-     "background": "#1a2737",
+     "background": "{semantic.violet-header}",
      "font-size": "11px",
-     "text": "#a9b8c9"
+     "text": "{semantic.muted}"
     },
     "header-button": {
      "font-size": "11px"
     },
     "header-note": {
      "font-size": "8px",
-     "text": "#71849c"
+     "text": "{semantic.muted}"
     },
     "header-sorted": {
-     "text": "{semantic.accent}"
+     "text": "{semantic.on-accent}",
+     "background": "{semantic.sorthead}"
     },
     "header-team-cell": {
-     "background": "#1a2737"
+     "background": "{semantic.violet-header}"
     },
     "heading-badge": {
      "font-size-below-600px": "10px"
@@ -373,7 +332,7 @@
     },
     "last3-rank": {
      "font-size": "9px",
-     "text": "#7c90a6"
+     "text": "{semantic.muted}"
     },
     "last3-rank-down": {
      "text": "{semantic.eval-bad}"
@@ -402,17 +361,17 @@
      "border-top": "{semantic.line}",
      "border-top-width": "1px",
      "font-size": "12px",
-     "text": "#8e9eb1"
+     "text": "{semantic.muted}"
     },
     "method-title": {
-     "text": "#a6b6c8"
+     "text": "{semantic.muted}"
     },
     "missing-data-note": {
      "text": "#e7c766"
     },
     "player-filter-label": {
      "font-size": "11px",
-     "text": "#8ea0b5"
+     "text": "{semantic.muted}"
     },
     "player-filter-select": {
      "font-size": "12px"
@@ -421,8 +380,8 @@
      "font-size-below-650px": "12px"
     },
     "popup": {
-     "background": "#17231f",
-     "border": "#52634a",
+     "background": "{semantic.panel}",
+     "border": "{semantic.gridline}",
      "border-width": "1px",
      "radius": "9px",
      "shadow": "#00000088",
@@ -430,33 +389,33 @@
     },
     "popup-description": {
      "font-size": "11px",
-     "text": "#a6b6ab"
+     "text": "{semantic.muted}"
     },
     "popup-label": {
      "font-size": "12px",
-     "text": "#b0c1b0"
+     "text": "{semantic.muted}"
     },
     "popup-rank": {
      "font-size": "12px!important",
-     "text": "#d7f5b7"
+     "text": "{semantic.accent-light}"
     },
     "popup-title": {
      "font-size": "12px",
-     "text": "#eef6e8"
+     "text": "{semantic.text}"
     },
     "popup-value": {
      "font-size": "24px",
-     "text": "{semantic.accent-default}"
+     "text": "{semantic.accent}"
     },
     "rank-bad": {
      "background": "{semantic.eval-bad}",
      "text": "{semantic.eval-bad}"
     },
     "rank-chip": {
-     "background": "#1c2938",
+     "background": "{semantic.chip}",
      "font-size": "9px",
      "radius": "3px",
-     "text": "#93a6ba"
+     "text": "{semantic.muted}"
     },
     "rank-good": {
      "background": "{semantic.eval-good}",
@@ -466,17 +425,17 @@
      "font-size": "9px"
     },
     "rank-neutral": {
-     "background": "#1c2938",
-     "text": "#a7b7c8"
+     "background": "{semantic.chip}",
+     "text": "{semantic.muted}"
     },
     "row-even": {
      "background": "#142030"
     },
     "row-even-sorted-column": {
-     "background": "#203044"
+     "background": "{semantic.sortcell}"
     },
     "row-hover": {
-     "background": "#26374a"
+     "background": "{semantic.row-hover}"
     },
     "search-field": {
      "font-size": "12px"
@@ -484,15 +443,15 @@
     "side-button": {
      "font-size": "13px",
      "radius": "5px",
-     "text": "#9daec1"
+     "text": "{semantic.muted}"
     },
     "side-button-selected": {
-     "background": "{semantic.accent-default}",
-     "text": "#13210d"
+     "background": "{semantic.accent}",
+     "text": "{semantic.on-accent}"
     },
     "side-buttons": {
-     "background": "#111c29",
-     "border": "#2e3c4b",
+     "background": "{semantic.panel}",
+     "border": "{semantic.border-control}",
      "border-width": "1px",
      "radius": "8px"
     },
@@ -505,10 +464,10 @@
     },
     "sort-arrow": {
      "font-size": "11px",
-     "text": "#6a7f94"
+     "text": "{semantic.muted}"
     },
     "sorted-column": {
-     "background": "#1b2a3b"
+     "background": "{semantic.sortcell}"
     },
     "status-dot": {
      "background": "#5f6f82",
@@ -518,32 +477,32 @@
      "background": "{semantic.accent}"
     },
     "status-dot-loading": {
-     "background": "#e7c766"
+     "background": "{semantic.status-loading}"
     },
     "status-dot-partial": {
-     "background": "#e7a466"
+     "background": "{semantic.status-partial}"
     },
     "status-line": {
      "font-size": "12px",
-     "text": "#9fb0c2"
+     "text": "{semantic.muted}"
     },
     "table": {
      "font-size": "12px"
     },
     "table-frame": {
      "background": "{semantic.surface-dialog}",
-     "border": "#293747",
+     "border": "{semantic.gridline}",
      "border-width": "1px",
      "radius": "9px"
     },
     "team-badge": {
-     "background": "#26364a",
+     "background": "{semantic.chip}",
      "font-size": "10px",
      "radius": "6px",
-     "text": "#95adc4"
+     "text": "{semantic.muted}"
     },
     "team-cell": {
-     "background": "#111d2b",
+     "background": "{semantic.panel}",
      "font-size": "12px"
     },
     "trend-down": {
@@ -554,24 +513,33 @@
     },
     "value": {
      "font-size": "12px",
-     "text": "#dce6f1"
+     "text": "{semantic.text}"
     },
     "value-on-hover": {
-     "text": "{semantic.accent-default}"
+     "text": "{semantic.accent}"
     },
     "window-button": {
      "font-size": "12px",
      "radius": "4px",
-     "text": "#9bacbf"
+     "text": "{semantic.muted}"
     },
     "window-button-selected": {
-     "background": "#34445a",
-     "text": "{semantic.white}"
+     "background": "{semantic.accent}",
+     "text": "{semantic.on-accent}"
     },
     "window-buttons": {
-     "border": "#344052",
+     "border": "{semantic.border-control}",
      "border-width": "1px",
      "radius": "7px"
+    },
+    "scrollbar-thumb": {
+     "background": "{semantic.scroll-thumb}"
+    },
+    "scrollbar-track": {
+     "background": "{semantic.bg}"
+    },
+    "focus": {
+     "outline": "{semantic.accent}"
     }
    }
   },
