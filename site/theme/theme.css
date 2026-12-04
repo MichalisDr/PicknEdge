@@ -466,8 +466,6 @@ body{
 --fantasy-player-card-trend-bar-stroke:var(--color-border-control);
 --fantasy-player-card-trend-bar-border-width:1px;
 --fantasy-player-card-trend-flat-line:var(--color-muted);
---fantasy-player-card-trend-game-line:var(--color-muted);
---fantasy-player-card-trend-game-opacity:0.35;
 --fantasy-player-card-trend-labels-font-size:12px;
 --fantasy-player-card-trend-labels-text:var(--color-muted);
 --fantasy-player-card-trend-season-line:var(--color-muted);
@@ -846,6 +844,7 @@ body{
 --fantasy-stat-table-hover-popup-radius:10px;
 --fantasy-stat-table-hover-popup-shadow:var(--color-bg);
 --fantasy-stat-table-hover-popup-shadow-size:0 10px 30px;
+--fantasy-stat-table-hover-sparkline-game-line:#7a68b0;
 --fantasy-stat-table-league-average-row-background-base:var(--color-panel);
 --fantasy-stat-table-league-average-row-background-tint:var(--color-accent-fantasy);
 --fantasy-stat-table-league-average-row-tint-percent:27%;
@@ -1473,12 +1472,10 @@ body[data-area=betting]{
   fantasy.player-card.trend-bar.stroke : .fw-bar
   fantasy.player-card.trend-bar.border-width : .fw-bar
   fantasy.player-card.trend-flat.line : .fw-spark-dot.flat  |  .fw-roll.flat
-  fantasy.player-card.trend-game.line : .fw-spark-game  |  .fw-spark-pt
-  fantasy.player-card.trend-game.opacity : .fw-spark-game  |  .fw-spark-pt
   fantasy.player-card.trend-labels.font-size : .fw-bars text  |  .fw-bar-tip
   fantasy.player-card.trend-labels.text : .fw-bars text
-  fantasy.player-card.trend-season.line : .fw-avg-season
-  fantasy.player-card.trend-season.opacity : .fw-avg-season
+  fantasy.player-card.trend-season.line : .fw-spark .fw-avg  |  .fw-avg-season
+  fantasy.player-card.trend-season.opacity : .fw-spark .fw-avg  |  .fw-avg-season
   fantasy.player-card.trend-window.line : .fw-avg
   fantasy.player-card.value-chip.background : [data-part="fantasy.player-card.value-chip"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
   fantasy.player-card.value-chip.radius : [data-part="fantasy.player-card.value-chip"]  |  [data-part="fantasy.my-team.card-figures"] [data-part="fantasy.stat-table.name-cell-value-chip"]
@@ -1847,12 +1844,13 @@ body[data-area=betting]{
   fantasy.stat-table.header-sorted.text : .fw-t thead th.fw-sorted  |  .fw-t thead .fw-hs[data-on]
   fantasy.stat-table.heading-title.font-size : .fw-heading h1,[data-part="fantasy.stat-table.heading-title"]
   fantasy.stat-table.heading-title.font-size-below-580px : [data-part="fantasy.stat-table.heading-title"]
-  fantasy.stat-table.hover-popup.background : .fw-tooltip  |  .fw-bar-tip
+  fantasy.stat-table.hover-popup.background : .fw-tooltip  |  .fw-bar-tip  |  .fw-spark-dot
   fantasy.stat-table.hover-popup.border : .fw-tooltip  |  .fw-bar-tip
   fantasy.stat-table.hover-popup.border-width : .fw-tooltip  |  .fw-bar-tip
   fantasy.stat-table.hover-popup.radius : .fw-tooltip  |  .fw-bar-tip
   fantasy.stat-table.hover-popup.shadow : .fw-tooltip
   fantasy.stat-table.hover-popup.shadow-size : .fw-tooltip
+  fantasy.stat-table.hover-sparkline-game.line : .fw-spark-game  |  .fw-spark-pt
   fantasy.stat-table.league-average-row.background-base : .fw-t .fw-average,.fw-t .fw-average th:first-child  |  .fw-t .fw-average td.fw-sorted
   fantasy.stat-table.league-average-row.background-tint : .fw-t .fw-average,.fw-t .fw-average th:first-child  |  .fw-t .fw-average td.fw-sorted
   fantasy.stat-table.league-average-row.tint-percent : .fw-t .fw-average,.fw-t .fw-average th:first-child

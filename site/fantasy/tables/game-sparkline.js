@@ -1,6 +1,6 @@
 /* The hover of a main metric value in the tables: a compact sparkline, lines only (no title, value, axes or labels).
-   Faint line = the real value of each game of the season (gaps for games not played); bold line = rolling 5 over the last 5 rounds, its last point marked;
-   dashed line = the average of the table's window (the cell value). The series comes from core/game-series.js. */
+   Back to front: dashed line = the average of the table's window (the cell value), a dim reference; thin purple line = the real value of each game of the
+   season (gaps for games not played); bold line = rolling 5 over the last 5 rounds in the trend colour, its last point marked. The series comes from core/game-series.js. */
 import { size } from '../../core/sizes.js';
 import { loadSeries, trendOf } from '../../core/game-series.js';
 

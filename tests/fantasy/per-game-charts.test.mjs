@@ -86,3 +86,30 @@ test('cr and value charts: bars equal fantasyInfo crSeries / gameValues (the sam
   assert.deepEqual(recentRolling5([1, 2, 3, 4, 5, 6, 7]), [null, null, null, null, 3, 4, 5], 'rolling 5 = mean of the five rounds ending there, last 5 rounds only');
   assert.deepEqual(recentRolling5([1, 2, null, 4, 5, 6, 7]), new Array(7).fill(null), 'a missing round inside every window leaves a gap');
 });
+
+test('sparkline layers, back to front: dashed window average, per-game line, rolling line, its last-point dot (players and teams)', async () => {
+  for (const [entity, id, metric] of [['teams', 'ZAL', 'ortg'], ['players', 'P003469', 'pir']]) {
+    const s = await loadSeries(entity, id, metric), html = sparkline(s, s.average);
+    const at = cls => html.indexOf(`class="${cls}`), last = cls => html.lastIndexOf(`class="${cls}`);
+    assert.ok(at('fw-avg') > 0 && last('fw-avg') < at('fw-spark-game') && last('fw-spark-game') < at('fw-roll') && last('fw-roll') < at('fw-spark-dot'), `${entity} ${id}`);
+  }
+});
+
+test('sparkline colours: the per-game line reads the new purple token (3:1 or more on the card), the average the dim season tokens, the dot is ringed in the card colour; no accent', async () => {
+  const { readFileSync } = await import('node:fs');
+  const site = rel => readFileSync(new URL('../../site/' + rel, import.meta.url), 'utf8');
+  const css = site('theme/fantasy/workbench.css'), theme = JSON.parse(site('theme/theme.json'));
+  const rules = [...css.matchAll(/([^{}]*\.fw-(?:spark|roll|avg)[^{}]*)\{([^{}]*)\}/g)].filter(m => !/fw-avg-season/.test(m[1])).map(m => m[1].trim() + '{' + m[2] + '}');
+  assert.ok(rules.length >= 6, 'sparkline rules found');
+  assert.ok(rules.every(r => !/accent/.test(r)), 'no accent token in the sparkline rules');
+  assert.ok(!/accent/.test(sparkline(await loadSeries('teams', 'ZAL', 'ortg'), 100)), 'no accent in the markup');
+  assert.ok(rules.includes('.fw-spark-game{fill:none;stroke:var(--fantasy-stat-table-hover-sparkline-game-line);stroke-width:1}'));
+  assert.ok(rules.some(r => r.startsWith('.fw-spark .fw-avg{stroke:var(--fantasy-player-card-trend-season-line);stroke-opacity:var(--fantasy-player-card-trend-season-opacity)')));
+  assert.ok(rules.includes('.fw-spark-dot{stroke:var(--fantasy-stat-table-hover-popup-background);stroke-width:1}'));
+  const hex = theme.component.fantasy['stat-table']['hover-sparkline-game'].line, card = theme.semantic.panel.fantasy;
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (lum(hex) + 0.05) / (lum(card) + 0.05);
+  assert.equal(card, '#0e0e12');
+  assert.ok(ratio >= 3, `contrast ${ratio.toFixed(2)}`);
+  console.log(`per-game line ${hex} on ${card}: ${ratio.toFixed(2)}:1`);
+});

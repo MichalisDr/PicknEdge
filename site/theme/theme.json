@@ -960,10 +960,6 @@
     "trend-flat": {
      "line": "{semantic.muted}"
     },
-    "trend-game": {
-     "line": "{semantic.muted}",
-     "opacity": "0.35"
-    },
     "trend-labels": {
      "font-size": "12px",
      "text": "{semantic.muted}"
@@ -1628,6 +1624,9 @@
      "radius": "10px",
      "shadow": "{semantic.bg}",
      "shadow-size": "0 10px 30px"
+    },
+    "hover-sparkline-game": {
+     "line": "#7a68b0"
     },
     "league-average-row": {
      "background-base": "{semantic.panel}",
