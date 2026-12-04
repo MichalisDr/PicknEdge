@@ -113,3 +113,53 @@ test('sparkline colours: the per-game line reads the new purple token (3:1 or mo
   assert.ok(ratio >= 3, `contrast ${ratio.toFixed(2)}`);
   console.log(`per-game line ${hex} on ${card}: ${ratio.toFixed(2)}:1`);
 });
+
+/* CR and Value hovers (the Players name cell): read the drawn points back into values. */
+const { crSparkline, valueSparkline, leagueMaxCr, fantasyHoverSparkline, VALUE_RANGE, CR_FLOOR } = await import('../../site/fantasy/tables/game-sparkline.js');
+const { size } = await import('../../site/core/sizes.js');
+const drawn = (html, [lo, hi]) => {
+  const H = size('fantasy.player-card.trend-chart.small-plot-height'), pad = size('fantasy.player-card.trend-chart.small-plot-padding');
+  const ys = [...html.matchAll(/class="fw-roll [a-z]+" points="([^"]*)"/g)].flatMap(m => m[1].split(' ').map(p => +p.split(',')[1]));
+  return ys.map(y => lo + (H - pad - y) / (H - 2 * pad) * (hi - lo));
+};
+const near = (a, b, tol) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= tol);
+const FULL = 'P003469';   // Vezenkov: credits and value at every round
+
+test('CR hover: one line of credits per round on 4..league max, last point marked; no rolling or average line; the same in every window', async () => {
+  const season = await Data.view('players', 'season'), max = leagueMaxCr(season), info = Data.fantasyInfo(FULL, 'season');
+  assert.ok(info.crSeries.every(Number.isFinite), 'full series');
+  const html = crSparkline(info.crSeries, max);
+  assert.ok(max > CR_FLOOR && max === Math.max(...season.keys.flatMap(k => season.fx(k)?.crSeries ?? []).filter(Number.isFinite)));
+  assert.ok(near(drawn(html, [CR_FLOOR, max]), info.crSeries, 0.05), 'drawn points = crSeries');
+  assert.equal((html.match(/class="fw-roll cr"/g) || []).length, 1);
+  assert.equal((html.match(/class="fw-spark-dot cr"/g) || []).length, 1);
+  assert.ok(!/fw-avg|fw-spark-game|accent/.test(html));
+  for (const w of ['l10', 'l5', 'l3']) { await Data.view('players', w); assert.equal(await fantasyHoverSparkline(FULL, 'cr', w), html, w); }
+  console.log(`CR ${FULL} (range ${CR_FLOOR}..${max}): ${info.crSeries.join(' ')}`);
+});
+
+test('Value hover: valueSeries of each window on -1..4, trend tone, last point = the cell value, one dashed line at Value = 1', async () => {
+  for (const w of ['season', 'l10', 'l5', 'l3']) {
+    const view = await Data.view('players', w), info = Data.fantasyInfo(FULL, w), html = await fantasyHoverSparkline(FULL, 'value', w);
+    assert.ok(info.valueSeries.every(Number.isFinite), w + ' full series');
+    assert.equal(html, valueSparkline(info.valueSeries));
+    const pts = drawn(html, VALUE_RANGE), clamped = info.valueSeries.map(v => Math.min(VALUE_RANGE[1], Math.max(VALUE_RANGE[0], v)));
+    assert.ok(near(pts, clamped, 0.01), w + ': drawn points = valueSeries');
+    assert.ok(Math.abs(info.valueSeries.at(-1) - view.get(FULL, 'value').value) <= 5e-5, w + ': last point = the cell value (the series is stored to 4 decimals)');
+    assert.equal(Data.formatMetric('value', info.valueSeries.at(-1)), Data.formatMetric('value', info.value), w + ': the same figure as the chip');
+    assert.equal(html.match(/class="fw-roll ([a-z]+)"/)[1], (await import('../../site/core/game-series.js')).trendOf(info.valueSeries, 1).tone);
+    const ref = html.match(/<line class="fw-avg" x1="[0-9.]+" x2="[0-9.]+" y1="([0-9.]+)"/);
+    assert.ok(ref && Math.abs(drawn(`class="fw-roll x" points="0,${ref[1]}"`, VALUE_RANGE)[0] - 1) < 0.01, 'reference line at 1');
+    assert.ok(html.indexOf('fw-avg') < html.indexOf('fw-roll'), 'reference line at the back');
+    console.log(`Value ${FULL} ${w}: ${info.valueSeries.map(v => v.toFixed(3)).join(' ')} (cell ${view.get(FULL, 'value').value.toFixed(3)})`);
+  }
+});
+
+test('CR / Value hover: no data, no popover', async () => {
+  assert.equal(crSparkline(null, 20), ''); assert.equal(crSparkline([null, null], 20), '');
+  assert.equal(valueSparkline(undefined), ''); assert.equal(await fantasyHoverSparkline('NO-SUCH-ID', 'value', 'season'), '');
+  const { figuresHtml } = await import('../../site/fantasy/tables/table-name-cell.js');
+  const html = figuresHtml({ cr: 9, crSeries: [null, null], value: 1.2, valueSeries: [1, 1.2] }, 'X1');
+  assert.ok(!/data-spark-fx="cr"/.test(html) && /data-spark-fx="value"/.test(html), 'only the figure with a series gets the hover');
+  assert.ok(!/data-spark-fx/.test(figuresHtml({ cr: 9, crSeries: [9, 9], value: 1, valueSeries: [1, 1] })), 'My Team court: no hover');
+});
