@@ -82,7 +82,7 @@ test('a player returning after an absence is listed again once he appears in the
   const before = buildViews(clean);
   assert.equal(shown(before, 'season', james), false);
   // IST plays one more game and James plays in it
-  const game = 99999, date = '2026-12-01T18:00:00.000Z';
+  const game = 99999, date = new Date(Date.parse(last.date_utc) + 86400e3).toISOString();   // one day after IST's real last game, whatever the date of the data
   const teams = [...clean.teams, ...clean.teams.filter(t => t.game === last.game).map(t => ({ ...t, game, date_utc: date, round: last.round + 1 }))];
   const jamesRow = clean.players.filter(r => r.player_id === james && r.played).at(-1);
   const players = [...clean.players, { ...jamesRow, game, date_utc: date, round: last.round + 1 }];
