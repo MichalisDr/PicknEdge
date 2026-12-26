@@ -85,7 +85,7 @@ export function store(root, kind, key, text, now = new Date()) {
 export const snapshotText = bodies => `{"pages":[${bodies.join(',')}]}`;
 
 /* ---------- http ---------- */
-function makeClient({ token, fetch: fetchFn = (u, o) => fetch(u, o), sleep: wait = sleep, gapMs = GAP_MS, retries = 6, log = console.log }) {
+export function makeClient({ token, fetch: fetchFn = (u, o) => fetch(u, o), sleep: wait = sleep, gapMs = GAP_MS, retries = 6, log = console.log }) {
   const auth = 'Bearer ' + bareToken(token);
   let nextSlot = 0;
   const throttle = async () => { const now = Date.now(), at = Math.max(now, nextSlot); nextSlot = at + gapMs; if (at > now) await wait(at - now); };
