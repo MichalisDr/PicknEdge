@@ -10,7 +10,7 @@ EuroLeague API ──(scripts/fetch)──▶ data/raw ──(scripts/build)─�
 
 - `data/raw/<season>/<game>/`: the exact API responses, gzipped and immutable (game, boxscore, playbyplay, shots), plus one roster and one schedule snapshot per season.
 - `data/clean/`: one row per player-game and per team-game, plus shots and players. **Components only** (attempts, makes, rebounds, possessions on court, ...), never ratios.
-- `site/data/`: precomputed Season / Last 10 / Last 5 / Last 3 views, `metrics.json`, `manifest.json`, per-game rows, shots by team, the roster and a copy of the metric engine. Generated; do not edit by hand.
+- `site/data/`: precomputed Season / Last 10 / Last 5 / Last 3 views, `metrics.json`, `manifest.json`, per-game rows, shots by team, the roster, the Fantasy ids of the Market page (`market-ids.json`) and a copy of the metric engine. Generated; do not edit by hand.
 - `site/`: static pages (one HTML file, ES modules, CSS). No build step.
 
 ## Repository map

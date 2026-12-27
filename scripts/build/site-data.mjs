@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { parseCsv } from './csv.mjs';
 import { displayName, nameParts } from './names.mjs';
 import { buildViews, catalog, WINDOWS } from './views.mjs';
-import { fantasyForBuild } from './fantasy.mjs';
+import { fantasyForBuild, readFantasy, marketIds } from './fantasy.mjs';
 import { TEAMS } from '../../site/assets/teams.js';   // the one team registry: public code, feed code, id
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
@@ -70,6 +70,18 @@ put('roster.json', {
   players: Object.fromEntries(dim.map(d => [d.player_id, { name: displayName(d.player, fixes), rawName: d.player, ...nameParts(d.player, fixes), ...portrait(d.player_id), team: lastTeam[d.player_id] || d.team, pos: d.position, dorsal: d.dorsal, height: d.height, active: d.active }])),
   coaches,
 });
+
+// ---- Market page: Fantasy id -> our id (players and coaches), coach credits. A problem here only loses the file, never the build ----
+try {
+  if (fantasy) {
+    const { unmatchedCoaches, ...ids } = marketIds({
+      fantasy: readFantasy(join(repo, 'data', 'raw', season, 'fantasy')), pairs: fantasy.match.pairs, coaches,
+      teamCodes: Object.fromEntries(TEAMS.map(t => [t.code, t.feed])),
+    });
+    put('market-ids.json', ids);
+    if (unmatchedCoaches.length) console.log(`market: ${unmatchedCoaches.length} Fantasy coach(es) with no match in the roster: ${unmatchedCoaches.join('; ')}`);
+  }
+} catch (e) { console.warn(`WARNING: market-ids.json not written: ${e.message}`); }
 
 // ---- schedule snapshot (fixtures) ----
 const scheduleFile = join(repo, 'data', 'raw', season, 'schedule.json.gz');
