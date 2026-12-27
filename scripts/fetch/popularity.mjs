@@ -49,11 +49,11 @@ export function compareIds(rows, tableDir) {
 
 /** One check. Writes into `out` and returns { md, rows, changed, first, unmatched }; md = null when there is no current matchday.
  *  Throws (AuthError / ShapeError / Error) without writing anything. */
-export async function record({ out, tableDir, token, fetch: fetchFn, sleep, gapMs, now = new Date(), log = console.log }) {
+export async function record({ out, tableDir, token, fetch: fetchFn, sleep, gapMs, retries, now = new Date(), log = console.log }) {
   const t = now.toISOString().replace(/\.\d+Z$/, 'Z'), day = t.slice(0, 10);
   const path = name => join(out, name);
   const write = (name, value) => writeFileSync(path(name), JSON.stringify(value) + '\n');
-  const got = await fetchPopularity(makeClient({ token, fetch: fetchFn, sleep, gapMs, log }));
+  const got = await fetchPopularity(makeClient({ token, fetch: fetchFn, sleep, gapMs, retries, log }));
   if (!got.md) return { md: null };
   mkdirSync(path('changes'), { recursive: true });
   const before = readJson(path('status.json'), {});

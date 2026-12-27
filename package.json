@@ -5,6 +5,7 @@
   "scripts": {
     "portraits": "node scripts/build/portraits.mjs",
     "fantasy:pull": "node scripts/local/pull-fantasy.mjs",
+    "fantasy:watch": "node scripts/local/watch-fantasy.mjs",
     "test": "node --test \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
