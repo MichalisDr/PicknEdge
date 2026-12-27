@@ -15,8 +15,8 @@ test('fantasy/my-team is a route, mounted before the tables', () => {
   assert.ok(shell.indexOf('return mountMyTeam(content)') > 0 && shell.indexOf('return mountMyTeam(content)') < shell.indexOf('return mountFantasyTables('));
 });
 
-test('the FEATURES group is Fantasy only and has exactly one link', () => {
-  assert.match(shell, /const FEATURES = \{ fantasy: \[\['fantasy\/my-team', 'My Team'\]\] \};/);
+test('the FEATURES group is Fantasy only: My Team, then Market', () => {
+  assert.match(shell, /const FEATURES = \{ fantasy: \[\['fantasy\/my-team', 'My Team'\], \['fantasy\/market', 'Market'\]\] \};/);
   assert.ok(!/Compare|Matchup/.test(shell));
 });
 

@@ -663,7 +663,22 @@ body{
 --fantasy-stats-block-tile-cells-auto-column:minmax(0,1fr);
 --fantasy-stats-block-tile-placed-board-columns:[s1 c1] var(--fantasy-stats-block-tile-lead-width) [e1] var(--fantasy-stats-block-tile-gap) [s2] calc(var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) [c2] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap)) [c3] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap) - var(--fantasy-stats-block-tile-gap) - (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x))) [e3] var(--fantasy-stats-block-tile-gap) [s4] calc(var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) [c4] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + var(--fantasy-stats-block-tile-column-gap)) [c5] calc((100% - var(--fantasy-stats-block-tile-lead-width) - var(--fantasy-stats-block-tile-gap) - 2 * (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x)) - 3 * var(--fantasy-stats-block-tile-column-gap)) / 4 + (var(--fantasy-stats-block-tile-border-width) + var(--fantasy-stats-block-tile-padding-x))) [e5];
 --fantasy-stats-block-tile-placed-cell-columns:max-content minmax(var(--fantasy-stats-block-tile-column-gap),1fr);
---fantasy-stats-block-tile-stack-gap:4px
+--fantasy-stats-block-tile-stack-gap:4px;
+--fantasy-market-title-row-min-height:48px;
+--fantasy-market-movers-gap:16px;
+--fantasy-market-movers-margin:16px 0;
+--fantasy-market-movers-grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+--fantasy-market-movers-grid-template-columns-below-900px:minmax(0,1fr);
+--fantasy-market-player-column-width:300px;
+--fantasy-market-cell-padding:9px 2px;
+--fantasy-market-empty-row-height:49px;
+--fantasy-market-position-badge-width:20px;
+--fantasy-market-trend-width:56px;
+--fantasy-market-trend-height:16px;
+--fantasy-market-chart-window-height:520px;
+--fantasy-market-chart-figures-margin-right:8px;
+--fantasy-market-chart-tooltip-padding:6px 10px;
+--fantasy-market-chart-card-height:100%
 }
 body[data-area=fantasy]{
 --app-page-content-padding:clamp(16px,2vw,25px) clamp(18px,3vw,36px) clamp(18px,3vw,36px);

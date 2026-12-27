@@ -121,3 +121,22 @@ export function fantasyForBuild({ dir, ours, fixes, teamCodes, manual, activeOur
   if (lost.length) report.push(`fantasy: ${lost.length} of our active player(s) with no Fantasy match (no cr): ${lost.map(o => `${displayName(o.rawName, fixes)} (${o.team})`).join('; ')}`);
   return { byPlayer, lastRound: fantasy.lastRound, match, report };
 }
+
+/** Ids for the Market page (site/data/market-ids.json), from the latest stored players table: { players: {fantasy id: our id},
+ *  coaches: {fantasy id: {id?: roster coach id, cr}}, unmatchedCoaches: [names] }. Players = the matching above (`pairs`); coaches = exact key
+ *  (team + first initial + family name) against roster.coaches, unique on both sides. No guessing. */
+export function marketIds({ fantasy, pairs, coaches, teamCodes }) {
+  const keyOf = (team, first, last) => `${team}|${norm(first)[0] || ''}|${norm(last)}`;
+  const ours = new Map(), theirs = new Map();
+  for (const [id, c] of Object.entries(coaches)) { const k = keyOf(c.team, c.first, c.last); ours.set(k, ours.has(k) ? null : id); }
+  const list = fantasy.players.filter(f => f.position === 'Head Coach');
+  const keyFor = f => { const m = /^\s*([^.\s]+)\.?\s+(.+?)\s*$/.exec(f.name || ''); return m && teamCodes[f.team] ? keyOf(teamCodes[f.team], m[1], m[2]) : null; };
+  for (const f of list) theirs.set(keyFor(f), (theirs.get(keyFor(f)) || 0) + 1);
+  const out = {}, unmatchedCoaches = [];
+  for (const f of list) {
+    const k = keyFor(f), id = k && theirs.get(k) === 1 ? ours.get(k) : null;
+    out[f.fid] = { ...(id ? { id } : {}), cr: Number.isFinite(f.cr) ? f.cr : null };
+    if (!id) unmatchedCoaches.push(`${f.name} (${f.team})`);
+  }
+  return { players: Object.fromEntries([...pairs].map(([ourId, fid]) => [fid, ourId])), coaches: out, unmatchedCoaches };
+}

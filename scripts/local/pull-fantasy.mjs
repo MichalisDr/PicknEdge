@@ -17,10 +17,10 @@ import { fileURLToPath } from 'node:url';
 import { pull, bareToken, mask, ShapeError } from '../fetch/fantasy.mjs';
 import { record } from '../fetch/popularity.mjs';
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BRANCH = 'main', WORKFLOW = 'update-data.yml', MARKET = 'market-data';
 export const TOKEN_FILE = join(homedir(), '.picknedge', 'fantasy-token');
-const savedToken = file => { try { return bareToken(readFileSync(file, 'utf8')); } catch { return ''; } };
+export const savedToken = file => { try { return bareToken(readFileSync(file, 'utf8')); } catch { return ''; } };
 
 /** Run a command in the repo, no shell. Returns { status, stdout } (status null when the program does not exist). */
 export const realExec = (cmd, args, cwd = repoRoot) => {
@@ -47,6 +47,26 @@ export function askHidden(prompt, { input = process.stdin, output = process.stde
     input.on('data', onData);
     input.once('end', () => finish(reject, new Error('no input')));
   });
+}
+
+/** One popularity check, committed and pushed to the branch market-data through a temporary worktree. Returns { p } (the result of record())
+ *  or { failed } (why git could not do it); errors of the check itself are thrown. */
+export async function recordMarket({ root, season, token, exec, ...check }) {
+  const git = (...a) => exec('git', a, root);
+  if (git('fetch', 'origin', MARKET).status !== 0) return { failed: `could not fetch the branch ${MARKET}.` };
+  const temp = mkdtempSync(join(tmpdir(), 'market-data-')), dir = join(temp, 'wt');
+  const market = (...a) => exec('git', ['-c', 'core.autocrlf=false', ...a], dir);
+  try {
+    if (git('-c', 'core.autocrlf=false', 'worktree', 'add', '--detach', dir, 'FETCH_HEAD').status !== 0) return { failed: `could not open the branch ${MARKET}.` };
+    const p = await record({ out: dir, tableDir: join(root, 'data', 'raw', season, 'fantasy'), token, ...check });
+    if (p.md && (market('add', '-A').status !== 0 || market('commit', '-q', '-m', 'popularity: check').status !== 0 || market('push', 'origin', `HEAD:refs/heads/${MARKET}`).status !== 0)) {
+      return { failed: `could not commit or push to ${MARKET}. Run this again.` };
+    }
+    return { p };
+  } finally {
+    git('worktree', 'remove', '--force', dir);
+    rmSync(temp, { recursive: true, force: true });
+  }
 }
 
 export async function main({
@@ -126,24 +146,15 @@ export async function main({
 
   // 6. popularity: its own branch, in a temporary worktree, whatever happened to the credits commit
   const popularity = async () => {
-    if (git('fetch', 'origin', MARKET).status !== 0) return fail(`Popularity not recorded: could not fetch the branch ${MARKET}.`);
-    const temp = mkdtempSync(join(tmpdir(), 'market-data-')), dir = join(temp, 'wt');
-    const market = (...a) => exec('git', ['-c', 'core.autocrlf=false', ...a], dir);
     try {
-      if (git('-c', 'core.autocrlf=false', 'worktree', 'add', '--detach', dir, 'FETCH_HEAD').status !== 0) return fail(`Popularity not recorded: could not open the branch ${MARKET}.`);
-      const p = await record({ out: dir, tableDir: join(root, ...rel.split('/')), token: bareToken(token), fetch: fetchFn, sleep: wait, gapMs, now, log: out });
+      const { p, failed } = await recordMarket({ root, season, token: bareToken(token), exec, fetch: fetchFn, sleep: wait, gapMs, now, log: out });
+      if (failed) return fail(`Popularity not recorded: ${failed}`);
       if (!p.md) { out('popularity: no current matchday, nothing to record.'); return 0; }
-      if (market('add', '-A').status !== 0 || market('commit', '-q', '-m', 'popularity: check').status !== 0 || market('push', 'origin', `HEAD:refs/heads/${MARKET}`).status !== 0) {
-        return fail(`Popularity not recorded: could not commit or push to ${MARKET}. Run this again.`);
-      }
       out(p.first ? `popularity: first snapshot, ${p.rows} players and coaches, matchday ${p.md.number}.` : `popularity: ${p.changed} value(s) changed since last time, matchday ${p.md.number}.`);
       if (p.unmatched) out(`popularity ids not in players/table: ${p.unmatched.notInTable.join(', ') || 'none'}; only in players/table: ${p.unmatched.tableOnly.join(', ') || 'none'}`);
       return 0;
     } catch (e) {
       return fail(`Popularity not recorded: ${e.message}`, e instanceof ShapeError ? 2 : 1);
-    } finally {
-      git('worktree', 'remove', '--force', dir);
-      rmSync(temp, { recursive: true, force: true });
     }
   };
   const market = await popularity();

@@ -22,7 +22,7 @@ const textWidth = (text, font) => { measureCtx ||= document.createElement('canva
 const widthsOf = names => { const font = '700 13px ' + getComputedStyle(document.body).fontFamily; return names.map(n => textWidth(n, font)); };
 
 /* Players: first column from the rows shown, one width per CR / Value slot (table-fit.js). Again when the container or the fonts change. */
-function fit() { if (shown && shown.TL && host?.isConnected && state.entity === 'players') fitFirstColumn(host, { min: shown.TL.firstCol.min, numWidth: shown.TL.numWidth }); }
+function fit() { if (shown && shown.TL && host?.isConnected && state.entity === 'players' && !host.querySelector('.mk-page')) fitFirstColumn(host, { min: shown.TL.firstCol.min, numWidth: shown.TL.numWidth }); }
 let fitFrame = 0;
 window.addEventListener?.('resize', () => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(fit); });
 document.fonts?.ready.then(fit);

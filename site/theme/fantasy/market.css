@@ -1,0 +1,47 @@
+/* Market (market-view.js). The tables, name cell, toolbar and title row are the Players parts (table.css, workbench.css); only the differences are here. */
+main:has(.mk-page){margin-top:0}
+.mk-page>[data-part="fantasy.stat-table.title-row"]{min-height:var(--fantasy-market-title-row-min-height)}
+@media(max-width:730px){.layout:has(.mk-page){align-content:start}}
+[data-part="fantasy.market.status"]{font-size:var(--fantasy-market-status-font-size);line-height:var(--fantasy-market-status-line-height);color:var(--fantasy-market-status-text);font-variant-numeric:tabular-nums}
+[data-part="fantasy.market.movers"]{display:grid;grid-template-columns:var(--fantasy-market-movers-grid-template-columns);align-items:start;gap:var(--fantasy-market-movers-gap);margin:var(--fantasy-market-movers-margin)}
+@media(max-width:899px){[data-part="fantasy.market.movers"]{grid-template-columns:var(--fantasy-market-movers-grid-template-columns-below-900px)}}
+/* The Player column is equally wide in all three tables, the rest share what is left: no minimum table width, so nothing scrolls from 1024 px up. */
+.mk-page .fw-t{min-width:0}
+.mk-page .fw-t col.mk-col-player{width:var(--fantasy-market-player-column-width)}
+.mk-page .fw-t td{padding:var(--fantasy-market-cell-padding)}
+.mk-page .fw-t .fw-cell{cursor:inherit;justify-content:center}
+.mk-page .fw-t .mk-empty{height:var(--fantasy-market-empty-row-height);color:var(--fantasy-market-status-text)}
+/* one badge width for G, F, C and HC, so the names line up */
+.mk-page [data-part="fantasy.stat-table.name-cell-position-badge"]{width:var(--fantasy-market-position-badge-width)}
+[data-part="fantasy.market.trend"]{width:var(--fantasy-market-trend-width);height:var(--fantasy-market-trend-height)}
+[data-part="fantasy.market.trend"] polyline{stroke-width:var(--fantasy-market-trend-line-width)}
+[data-part="fantasy.market.trend"][data-tone="flat"]{color:var(--fantasy-market-trend-flat-line)}
+[data-part="fantasy.market.trend"][data-tone="up"]{color:var(--fantasy-market-trend-up-line)}
+[data-part="fantasy.market.trend"][data-tone="down"]{color:var(--fantasy-market-trend-down-line)}
+
+/* The pop-out (market-chart.js): the player card's dialog, header and Close (card-layout.css); the chart takes the rest of its height. */
+.mk-page .fw-t tbody tr[data-fid]{cursor:pointer}
+[data-part="fantasy.market.chart-window"]{height:var(--fantasy-market-chart-window-height)}
+[data-part="fantasy.market.chart-window"] .fw-card{display:flex;flex-direction:column;height:var(--fantasy-market-chart-card-height)}
+[data-part="fantasy.market.chart-window"] [data-part="fantasy.player-card.header-identity"]{flex-direction:row;align-items:center}
+[data-part="fantasy.market.chart-window"] [data-part="fantasy.stat-table.name-cell-position-badge"]{width:var(--fantasy-market-position-badge-width);align-self:center}
+[data-part="fantasy.market.chart-window"] [data-part="fantasy.player-card.header-actions"]{align-self:center;align-items:center}
+[data-part="fantasy.market.chart-pop"]{font-size:var(--fantasy-market-chart-pop-font-size);font-weight:var(--fantasy-market-chart-pop-font-weight);color:var(--fantasy-market-chart-pop-text);line-height:1.1;font-variant-numeric:tabular-nums}
+[data-part="fantasy.market.chart-figures"]{display:flex;flex-direction:column;align-items:flex-start;margin-right:var(--fantasy-market-chart-figures-margin-right);font-variant-numeric:tabular-nums}
+[data-part="fantasy.market.chart-change"]{font-size:var(--fantasy-market-chart-change-font-size);line-height:1.2}
+[data-part="fantasy.market.chart-rank"]{font-size:var(--fantasy-market-chart-rank-font-size);color:var(--fantasy-market-chart-rank-text);line-height:1.2}
+[data-part="fantasy.market.chart-area"]{flex:1;min-height:0;overflow:hidden}
+[data-part="fantasy.market.chart"]{display:block}
+[data-part="fantasy.market.chart"][data-tone="flat"]{color:var(--fantasy-market-trend-flat-line)}
+[data-part="fantasy.market.chart"][data-tone="up"]{color:var(--fantasy-market-trend-up-line)}
+[data-part="fantasy.market.chart"][data-tone="down"]{color:var(--fantasy-market-trend-down-line)}
+[data-part="fantasy.market.chart"] .mk-grid{stroke:var(--fantasy-market-chart-grid);stroke-width:var(--fantasy-market-chart-grid-width)}
+[data-part="fantasy.market.chart"] .mk-start{stroke:var(--fantasy-market-chart-start-line);stroke-width:var(--fantasy-market-chart-grid-width)}
+[data-part="fantasy.market.chart"] .mk-axis{fill:var(--fantasy-market-chart-text);font-size:var(--fantasy-market-chart-font-size)}
+[data-part="fantasy.market.chart"] .mk-line{fill:none;stroke:currentColor;stroke-width:var(--fantasy-market-chart-line-width);stroke-linecap:round;stroke-linejoin:round}
+[data-part="fantasy.market.chart"] .mk-fill{fill:currentColor;opacity:.12}
+[data-part="fantasy.market.chart"] .mk-dot{fill:currentColor;outline:none}
+[data-part="fantasy.market.chart"] .mk-hit{fill:transparent}
+[data-part="fantasy.market.chart"] .mk-dot:focus-visible circle:last-child{stroke:var(--fantasy-market-chart-focus-line);stroke-width:var(--fantasy-market-chart-line-width)}
+[data-part="fantasy.market.chart-tooltip"]{position:fixed;padding:var(--fantasy-market-chart-tooltip-padding);background:var(--fantasy-market-chart-tooltip-background);border:var(--fantasy-market-chart-tooltip-border-width) solid var(--fantasy-market-chart-tooltip-border);border-radius:var(--fantasy-market-chart-tooltip-radius);font-size:var(--fantasy-market-chart-tooltip-font-size);color:var(--fantasy-market-chart-tooltip-text);pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+[data-part="fantasy.market.chart-tooltip"][hidden]{display:none}

@@ -1,6 +1,6 @@
 # Pick n Edge
 
-A EuroLeague research tool with two areas, **Fantasy** and **Betting**, built on one shared data layer. Every statistic comes only from the official EuroLeague API (box score, play-by-play, shots, schedule, roster). The site reads ready-made files and never calls the EuroLeague API.
+A EuroLeague research tool with two areas, **Fantasy** and **Betting**, built on one shared data layer. Every statistic comes only from the official EuroLeague API (box score, play-by-play, shots, schedule, roster). The site reads ready-made files and never calls the EuroLeague API. The one thing it reads from elsewhere: the Market page takes its popularity snapshots from the branch `market-data` on GitHub.
 
 ## Data flow
 
@@ -10,7 +10,7 @@ EuroLeague API ──(scripts/fetch)──▶ data/raw ──(scripts/build)─�
 
 - `data/raw/<season>/<game>/`: the exact API responses, gzipped and immutable (game, boxscore, playbyplay, shots), plus one roster and one schedule snapshot per season.
 - `data/clean/`: one row per player-game and per team-game, plus shots and players. **Components only** (attempts, makes, rebounds, possessions on court, ...), never ratios.
-- `site/data/`: precomputed Season / Last 10 / Last 5 / Last 3 views, `metrics.json`, `manifest.json`, per-game rows, shots by team, the roster and a copy of the metric engine. Generated; do not edit by hand.
+- `site/data/`: precomputed Season / Last 10 / Last 5 / Last 3 views, `metrics.json`, `manifest.json`, per-game rows, shots by team, the roster, the Fantasy ids of the Market page (`market-ids.json`) and a copy of the metric engine. Generated; do not edit by hand.
 - `site/`: static pages (one HTML file, ES modules, CSS). No build step.
 
 ## Repository map
@@ -41,6 +41,7 @@ One folder per purpose; a file does one thing (data, markup or behaviour), named
 | `fantasy/cards/` | Player and team cards: `card.js` (dialog), `metric-grid.js`, `card-trend.js` and `bars-chart.js` (per-game bars), `box-scores.js`, `card-data.js` |
 | `fantasy/shotchart/` | Shot chart: `shot-data.js`, `shot-view.js`, `shotchart.js` (interactions), `shot-zones.js` (court geometry and grading) |
 | `fantasy/my-team/` | My Team, the personal virtual team builder (this browser only): `team-page.js` (the page), `gallery-view.js` (the team slots, markup), `team-card.js` (the team card dialog), `court-view.js` (court, bench, slots and court card, markup), `picker.js` (the player picker of an empty slot), `team-store.js` (browser storage: one versioned `localStorage` key); styles in `theme/fantasy/my-team.css` |
+| `fantasy/market/` | Market, the popularity of players and coaches: `market-feed.js` (reads the branch `market-data` from GitHub), `market-data.js` (rounds, POP, change; pure), `market-page.js` (state, events), `market-view.js` (markup), `market-chart.js` (the pop-out of a row); styles in `theme/fantasy/market.css` |
 | `fantasy/gallery/` | Comparative charts: `charts.js` (which charts), `scatter.js`, `gallery.js`, `gallery-dialog.js` |
 | `betting/` | Betting statistics (`table-data.js`, `table-view.js`, `table-page.js`, `columns.js`) and the research pages (`research*.js`) |
 | `config/` | `layout.json` (card grids), `table-layouts.json` (tables), `sizes.json` (layout of every named element), `arrangement.json` (order and alignment of parts) and their generated `sizes.css` / `arrangement.css` |
