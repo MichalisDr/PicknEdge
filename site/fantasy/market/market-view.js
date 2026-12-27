@@ -22,10 +22,10 @@ const toolbar = state => `<div data-part="${T}players-toolbar">
   <div data-part="${T}players-search-group">${searchFieldHtml('Find player', state.query)}</div>
 </div>`;
 
-const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(1);
+export const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(1);
 /** Green from +0.2, red from -0.2, normal text in between. */
 export const tone = change => (change === null ? 'flat' : change >= MOVE ? 'up' : change <= -MOVE ? 'down' : 'flat');
-const toneClass = change => ({ up: ' good', down: ' bad', flat: '' })[tone(change)];
+export const toneClass = change => ({ up: ' good', down: ' bad', flat: '' })[tone(change)];
 
 /* The line of the current round, base included: horizontal = real time, vertical = the player's own range, never less than 1 point. */
 export function trendSvg(row) {

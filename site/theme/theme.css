@@ -1019,7 +1019,26 @@ body{
 --fantasy-market-trend-line-width:1.25px;
 --fantasy-market-trend-flat-line:var(--color-text);
 --fantasy-market-trend-up-line:var(--color-eval-good-text);
---fantasy-market-trend-down-line:var(--color-eval-bad-text)
+--fantasy-market-trend-down-line:var(--color-eval-bad-text);
+--fantasy-market-chart-pop-font-size:32px;
+--fantasy-market-chart-pop-font-weight:600;
+--fantasy-market-chart-pop-text:var(--color-text);
+--fantasy-market-chart-change-font-size:16px;
+--fantasy-market-chart-rank-font-size:10px;
+--fantasy-market-chart-rank-text:var(--color-muted);
+--fantasy-market-chart-grid:var(--color-gridline);
+--fantasy-market-chart-grid-width:1px;
+--fantasy-market-chart-start-line:var(--color-muted);
+--fantasy-market-chart-text:var(--color-muted);
+--fantasy-market-chart-font-size:11px;
+--fantasy-market-chart-line-width:2px;
+--fantasy-market-chart-focus-line:var(--color-text);
+--fantasy-market-chart-tooltip-background:var(--color-panel);
+--fantasy-market-chart-tooltip-border:var(--color-gridline);
+--fantasy-market-chart-tooltip-border-width:1px;
+--fantasy-market-chart-tooltip-radius:10px;
+--fantasy-market-chart-tooltip-font-size:12px;
+--fantasy-market-chart-tooltip-text:var(--color-text)
 }
 body[data-area=fantasy]{
 --font-ui:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -2016,7 +2035,26 @@ body[data-area=betting]{
   fantasy.market.status.line-height : [data-part="fantasy.market.status"]
   fantasy.market.status.text : [data-part="fantasy.market.status"]  |  .mk-page .fw-t .mk-empty
   fantasy.market.trend.line-width : [data-part="fantasy.market.trend"] polyline
-  fantasy.market.trend-flat.line : [data-part="fantasy.market.trend"][data-tone="flat"]
-  fantasy.market.trend-up.line : [data-part="fantasy.market.trend"][data-tone="up"]
-  fantasy.market.trend-down.line : [data-part="fantasy.market.trend"][data-tone="down"]
+  fantasy.market.trend-flat.line : [data-part="fantasy.market.trend"][data-tone="flat"]  |  [data-part="fantasy.market.chart"][data-tone="flat"]
+  fantasy.market.trend-up.line : [data-part="fantasy.market.trend"][data-tone="up"]  |  [data-part="fantasy.market.chart"][data-tone="up"]
+  fantasy.market.trend-down.line : [data-part="fantasy.market.trend"][data-tone="down"]  |  [data-part="fantasy.market.chart"][data-tone="down"]
+  fantasy.market.chart-pop.font-size : [data-part="fantasy.market.chart-pop"]
+  fantasy.market.chart-pop.font-weight : [data-part="fantasy.market.chart-pop"]
+  fantasy.market.chart-pop.text : [data-part="fantasy.market.chart-pop"]
+  fantasy.market.chart-change.font-size : [data-part="fantasy.market.chart-change"]
+  fantasy.market.chart-rank.font-size : [data-part="fantasy.market.chart-rank"]
+  fantasy.market.chart-rank.text : [data-part="fantasy.market.chart-rank"]
+  fantasy.market.chart.grid : [data-part="fantasy.market.chart"] .mk-grid
+  fantasy.market.chart.grid-width : [data-part="fantasy.market.chart"] .mk-grid  |  [data-part="fantasy.market.chart"] .mk-start
+  fantasy.market.chart.start-line : [data-part="fantasy.market.chart"] .mk-start
+  fantasy.market.chart.text : [data-part="fantasy.market.chart"] .mk-axis
+  fantasy.market.chart.font-size : [data-part="fantasy.market.chart"] .mk-axis
+  fantasy.market.chart.line-width : [data-part="fantasy.market.chart"] .mk-line  |  [data-part="fantasy.market.chart"] .mk-dot:focus-visible circle:last-child
+  fantasy.market.chart.focus-line : [data-part="fantasy.market.chart"] .mk-dot:focus-visible circle:last-child
+  fantasy.market.chart-tooltip.background : [data-part="fantasy.market.chart-tooltip"]
+  fantasy.market.chart-tooltip.border : [data-part="fantasy.market.chart-tooltip"]
+  fantasy.market.chart-tooltip.border-width : [data-part="fantasy.market.chart-tooltip"]
+  fantasy.market.chart-tooltip.radius : [data-part="fantasy.market.chart-tooltip"]
+  fantasy.market.chart-tooltip.font-size : [data-part="fantasy.market.chart-tooltip"]
+  fantasy.market.chart-tooltip.text : [data-part="fantasy.market.chart-tooltip"]
 */

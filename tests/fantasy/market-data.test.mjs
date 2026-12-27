@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rounds, shownRound, states, market, popRanks, movers } from '../../site/fantasy/market/market-data.js';
 import { loadMarket } from '../../site/fantasy/market/market-feed.js';
+import { yRange, xTicks, chartPoints, chartSvg } from '../../site/fantasy/market/market-chart.js';
 import { marketIds } from '../../scripts/build/fantasy.mjs';
 
 const at = s => Date.parse(`2027-01-${s}:00Z`), iso = s => new Date(at(s)).toISOString();
@@ -86,4 +87,18 @@ test('the feed reads the status days and fails as a whole when a file cannot be 
   assert.equal((await loadMarket({ base: 'base/', fetch })).lines.length, 2);
   delete files['changes/2027-01-08.jsonl'];
   await assert.rejects(loadMarket({ base: 'base/', fetch }), /404/);
+});
+
+test('chart: whole units around the values and never below 0; a label per day, every 6 hours under 2 days; the dots', () => {
+  assert.deepEqual([yRange([37.3, 37.4]), yRange([8, 8]), yRange([0, 0.4]), yRange([10.2, 13])], [[37, 38], [8, 9], [0, 1], [10, 13]]);
+  assert.equal(xTicks(at('06T21:00'), at('12T18:00')).length, 6);
+  const short = xTicks(at('06T00:00'), at('07T12:00'));
+  assert.equal(short[1].t - short[0].t, 6 * 3600e3);
+  const data = snap(['04T10:00', { 1: 0.2 }], [['09T10:00', { 1: 0.23 }]]), round = market(data, at('11T00:00'));
+  assert.deepEqual(chartPoints(row(round, 1), round.round).map(p => [p.t, p.v]), [[at('06T21:00'), 20], [at('09T10:00'), 23]]);
+  const svg = chartSvg(row(round, 1), round.round, 800, 400, () => 'now', 'up');
+  assert.equal(svg.match(/class="mk-dot"/g).length, 2);
+  assert.match(svg, /Round 2 starts/);
+  const empty = market(snap(['08T10:00', { 1: 0.3 }]), at('14T00:00'));
+  assert.deepEqual(chartPoints(row(empty, 1), empty.round).map(p => p.v), [30]);
 });

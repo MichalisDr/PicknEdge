@@ -8,13 +8,15 @@ import { loadIcons } from '../../core/icons.js';
 import { VENUE_ICONS } from '../../core/venue.js';
 import { TEAMS } from '../../assets/teams.js';
 import { teamCode } from '../../core/teams.js';
+import { esc } from '../../core/html.js';
 import { loadMarket } from './market-feed.js';
 import { market, popRanks, movers } from './market-data.js';
-import { pageHtml, messageHtml, NO_DATA } from './market-view.js';
+import { pageHtml, messageHtml, NO_DATA, signed, tone, toneClass } from './market-view.js';
+import { openChart } from './market-chart.js';
 
 const state = { win: 'season', position: [], query: '', sort: 'pop', dir: 'desc' };
 const POS = { Guard: 'G', Forward: 'F', Center: 'C', 'Head Coach': 'HC' };
-let host = null, drawId = 0, source = null;
+let host = null, drawId = 0, source = null, shown = null;
 
 const when = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(' at ', ', ');
 
@@ -70,6 +72,7 @@ async function draw() {
       const found = chosen.filter(r => !q || r.search.includes(q)).sort((a, b) => b.pop - a.pop || a.name.localeCompare(b.name));
       const order = TM.order(found.map(r => r.fid), fid => byFid.get(fid)[state.sort], state.dir);
       const move = movers(chosen), { round, updated } = data.numbers;
+      shown = { byFid, ranks, round, roster: data.roster };
       html = pageHtml(state, {
         roster, ranks, rising: move.rising, falling: move.falling, rows: order.map(fid => byFid.get(fid)),
         status: `Updated ${when(updated)} · Round ${round.number} ${round.inPlay ? 'in play' : 'starts ' + when(round.start)}`,
@@ -86,7 +89,17 @@ async function draw() {
   wire(typing);
 }
 
+/* A click anywhere on a row of the three tables opens its chart (never the player card); Enter on the name does the same. */
+function openRow(tr) {
+  const r = shown.byFid.get(Number(tr.dataset.fid)), next = r.cell.next;
+  openChart(r, {
+    round: shown.round, rank: shown.ranks.get(r.fid), code: teamCode(shown.roster, r.team) || '', opp: next ? esc(teamCode(shown.roster, next.opp)) : null, home: next?.home,
+    changeText: r.change === null ? '—' : signed(r.change), tone: tone(r.change), toneClass: toneClass(r.change), when,
+  }, tr.querySelector('.fw-name'));
+}
+
 function wire(typing) {
+  host.querySelectorAll('tr[data-fid]').forEach(tr => { tr.onclick = () => openRow(tr); });
   Windows.wire(host, state, draw);
   host.querySelectorAll('[data-window]').forEach(b => { b.dataset.fkey = 'win-' + b.dataset.window; });
   host.querySelectorAll('[data-position]').forEach(b => { b.onclick = () => { const p = b.dataset.position; state.position = state.position.includes(p) ? state.position.filter(x => x !== p) : [...state.position, p]; draw(); }; });

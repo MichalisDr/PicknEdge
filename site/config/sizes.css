@@ -674,7 +674,11 @@ body{
 --fantasy-market-empty-row-height:49px;
 --fantasy-market-position-badge-width:20px;
 --fantasy-market-trend-width:56px;
---fantasy-market-trend-height:16px
+--fantasy-market-trend-height:16px;
+--fantasy-market-chart-window-height:520px;
+--fantasy-market-chart-figures-margin-right:8px;
+--fantasy-market-chart-tooltip-padding:6px 10px;
+--fantasy-market-chart-card-height:100%
 }
 body[data-area=fantasy]{
 --app-page-content-padding:clamp(16px,2vw,25px) clamp(18px,3vw,36px) clamp(18px,3vw,36px);

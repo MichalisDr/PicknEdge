@@ -1346,6 +1346,18 @@
     "trend": {
      "width": "56px",
      "height": "16px"
+    },
+    "chart-window": {
+     "height": "520px"
+    },
+    "chart-figures": {
+     "margin-right": "8px"
+    },
+    "chart-tooltip": {
+     "padding": "6px 10px"
+    },
+    "chart-card": {
+     "height": "100%"
     }
    }
   }
