@@ -66,6 +66,7 @@ export function create({ base, fetch: fetchFn, importer, storage } = {}) {
      Before the catalog has been read it falls back to the plain number. */
   const formatMetric = (id, v) => !Number.isFinite(v) ? '—' : known?.byId[id] ? v.toFixed(known.byId[id].format.digits) + known.byId[id].format.suffix : String(v);
   const roster = () => need('roster.json');
+  const marketIds = () => need('market-ids.json');
   const schedule = () => once('schedule', () => need('schedule.json'));
   /* Next game of a team (data code): the confirmed game with the earliest date, or null. */
   async function nextGame(team) {
@@ -95,5 +96,5 @@ export function create({ base, fetch: fetchFn, importer, storage } = {}) {
     return { cr: fx.cr, crSeries: fx.crSeries, value: Number.isFinite(v) ? v : null, valueSeries: fx.valueSeries, gameValues: fx.gameValues };
   };
 
-  return { manifest, metrics, formatMetric, view, fantasyInfo, windowGames, games, shots, roster, schedule, nextGame, engine, status, clearOldCaches, records, decode };
+  return { manifest, metrics, formatMetric, view, fantasyInfo, windowGames, games, shots, roster, marketIds, schedule, nextGame, engine, status, clearOldCaches, records, decode };
 }

@@ -1320,6 +1320,33 @@
      "placed-cell-columns": "max-content minmax(var(--fantasy-stats-block-tile-column-gap),1fr)",
      "stack-gap": "4px"
     }
+   },
+   "market": {
+    "title-row": {
+     "min-height": "48px"
+    },
+    "movers": {
+     "gap": "16px",
+     "margin": "16px 0",
+     "grid-template-columns": "minmax(0,1fr) minmax(0,1fr)",
+     "grid-template-columns-below-900px": "minmax(0,1fr)"
+    },
+    "player-column": {
+     "width": "300px"
+    },
+    "cell": {
+     "padding": "9px 2px"
+    },
+    "empty-row": {
+     "height": "49px"
+    },
+    "position-badge": {
+     "width": "20px"
+    },
+    "trend": {
+     "width": "56px",
+     "height": "16px"
+    }
    }
   }
  }

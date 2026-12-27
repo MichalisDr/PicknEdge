@@ -1867,6 +1867,25 @@
      "title-letter-spacing": "0.04em",
      "divider": "{semantic.border-control}"
     }
+   },
+   "market": {
+    "status": {
+     "font-size": "14px",
+     "line-height": "20px",
+     "text": "{semantic.muted}"
+    },
+    "trend": {
+     "line-width": "1.25px"
+    },
+    "trend-flat": {
+     "line": "{semantic.text}"
+    },
+    "trend-up": {
+     "line": "{semantic.eval-good-text}"
+    },
+    "trend-down": {
+     "line": "{semantic.eval-bad-text}"
+    }
    }
   }
  }

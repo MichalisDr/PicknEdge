@@ -1,0 +1,20 @@
+/* Market (market-view.js). The tables, name cell, toolbar and title row are the Players parts (table.css, workbench.css); only the differences are here. */
+main:has(.mk-page){margin-top:0}
+.mk-page>[data-part="fantasy.stat-table.title-row"]{min-height:var(--fantasy-market-title-row-min-height)}
+@media(max-width:730px){.layout:has(.mk-page){align-content:start}}
+[data-part="fantasy.market.status"]{font-size:var(--fantasy-market-status-font-size);line-height:var(--fantasy-market-status-line-height);color:var(--fantasy-market-status-text);font-variant-numeric:tabular-nums}
+[data-part="fantasy.market.movers"]{display:grid;grid-template-columns:var(--fantasy-market-movers-grid-template-columns);align-items:start;gap:var(--fantasy-market-movers-gap);margin:var(--fantasy-market-movers-margin)}
+@media(max-width:899px){[data-part="fantasy.market.movers"]{grid-template-columns:var(--fantasy-market-movers-grid-template-columns-below-900px)}}
+/* The Player column is equally wide in all three tables, the rest share what is left: no minimum table width, so nothing scrolls from 1024 px up. */
+.mk-page .fw-t{min-width:0}
+.mk-page .fw-t col.mk-col-player{width:var(--fantasy-market-player-column-width)}
+.mk-page .fw-t td{padding:var(--fantasy-market-cell-padding)}
+.mk-page .fw-t .fw-cell{cursor:inherit;justify-content:center}
+.mk-page .fw-t .mk-empty{height:var(--fantasy-market-empty-row-height);color:var(--fantasy-market-status-text)}
+/* one badge width for G, F, C and HC, so the names line up */
+.mk-page [data-part="fantasy.stat-table.name-cell-position-badge"]{width:var(--fantasy-market-position-badge-width)}
+[data-part="fantasy.market.trend"]{width:var(--fantasy-market-trend-width);height:var(--fantasy-market-trend-height)}
+[data-part="fantasy.market.trend"] polyline{stroke-width:var(--fantasy-market-trend-line-width)}
+[data-part="fantasy.market.trend"][data-tone="flat"]{color:var(--fantasy-market-trend-flat-line)}
+[data-part="fantasy.market.trend"][data-tone="up"]{color:var(--fantasy-market-trend-up-line)}
+[data-part="fantasy.market.trend"][data-tone="down"]{color:var(--fantasy-market-trend-down-line)}

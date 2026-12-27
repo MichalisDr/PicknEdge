@@ -1012,7 +1012,14 @@ body{
 --fantasy-stats-block-tile-radius:16px;
 --fantasy-stats-block-tile-title-radius:8px 8px 0 0;
 --fantasy-stats-block-tile-title-letter-spacing:0.04em;
---fantasy-stats-block-tile-divider:var(--color-border-control)
+--fantasy-stats-block-tile-divider:var(--color-border-control);
+--fantasy-market-status-font-size:14px;
+--fantasy-market-status-line-height:20px;
+--fantasy-market-status-text:var(--color-muted);
+--fantasy-market-trend-line-width:1.25px;
+--fantasy-market-trend-flat-line:var(--color-text);
+--fantasy-market-trend-up-line:var(--color-eval-good-text);
+--fantasy-market-trend-down-line:var(--color-eval-bad-text)
 }
 body[data-area=fantasy]{
 --font-ui:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -2005,4 +2012,11 @@ body[data-area=betting]{
   fantasy.stats-block.tile.title-radius : .sb-tile-title
   fantasy.stats-block.tile.title-letter-spacing : .sb-tile-title
   fantasy.stats-block.tile.divider : .sb-vr  |  .sb-hr
+  fantasy.market.status.font-size : [data-part="fantasy.market.status"]
+  fantasy.market.status.line-height : [data-part="fantasy.market.status"]
+  fantasy.market.status.text : [data-part="fantasy.market.status"]  |  .mk-page .fw-t .mk-empty
+  fantasy.market.trend.line-width : [data-part="fantasy.market.trend"] polyline
+  fantasy.market.trend-flat.line : [data-part="fantasy.market.trend"][data-tone="flat"]
+  fantasy.market.trend-up.line : [data-part="fantasy.market.trend"][data-tone="up"]
+  fantasy.market.trend-down.line : [data-part="fantasy.market.trend"][data-tone="down"]
 */
