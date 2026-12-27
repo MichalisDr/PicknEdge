@@ -21,6 +21,9 @@ function backend({ status = 200, bump = 0 } = {}) {
   const fn = async (url, opts) => {
     calls.push({ url, opts });
     if (status !== 200) return { status, ok: false, headers: { get: () => null }, text: async () => '{"code":"UNAUTHENTICATED"}' };
+    const reply = j => ({ status: 200, ok: true, headers: { get: () => null }, text: async () => JSON.stringify(j) });
+    if (url.includes('/config')) return reply({ data: { current_players_list_id: 5, current_matchday: { id: 101, number: 2 } } });
+    if (url.includes('/players-lists/')) return reply({ data: PLAYERS.map(p => ({ id: p.id, popularity: 0.25, first_name: p.name, last_name: '' })), meta: { last_page: 1, total: PLAYERS.length } });
     const u = new URL(url), md = u.searchParams.get('matchdays'), round = md ? Number(md) - 100 : null;
     const body = j => ({ status: 200, ok: true, headers: { get: () => null }, text: async () => JSON.stringify(j) });
     if (u.pathname.includes('/trend')) return body({ data: { trend: [1, 0].map(r => ({ fantasy_pts: 10, matchday: { id: 100 + r, number: r + 1 } })) } });
@@ -34,7 +37,8 @@ function backend({ status = 200, bump = 0 } = {}) {
 /** A fake git / gh. `staged` = what `git diff --cached --name-only` answers (default: every file under the Fantasy folder, as if all were new). */
 function fakeExec(root, { branch = 'main', dirty = '', staged = null, gh = true, pushOk = true } = {}) {
   const calls = [];
-  const exec = (cmd, args) => {
+  const exec = (cmd, args, cwd = root) => {
+    if (cwd !== root) { exec.market.push([cmd, ...args.slice(2)]); return { status: 0, stdout: '' }; }     // inside the market-data worktree
     calls.push([cmd, ...args]);
     const key = `${cmd} ${args[0]} ${args[1] || ''}`.trim();
     if (cmd === 'gh') return { status: gh ? 0 : null, stdout: '' };
@@ -49,6 +53,7 @@ function fakeExec(root, { branch = 'main', dirty = '', staged = null, gh = true,
     return { status: 0, stdout: '' };
   };
   exec.calls = calls;
+  exec.market = [];
   return exec;
 }
 
@@ -57,8 +62,9 @@ const allFiles = root => readdirSync(root, { recursive: true }).map(f => join(ro
 const textOf = f => { const b = readFileSync(f); return f.endsWith('.gz') ? gunzipSync(b).toString('utf8') : b.toString('utf8'); };
 async function go(root, over = {}) {
   const lines = [], exec = over.exec || fakeExec(root, over.git), fetch = over.fetch || backend();
-  const code = await main({ argv: ['node', 'x'], env: 'env' in over ? over.env : { FANTAKING_TOKEN: TOKEN }, root, exec, fetch, ask: over.ask, sleep: async () => {}, gapMs: 0, log: m => lines.push(m), error: m => lines.push(m) });
-  return { code, lines, text: lines.join('\n'), exec, fetch };
+  const tokenFile = over.tokenFile || join(temp(), 'token');
+  const code = await main({ tokenFile, argv: ['node', 'x'], env: 'env' in over ? over.env : { FANTAKING_TOKEN: TOKEN }, root, exec, fetch, ask: over.ask || (async () => ''), sleep: async () => {}, gapMs: 0, log: m => lines.push(m), error: m => lines.push(m) });
+  return { code, lines, text: lines.join('\n'), exec, fetch, tokenFile };
 }
 const has = (exec, ...prefix) => exec.calls.some(c => prefix.every((p, i) => c[i] === p));
 
@@ -141,6 +147,31 @@ test('without gh the last line tells to run the workflow from the Actions tab; a
   assert.notEqual(bad.code, 0);
   assert.match(bad.text, /push failed/);
   assert.ok(!has(bad.exec, 'gh', 'workflow'));
+});
+
+test('the token is asked once, kept outside the repository, and replaced only after the backend rejects it', async () => {
+  const root = temp(), tokenFile = join(temp(), 'sub', 'token');
+  let asked = 0;
+  const ask = async () => { asked++; return TOKEN; };
+  await go(root, { env: {}, ask, tokenFile });
+  assert.equal(readFileSync(tokenFile, 'utf8'), BARE);
+  const again = await go(root, { env: {}, ask, tokenFile });
+  assert.equal(again.code, 0);
+  assert.equal(asked, 1);
+  const expired = await go(root, { env: {}, ask: async () => '', tokenFile, fetch: backend({ status: 401 }) });
+  assert.notEqual(expired.code, 0);
+  assert.ok(!existsSync(tokenFile), 'a rejected token is deleted');
+});
+
+test('popularity is committed and pushed to market-data, never to main, also when the credits have nothing new', async () => {
+  const root = temp();
+  await go(root);
+  const r = await go(root);
+  assert.equal(r.code, 0);
+  assert.deepEqual(r.exec.market.map(c => c[1]), ['add', 'commit', 'push']);
+  assert.ok(r.exec.market.some(c => c.includes('HEAD:refs/heads/market-data')));
+  assert.match(r.text, /popularity: first snapshot, 2 players/);
+  assert.ok(!has(r.exec, 'git', 'push'));
 });
 
 test('the hidden prompt does not echo what is typed', async () => {

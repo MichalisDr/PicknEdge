@@ -1,4 +1,4 @@
-// The popularity recorder (scripts/fetch/popularity.mjs): fake backend, temp folder, no network.
+// The popularity record (scripts/fetch/popularity.mjs): fake backend, temp folder, no network.
 // Run: node --test tests/build/popularity.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,12 +27,12 @@ const setup = () => {
 
 test('first snapshot, then only what changed', async () => {
   const { run, json, lines } = setup();
-  assert.equal(await run(), 0);
+  assert.equal((await run()).first, true);
   assert.deepEqual(json('first.json').popularity, { 1: 0.373, 2: 0 });
-  assert.equal(await run(), 0);
+  assert.equal((await run()).changed, 0);
   assert.equal(lines().length, 0);
   assert.equal(json('status.json').lastSuccess, '2026-12-27T10:01:00Z');
-  await run({ values: { 1: 0.4, 3: 0.1 } });
+  assert.equal((await run({ values: { 1: 0.4, 3: 0.1 } })).changed, 3);
   assert.deepEqual(lines()[0].p, { 1: 0.4, 2: null, 3: 0.1 });
   assert.deepEqual(json('first.json').popularity, { 1: 0.373, 2: 0 });
   assert.deepEqual(json('status.json').days, ['2026-12-27']);
@@ -46,15 +46,8 @@ test('a new matchday is recorded even when no value moved', async () => {
   assert.equal(json('status.json').matchday.number, 3);
 });
 
-test('expired token: fails once, stores no data, recovers', async () => {
-  const { out, run, json } = setup();
-  assert.equal(await run({ status: 401 }), 1);
-  assert.equal(await run({ status: 401 }), 0);
-  assert.equal(await run({}, ''), 0);
-  assert.equal(json('status.json').tokenValid, false);
-  assert.equal(existsSync(join(out, 'latest.json')), false);
-  assert.equal(await run(), 0);
-  assert.equal(json('status.json').tokenValid, true);
-  assert.equal(await run({ status: 403 }), 1);
-  assert.equal(readFileSync(join(out, 'status.json'), 'utf8').includes('xxxx'), false);
+test('a rejected token writes nothing', async () => {
+  const { out, run } = setup();
+  await assert.rejects(run({ status: 401 }), /401/);
+  assert.equal(existsSync(join(out, 'status.json')), false);
 });
