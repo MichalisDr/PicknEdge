@@ -123,7 +123,7 @@ export function fantasyForBuild({ dir, ours, fixes, teamCodes, manual, activeOur
 }
 
 /** Ids for the Market page (site/data/market-ids.json), from the latest stored players table: { players: {fantasy id: our id},
- *  coaches: {fantasy id: {id?: roster coach id, cr}}, unmatchedCoaches: [names] }. Players = the matching above (`pairs`); coaches = exact key
+ *  coaches: {fantasy id: {id?: roster coach id, cr}}, credits: {fantasy id: cr of a player with no pair}, unmatchedCoaches: [names] }. Players = the matching above (`pairs`); coaches = exact key
  *  (team + first initial + family name) against roster.coaches, unique on both sides. No guessing. */
 export function marketIds({ fantasy, pairs, coaches, teamCodes }) {
   const keyOf = (team, first, last) => `${team}|${norm(first)[0] || ''}|${norm(last)}`;
@@ -138,5 +138,7 @@ export function marketIds({ fantasy, pairs, coaches, teamCodes }) {
     out[f.fid] = { ...(id ? { id } : {}), cr: Number.isFinite(f.cr) ? f.cr : null };
     if (!id) unmatchedCoaches.push(`${f.name} (${f.team})`);
   }
-  return { players: Object.fromEntries([...pairs].map(([ourId, fid]) => [fid, ourId])), coaches: out, unmatchedCoaches };
+  const paired = new Set(pairs.values());
+  const credits = Object.fromEntries(fantasy.players.filter(f => f.position !== 'Head Coach' && !paired.has(f.fid) && Number.isFinite(f.cr)).map(f => [f.fid, f.cr]));
+  return { players: Object.fromEntries([...pairs].map(([ourId, fid]) => [fid, ourId])), coaches: out, credits, unmatchedCoaches };
 }

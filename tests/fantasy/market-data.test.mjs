@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { rounds, shownRound, states, market, popRanks, movers } from '../../site/fantasy/market/market-data.js';
 import { loadMarket } from '../../site/fantasy/market/market-feed.js';
 import { yRange, xTicks, chartPoints, chartSvg } from '../../site/fantasy/market/market-chart.js';
+import { describe as describeRow } from '../../site/fantasy/market/market-page.js';
 import { marketIds } from '../../scripts/build/fantasy.mjs';
 
 const at = s => Date.parse(`2027-01-${s}:00Z`), iso = s => new Date(at(s)).toISOString();
@@ -79,6 +80,18 @@ test('ids: players by the existing pairs, coaches by team + initial + family nam
   assert.deepEqual(out.players, { 1: 'P1' });
   assert.deepEqual(out.coaches, { 2: { id: 'C1', cr: 7.2 }, 3: { cr: 6 } });
   assert.deepEqual(out.unmatchedCoaches, ['D. Songaila (ZAL)']);
+  assert.deepEqual(out.credits, {});
+});
+
+test('a player with no match keeps his Fantasy credits; Value and PIR stay empty', () => {
+  const players = [{ fid: 1, position: 'Guard', cr: 9 }, { fid: 4, position: 'Guard', cr: 5.5 }, { fid: 5, position: 'Center', cr: NaN }, { fid: 6, position: 'Head Coach', name: 'A. Six', team: 'AAA', cr: 6 }];
+  const ids = marketIds({ fantasy: { players }, pairs: new Map([['P1', 1]]), coaches: {}, teamCodes: {} });
+  assert.deepEqual(ids.credits, { 4: 5.5 });
+  const entry = fid => ({ fid, first: 'Jo', last: 'Doe', team: 'AAA', pos: 'Guard', pop: 1, change: 0 });
+  const shown = describeRow(entry(4), { roster: { players: {}, coaches: {}, teams: {} }, ids }, null, new Map());
+  assert.deepEqual([shown.info.cr, shown.cr, shown.value, shown.pir, shown.pirText], ['5.5', 5.5, null, null, '—']);
+  assert.ok(Number.isNaN(shown.info.value));
+  assert.equal(describeRow(entry(5), { roster: { players: {}, coaches: {}, teams: {} }, ids }, null, new Map()).info.cr, '—');
 });
 
 test('the feed reads the status days and fails as a whole when a file cannot be read', async () => {
