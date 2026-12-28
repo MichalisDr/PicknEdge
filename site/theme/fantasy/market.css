@@ -27,6 +27,8 @@ main:has(.mk-page){margin-top:0}
 [data-part="fantasy.market.chart-window"] [data-part="fantasy.player-card.header-identity"]{flex-direction:row;align-items:center}
 [data-part="fantasy.market.chart-window"] [data-part="fantasy.stat-table.name-cell-position-badge"]{width:var(--fantasy-market-position-badge-width);align-self:center}
 [data-part="fantasy.market.chart-window"] [data-part="fantasy.player-card.header-actions"]{align-self:center;align-items:center}
+[data-part="fantasy.market.chart-window"] h2 .fw-name{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[data-part="fantasy.market.chart-window"] h2 .fw-name:hover{color:var(--fantasy-stat-table-name-hovered-text)}
 [data-part="fantasy.market.chart-pop"]{font-size:var(--fantasy-market-chart-pop-font-size);font-weight:var(--fantasy-market-chart-pop-font-weight);color:var(--fantasy-market-chart-pop-text);line-height:1.1;font-variant-numeric:tabular-nums}
 [data-part="fantasy.market.chart-figures"]{display:flex;flex-direction:column;align-items:flex-start;margin-right:var(--fantasy-market-chart-figures-margin-right);font-variant-numeric:tabular-nums}
 [data-part="fantasy.market.chart-change"]{font-size:var(--fantasy-market-chart-change-font-size);line-height:1.2}
