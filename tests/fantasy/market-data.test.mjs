@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rounds, shownRound, states, market, popRanks, movers } from '../../site/fantasy/market/market-data.js';
 import { loadMarket } from '../../site/fantasy/market/market-feed.js';
-import { yRange, xTicks, chartPoints, chartSvg } from '../../site/fantasy/market/market-chart.js';
-import { describe as describeRow } from '../../site/fantasy/market/market-page.js';
+import { yRange, xTicks, chartPoints, chartSvg, nameHtml } from '../../site/fantasy/market/market-chart.js';
+import { describe as describeRow, openCardOf } from '../../site/fantasy/market/market-page.js';
 import { marketIds } from '../../scripts/build/fantasy.mjs';
 
 const at = s => Date.parse(`2027-01-${s}:00Z`), iso = s => new Date(at(s)).toISOString();
@@ -114,4 +114,18 @@ test('chart: whole units around the values and never below 0; a label per day, e
   assert.match(svg, /Round 2 starts/);
   const empty = market(snap(['08T10:00', { 1: 0.3 }]), at('14T00:00'));
   assert.deepEqual(chartPoints(row(empty, 1), empty.round).map(p => p.v), [30]);
+});
+
+test('the name in the chart opens the card of a matched player; a coach and an unmatched player stay plain text', () => {
+  const data = { roster: { players: { P1: { name: 'Al One', first: 'Al', last: 'One', team: 'AAA', pos: 'G' } }, coaches: { C1: { name: 'Bo Two', team: 'BBB' } }, teams: {} }, ids: { players: { 1: 'P1' }, coaches: { 2: { id: 'C1', cr: 6 } }, credits: {} } };
+  const rowOf = (fid, pos) => describeRow({ fid, first: 'Jo', last: 'Doe', team: 'AAA', pos, pop: 1, change: 0 }, data, { get: () => null }, new Map());
+  const [player, coach, unmatched] = [rowOf(1, 'Guard'), rowOf(2, 'Head Coach'), rowOf(3, 'Guard')];
+  assert.deepEqual([player.card, coach.card, unmatched.card], ['P1', null, null]);
+  assert.equal(nameHtml(player.name, player.card), '<button type="button" class="fw-name">Al One</button>');
+  assert.deepEqual([nameHtml(coach.name, coach.card), nameHtml(unmatched.name, unmatched.card)], ['Bo Two', 'Jo Doe']);
+  const calls = [], focused = [];
+  openCardOf(player, 'l5', { focus: o => focused.push(o) }, (...a) => calls.push(a));
+  assert.deepEqual([calls[0][0], calls[0][1], calls[0][2].win], ['players', 'P1', 'l5']);
+  calls[0][2].previous.focus();
+  assert.deepEqual(focused, [{ preventScroll: true }]);
 });

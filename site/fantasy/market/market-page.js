@@ -42,7 +42,7 @@ export function describe(entry, { roster, ids }, view, nextOf) {
   const figure = Number.isFinite(fx?.value) ? fx.value : null;
   const pir = !coach && ours ? view.get(id, 'pir')?.value : null;
   return {
-    ...entry, key, pos, name: full, team, cr: Number.isFinite(cr) ? cr : null, value: figure, pir: Number.isFinite(pir) ? pir : null,
+    ...entry, key, card: !coach && ours ? id : null, pos, name: full, team, cr: Number.isFinite(cr) ? cr : null, value: figure, pir: Number.isFinite(pir) ? pir : null,
     pirText: Number.isFinite(pir) ? Data.formatMetric('pir', pir) : '—',
     entryNames: ours ? { first: ours.first, last: ours.last } : { first: entry.first, last: entry.last },
     cell: { id: key, name: full, full, team, pos, next: nextOf.get(team) || null },
@@ -89,13 +89,19 @@ async function draw() {
   wire(typing);
 }
 
+/* The name in the chart's header: the player card with the page's window. Closing it puts the focus back on the row without moving the page. */
+export function openCardOf(row, win, name, open) {
+  open('players', row.card, { win, previous: { focus: () => name?.focus({ preventScroll: true }) } });
+}
+
 /* A click anywhere on a row of the three tables opens its chart (never the player card); Enter on the name does the same. */
 function openRow(tr) {
-  const r = shown.byFid.get(Number(tr.dataset.fid)), next = r.cell.next;
+  const r = shown.byFid.get(Number(tr.dataset.fid)), next = r.cell.next, name = tr.querySelector('.fw-name');
   openChart(r, {
     round: shown.round, rank: shown.ranks.get(r.fid), code: teamCode(shown.roster, r.team) || '', opp: next ? esc(teamCode(shown.roster, next.opp)) : null, home: next?.home,
     changeText: r.change === null ? '—' : signed(r.change), tone: tone(r.change), toneClass: toneClass(r.change), when,
-  }, tr.querySelector('.fw-name'));
+    card: r.card ? async () => openCardOf(r, state.win, name, (await import('../cards/card.js')).open) : null,
+  }, name);
 }
 
 function wire(typing) {

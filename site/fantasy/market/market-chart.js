@@ -60,9 +60,12 @@ export function chartSvg(row, round, width, height, when, tone) {
     ${shape}${dots}</svg>`;
 }
 
+/** The name in the header: a button, looking like the names of the Players page, when the player has a card; else plain text. */
+export const nameHtml = (name, card) => (card ? `<button type="button" class="fw-name">${esc(name)}</button>` : esc(name));
+
 let dialog = null;
 
-/** row: a row of the page; view: { round, rank, code, opp (escaped code) | null, home, changeText, toneClass, tone, when } ; back: the element focus returns to. */
+/** row: a row of the page; view: { round, rank, code, opp (escaped code) | null, home, changeText, toneClass, tone, when, card (opens the player card) | null } ; back: the element focus returns to. */
 export function openChart(row, view, back) {
   closeChart();
   dialog = document.createElement('dialog');
@@ -73,7 +76,7 @@ export function openChart(row, view, back) {
     <div data-part="fantasy.player-card.header">
       <div data-part="fantasy.player-card.header-identity">
         ${row.pos ? `<span data-part="fantasy.stat-table.name-cell-position-badge">${esc(row.pos)}</span>` : ''}
-        <div data-part="fantasy.player-card.header-title"><h2>${esc(row.name)}</h2>
+        <div data-part="fantasy.player-card.header-title"><h2>${nameHtml(row.name, view.card)}</h2>
           <p data-part="fantasy.player-card.team-line"><span data-part="fantasy.player-card.team-line-team">${esc(view.code)}${view.opp ? ' ' + venueOpponent(view.home, view.opp) : ''}</span></p></div>
       </div>
       <div data-part="fantasy.player-card.header-actions">
@@ -91,6 +94,8 @@ export function openChart(row, view, back) {
   close.onclick = done;
   own.oncancel = e => { e.preventDefault(); done(); };
   own.onclick = e => { if (e.target === own) done(); };
+  const name = own.querySelector('h2 .fw-name');
+  if (name) name.onclick = () => { closeChart(); view.card(); };
   own.showModal();
   close.focus();
   const area = own.querySelector(`[data-part="${A}chart-area"]`), tip = own.querySelector(`[data-part="${A}chart-tooltip"]`);

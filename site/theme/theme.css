@@ -1906,7 +1906,7 @@ body[data-area=betting]{
   fantasy.stat-table.name-cell-value-chip.font-size : [data-part="fantasy.stat-table.name-cell-value-chip"]
   fantasy.stat-table.name-cell-value-chip.radius : [data-part="fantasy.stat-table.name-cell-value-chip"]
   fantasy.stat-table.name-cell-value-chip.text : [data-part="fantasy.stat-table.name-cell-value-chip"]
-  fantasy.stat-table.name-hovered.text : .fw-name:hover
+  fantasy.stat-table.name-hovered.text : [data-part="fantasy.market.chart-window"] h2 .fw-name:hover  |  .fw-name:hover
   fantasy.stat-table.players-filters-button.background : [data-part="fantasy.stat-table.players-filters-button"]
   fantasy.stat-table.players-filters-button.border : [data-part="fantasy.stat-table.players-filters-button"]
   fantasy.stat-table.players-filters-button.border-width : [data-part="fantasy.stat-table.players-filters-button"]
