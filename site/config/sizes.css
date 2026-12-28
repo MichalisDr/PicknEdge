@@ -669,6 +669,7 @@ body{
 --fantasy-market-movers-margin:16px 0;
 --fantasy-market-movers-grid-template-columns:minmax(0,1fr) minmax(0,1fr);
 --fantasy-market-movers-grid-template-columns-below-900px:minmax(0,1fr);
+--fantasy-market-movers-grid-auto-rows:1fr;
 --fantasy-market-player-column-width:300px;
 --fantasy-market-cell-padding:9px 2px;
 --fantasy-market-empty-row-height:49px;

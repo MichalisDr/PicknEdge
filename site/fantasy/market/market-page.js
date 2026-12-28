@@ -28,8 +28,8 @@ async function load() {
   return numbers && { numbers, roster, ids };
 }
 
-/* One row of the page for one entry of the Fantasy list; an unmatched one keeps his Fantasy name, team and position. */
-function describe(entry, { roster, ids }, view, nextOf) {
+/* One row of the page for one entry of the Fantasy list; an unmatched one keeps his Fantasy name, team, position and credits. */
+export function describe(entry, { roster, ids }, view, nextOf) {
   const coach = entry.pos === 'Head Coach';
   const id = coach ? ids.coaches[entry.fid]?.id : ids.players[entry.fid];
   const ours = id ? (coach ? roster.coaches : roster.players)[id] : null;
@@ -38,7 +38,7 @@ function describe(entry, { roster, ids }, view, nextOf) {
   const full = ours?.name || `${entry.first} ${entry.last}`.trim();
   const key = ours ? id : 'fantasy-' + entry.fid;
   const fx = !coach && ours ? Data.fantasyInfo(id, state.win) : null;
-  const cr = coach ? ids.coaches[entry.fid]?.cr : fx?.cr;
+  const cr = coach ? ids.coaches[entry.fid]?.cr : ours ? fx?.cr : ids.credits?.[entry.fid];
   const figure = Number.isFinite(fx?.value) ? fx.value : null;
   const pir = !coach && ours ? view.get(id, 'pir')?.value : null;
   return {
