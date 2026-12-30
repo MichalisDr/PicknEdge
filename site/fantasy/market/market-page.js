@@ -1,5 +1,6 @@
 /* The Market page (#fantasy/market): popularity of every player and head coach while teams are prepared for the next round. Loads the snapshots of the
-   branch market-data once per visit, joins them with the site's data through market-ids.json, and redraws on the toolbar, search and sort.
+   branch market-data once per visit, joins them with the site's data through market-ids.json, and redraws on the toolbar, search, sort
+   and the round arrows.
    Filters and search only change what is shown. */
 import { Data } from '../../core/data.js';
 import * as Windows from '../../core/windows.js';
@@ -14,7 +15,7 @@ import { market, popRanks, movers } from './market-data.js';
 import { pageHtml, messageHtml, NO_DATA, signed, tone, toneClass } from './market-view.js';
 import { openChart } from './market-chart.js';
 
-const state = { win: 'season', position: [], query: '', sort: 'pop', dir: 'desc' };
+const state = { win: 'season', position: [], query: '', sort: 'pop', dir: 'desc', round: null };   // round: null = the default one
 const POS = { Guard: 'G', Forward: 'F', Center: 'C', 'Head Coach': 'HC' };
 let host = null, drawId = 0, source = null, shown = null;
 
@@ -24,8 +25,15 @@ const when = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: '
 async function load() {
   const [feed, schedule, roster, ids] = await Promise.all([
     loadMarket(), Data.schedule(), Data.roster(), Data.marketIds().catch(() => ({ players: {}, coaches: {} })), loadIcons(['search', ...VENUE_ICONS]), Data.metrics()]);
-  const numbers = market({ ...feed, schedule });
-  return numbers && { numbers, roster, ids };
+  return { feed: { ...feed, schedule }, roster, ids };
+}
+
+/** The text at the right of the title, for the round on screen. */
+export function statusText({ round, next, past, updated, checked }, time = when) {
+  if (past) return `Round ${round.number} final · last check ${time(checked)}`;
+  const head = `Updated ${time(updated)} · Round ${round.number} `;
+  if (!round.finished) return head + (round.inPlay ? 'in play' : 'starts ' + time(round.start));
+  return head + 'final' + (next ? ` · Round ${next.number} ${next.started ? 'in play' : 'starts ' + time(next.start)}` : '');
 }
 
 /* One row of the page for one entry of the Fantasy list; an unmatched one keeps his Fantasy name, team, position and credits. */
@@ -59,23 +67,24 @@ async function draw() {
   let html;
   try {
     const data = await source;
-    if (!data) html = messageHtml(NO_DATA);
+    const numbers = market(data.feed, Date.now(), state.round);
+    if (!numbers) html = messageHtml(NO_DATA);
     else {
       const view = await Windows.view('players', state);
       const teams = Object.keys(data.roster.teams);
       const nextOf = new Map(await Promise.all(teams.map(async t => [t, await Data.nextGame(t).catch(() => null)])));
       if (stale()) return;
-      const all = data.numbers.rows.map(e => describe(e, data, view, nextOf));
+      const all = numbers.rows.map(e => describe(e, data, view, nextOf));
       const roster = { ...data.roster, players: Object.fromEntries(all.map(r => [r.key, r.entryNames])) };
       const chosen = all.filter(r => !state.position.length || state.position.includes(r.pos));
       const ranks = popRanks(chosen), byFid = new Map(chosen.map(r => [r.fid, r])), q = state.query.trim().toLowerCase();
       const found = chosen.filter(r => !q || r.search.includes(q)).sort((a, b) => b.pop - a.pop || a.name.localeCompare(b.name));
       const order = TM.order(found.map(r => r.fid), fid => byFid.get(fid)[state.sort], state.dir);
-      const move = movers(chosen), { round, updated } = data.numbers;
-      shown = { byFid, ranks, round, roster: data.roster };
+      const move = movers(chosen), { round, line, older, newer } = numbers;
+      shown = { byFid, ranks, line, roster: data.roster };
       html = pageHtml(state, {
         roster, ranks, rising: move.rising, falling: move.falling, rows: order.map(fid => byFid.get(fid)),
-        status: `Updated ${when(updated)} · Round ${round.number} ${round.inPlay ? 'in play' : 'starts ' + when(round.start)}`,
+        status: statusText(numbers), rounds: { number: round.number, older, newer },
       });
     }
   } catch (e) {
@@ -85,7 +94,9 @@ async function draw() {
   if (stale()) return;
   const active = document.activeElement, keep = active?.dataset?.fkey, typing = active?.type === 'search' && host.contains(active);
   host.innerHTML = html;
-  if (keep) host.querySelector(`[data-fkey="${keep}"]`)?.focus({ preventScroll: true });
+  let kept = keep && host.querySelector(`[data-fkey="${keep}"]`);
+  if (kept?.disabled) kept = host.querySelector('[data-round]');   // the arrow that reached the last round: the other one takes the focus
+  kept?.focus({ preventScroll: true });
   wire(typing);
 }
 
@@ -98,7 +109,7 @@ export function openCardOf(row, win, name, open) {
 function openRow(tr) {
   const r = shown.byFid.get(Number(tr.dataset.fid)), next = r.cell.next, name = tr.querySelector('.fw-name');
   openChart(r, {
-    round: shown.round, rank: shown.ranks.get(r.fid), code: teamCode(shown.roster, r.team) || '', opp: next ? esc(teamCode(shown.roster, next.opp)) : null, home: next?.home,
+    line: shown.line, rank: shown.ranks.get(r.fid), code: teamCode(shown.roster, r.team) || '', opp: next ? esc(teamCode(shown.roster, next.opp)) : null, home: next?.home,
     changeText: r.change === null ? '—' : signed(r.change), tone: tone(r.change), toneClass: toneClass(r.change), when,
     card: r.card ? async () => openCardOf(r, state.win, name, (await import('../cards/card.js')).open) : null,
   }, name);
@@ -107,6 +118,7 @@ function openRow(tr) {
 function wire(typing) {
   host.querySelectorAll('tr[data-fid]').forEach(tr => { tr.onclick = () => openRow(tr); });
   Windows.wire(host, state, draw);
+  host.querySelectorAll('[data-round]').forEach(b => { b.onclick = () => { state.round = Number(b.dataset.round); draw(); }; });
   host.querySelectorAll('[data-window]').forEach(b => { b.dataset.fkey = 'win-' + b.dataset.window; });
   host.querySelectorAll('[data-position]').forEach(b => { b.onclick = () => { const p = b.dataset.position; state.position = state.position.includes(p) ? state.position.filter(x => x !== p) : [...state.position, p]; draw(); }; });
   host.querySelectorAll('[data-sort]').forEach(b => { b.onclick = () => { const key = b.dataset.sort; state.dir = state.sort === key && state.dir === 'desc' ? 'asc' : 'desc'; state.sort = key; draw(); }; });
@@ -118,6 +130,7 @@ function wire(typing) {
 
 export function mount(target) {
   host = target;
+  state.round = null;
   host.innerHTML = messageHtml('Loading data…');
   source = load();
   source.catch(() => {});   // reported by draw()
