@@ -2031,7 +2031,7 @@ body[data-area=betting]{
   fantasy.stats-block.tile.title-radius : .sb-tile-title
   fantasy.stats-block.tile.title-letter-spacing : .sb-tile-title
   fantasy.stats-block.tile.divider : .sb-vr  |  .sb-hr
-  fantasy.market.status.font-size : [data-part="fantasy.market.status"]
+  fantasy.market.status.font-size : [data-part="fantasy.market.rounds"]  |  [data-part="fantasy.market.status"]
   fantasy.market.status.line-height : [data-part="fantasy.market.status"]
   fantasy.market.status.text : [data-part="fantasy.market.status"]  |  .mk-page .fw-t .mk-empty
   fantasy.market.trend.line-width : [data-part="fantasy.market.trend"] polyline

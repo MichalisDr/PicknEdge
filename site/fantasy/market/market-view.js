@@ -10,7 +10,11 @@ const T = 'fantasy.stat-table.';
 export const POSITIONS = ['G', 'F', 'C', 'HC'];
 export const NO_DATA = 'No popularity data yet.';
 
-const titleRow = status => `<div data-part="${T}title-row"><h1 data-part="${T}heading-title">Market</h1>${status ? `<span data-part="fantasy.market.status">${esc(status)}</span>` : ''}</div>`;
+/* "‹ Round 20 ›" beside the title: the card's arrow buttons; off when there is no round with checks on that side. */
+const arrow = (number, key, label, sign) => `<button type="button" class="fw-next" data-fkey="round-${key}" aria-label="${label}"${number === null ? ' disabled' : ` data-round="${number}"`}>${sign}</button>`;
+export const roundsHtml = r => `<div data-part="fantasy.market.rounds">${arrow(r.older, 'older', 'Previous round', '‹')}<span>Round ${r.number}</span>${arrow(r.newer, 'newer', 'Next round', '›')}</div>`;
+
+const titleRow = (status, rounds) => `<div data-part="${T}title-row"><h1 data-part="${T}heading-title">Market</h1>${rounds ? roundsHtml(rounds) : ''}${status ? `<span data-part="fantasy.market.status">${esc(status)}</span>` : ''}</div>`;
 
 /** The page with one message instead of its content (loading, no data). */
 export const messageHtml = message => `<section class="fantasy-stats fw-workbench mk-page">${titleRow('')}<p class="fw-empty" role="status">${esc(message)}</p></section>`;
@@ -27,13 +31,13 @@ export const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).t
 export const tone = change => (change === null ? 'flat' : change >= MOVE ? 'up' : change <= -MOVE ? 'down' : 'flat');
 export const toneClass = change => ({ up: ' good', down: ' bad', flat: '' })[tone(change)];
 
-/* The line of the current round, base included: horizontal = real time, vertical = the player's own range, never less than 1 point. */
+/* The player's whole line, as in the pop-out: horizontal = the time trades were open, vertical = his own range, never less than 1 point. */
 export function trendSvg(row) {
   if (!row.points.length) return '—';
-  const points = row.base?.previous ? [row.base, ...row.points] : row.points;
-  const t0 = points[0].t, span = points.at(-1).t - t0, values = points.map(p => p.v);
+  const points = row.points;
+  const t0 = points[0].o, span = points.at(-1).o - t0, values = points.map(p => p.v);
   const lo = Math.min(...values), hi = Math.max(...values), range = Math.max(hi - lo, 1), floor = (lo + hi - range) / 2;
-  const xy = points.map(p => [span ? 2 + 52 * (p.t - t0) / span : 54, 14 - 12 * (p.v - floor) / range].map(n => n.toFixed(1)));
+  const xy = points.map(p => [span ? 2 + 52 * (p.o - t0) / span : 54, 14 - 12 * (p.v - floor) / range].map(n => n.toFixed(1)));
   const [x, y] = xy.at(-1);
   return `<svg data-part="fantasy.market.trend" data-tone="${tone(row.change)}" viewBox="0 0 56 16" aria-hidden="true"><polyline points="${xy.join(' ')}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="2" fill="currentColor"/></svg>`;
 }
@@ -70,7 +74,7 @@ function table({ title, columns, rows, model, sort, empty }) {
 
 export function pageHtml(state, model) {
   const small = (title, rows) => table({ title, columns: ['pop', 'change'], rows, model, sort: null, empty: 'No clear moves yet.' });
-  return `<section class="fantasy-stats fw-workbench mk-page">${titleRow(model.status)}${toolbar(state)}
+  return `<section class="fantasy-stats fw-workbench mk-page">${titleRow(model.status, model.rounds)}${toolbar(state)}
     <div data-part="fantasy.market.movers">${small('Rising', model.rising)}${small('Falling', model.falling)}</div>
     ${table({ title: 'Player', columns: ['pop', 'change', 'trend', 'pir'], rows: model.rows, model, sort: { key: state.sort, dir: state.dir }, empty: 'No matching players' })}
   </section>`;

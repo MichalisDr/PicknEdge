@@ -1325,6 +1325,9 @@
     "title-row": {
      "min-height": "48px"
     },
+    "rounds": {
+     "gap": "8px"
+    },
     "movers": {
      "gap": "16px",
      "margin": "16px 0",

@@ -665,6 +665,7 @@ body{
 --fantasy-stats-block-tile-placed-cell-columns:max-content minmax(var(--fantasy-stats-block-tile-column-gap),1fr);
 --fantasy-stats-block-tile-stack-gap:4px;
 --fantasy-market-title-row-min-height:48px;
+--fantasy-market-rounds-gap:8px;
 --fantasy-market-movers-gap:16px;
 --fantasy-market-movers-margin:16px 0;
 --fantasy-market-movers-grid-template-columns:minmax(0,1fr) minmax(0,1fr);
